@@ -702,6 +702,24 @@ window.openHealthForm = function() {
     </div>
     <input type="range" id="waist-slider" min="40" max="150" step="0.5" value="65" oninput="document.getElementById('waist-inp').value=this.value;calcProg()" style="width:100%;margin:6px 0 10px;accent-color:var(--p)">
 
+    <!-- 2026-11-29 體組成（創辦人：以後賣家用體脂計，客人會回報肌肉量、內臟脂肪、基礎代謝、身體年齡）——跟群組 AI 同一張「體組成記錄」，有體脂計才填，沒有的留空 -->
+    <details id="bc-box" ontoggle="if(this.open)loadBodyComp()" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:10px 0">
+      <summary style="font-size:13px;font-weight:700;cursor:pointer">📏 體組成（有體脂計才填）</summary>
+      <div style="font-size:11px;color:var(--text2);margin:6px 0 8px">螢幕上有什麼就填什麼，沒有的留空。</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <input class="inp" type="number" step="0.1" placeholder="體脂率 %" id="bc-fat" style="width:100%;box-sizing:border-box;min-width:0">
+        <input class="inp" type="number" step="0.1" placeholder="肌肉量 kg" id="bc-muscle" style="width:100%;box-sizing:border-box;min-width:0">
+        <input class="inp" type="number" step="0.5" placeholder="內臟脂肪" id="bc-visc" style="width:100%;box-sizing:border-box;min-width:0">
+        <input class="inp" type="number" step="1" placeholder="基礎代謝 kcal" id="bc-bmr" style="width:100%;box-sizing:border-box;min-width:0">
+        <input class="inp" type="number" step="1" placeholder="身體年齡 歲" id="bc-age" style="width:100%;box-sizing:border-box;min-width:0">
+        <input class="inp" type="number" step="0.1" placeholder="骨骼肌率 %" id="bc-skel" style="width:100%;box-sizing:border-box;min-width:0">
+        <input class="inp" type="number" step="0.1" placeholder="體水分 %" id="bc-water" style="width:100%;box-sizing:border-box;min-width:0">
+        <input class="inp" type="number" step="0.1" placeholder="骨量 kg" id="bc-bone" style="width:100%;box-sizing:border-box;min-width:0">
+      </div>
+      <button onclick="saveBodyComp()" style="width:100%;margin-top:8px;background:var(--p);color:#fff;border:none;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer">儲存體組成</button>
+      <div id="bc-hist" style="margin-top:10px;font-size:12px;color:var(--text2)"></div>
+    </details>
+
     <!-- 2026-08-12新增：運動狀態原本包在carb-refeed-section裡，只有秘書設定碳水計畫的客人才看得到、才會被記錄，
          但「運動甜蜜點」要能分析所有客人，這格改成每位客人天天都能記、都會存進每日記錄的「運動狀態」欄位 -->
     <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin:10px 0">
@@ -4628,6 +4646,19 @@ function doCopyText(){
 }
 var _activeToasts=[];
 // 2026-11-27 創辦人：血糖低於 78 要提醒熱量與蛋白質要足夠（字大、要按「知道了」才消失，長輩才看得到）
+// 2026-11-29 創辦人：午餐後（約三小時）血糖超過 110 → 提醒檢視午餐飲食結構（群組 AI 同一句）。APP 的血糖時機只有「飯後3-4小時」，沒分餐別：13～18 點量的當午餐，其他時間寫「這一餐」
+function highPostGluTip(g){
+  var v=parseFloat(g); if(!(v>110)) return;
+  var w=(typeof _glucoseWhen!=="undefined")?String(_glucoseWhen||""):""; if(w.indexOf("3-4")<0) return;
+  var h=new Date().getHours(), meal=(h>=13&&h<18)?"午餐":"這一餐";
+  setTimeout(function(){
+    if(document.getElementById("high-post-tip")) return;
+    var d=document.createElement("div"); d.id="high-post-tip";
+    d.style.cssText="position:fixed;left:16px;right:16px;bottom:96px;background:#FFF4E5;color:#7A4B00;border:2px solid #F5A623;border-radius:16px;padding:16px 18px;font-size:17px;font-weight:700;line-height:1.6;z-index:10000;box-shadow:0 6px 20px rgba(0,0,0,.2)";
+    d.innerHTML=(meal==="午餐"?"午餐後三小時還沒回到餐前血糖，可以考慮看看午餐的飲食結構是否需要調整喔":"這一餐後三小時還沒回到餐前血糖，可以考慮看看這一餐的飲食結構是否需要調整喔")+'<div style="text-align:right;margin-top:10px"><button type="button" style="font-size:16px;padding:6px 18px;border-radius:20px;border:0;background:#F5A623;color:#fff;font-weight:700" onclick="this.parentNode.parentNode.remove()">知道了</button></div>';
+    document.body.appendChild(d);
+  },1200);
+}
 function lowGluTip(g){
   var v=parseFloat(g); if(!(v>0&&v<78)) return;
   setTimeout(function(){
@@ -5296,7 +5327,7 @@ function submitDailyRecord() {
   if(waistCheck && (Number(waistCheck) <= 0 || Number(waistCheck) > 200)){ toast('腰圍數值看起來不太合理，麻煩再確認一下'); return; }
   // 2026-09-14新增：血糖，開放所有客人填（不限碳水回補期）——很多糖尿病客人天天都要測血糖、血酮
   var glucoseVal = document.getElementById('glucose-inp') ? document.getElementById('glucose-inp').value : '';
-  if(glucoseVal && (Number(glucoseVal) <= 0 || Number(glucoseVal) > 600)){ toast('血糖數值看起來不太合理，麻煩再確認一下'); return; } lowGluTip(glucoseVal);
+  if(glucoseVal && (Number(glucoseVal) <= 0 || Number(glucoseVal) > 600)){ toast('血糖數值看起來不太合理，麻煩再確認一下'); return; } lowGluTip(glucoseVal); highPostGluTip(glucoseVal);
   // 只收「今日體感」「電解質補充」這兩區自己的選項。原本是整頁所有 .chip.on / .t-box.on 都收，
   // 會把「傍晚晚餐前」這種時間選項當成體感、把花園任務的勾勾當成電解質，寫進秘書看到的記錄裡。
   var f = []; document.querySelectorAll('#feeling-section + .chips .chip.on').forEach(function(c) { f.push(c.textContent); });
@@ -6766,6 +6797,39 @@ function selCell(r, c) {
 </script>
 <script>
 // ── 快速儲存單項記錄 ──
+// 2026-11-29 體組成：存＝addBodyComp（寫「📏 體組成記錄」，體脂率同時進每日記錄），讀＝getBodyComp（近 120 天，列最近 6 筆＋跟第一筆比較）
+var BC_RANGE = { bodyFat: [3, 70, "體脂率"], muscle: [5, 120, "肌肉量"], visceral: [1, 60, "內臟脂肪"], bmr: [600, 4000, "基礎代謝"], bodyAge: [10, 99, "身體年齡"], skeletal: [10, 70, "骨骼肌率"], water: [20, 80, "體水分"], bone: [0.5, 8, "骨量"] };
+function saveBodyComp() {
+  var ids = { bodyFat: "bc-fat", muscle: "bc-muscle", visceral: "bc-visc", bmr: "bc-bmr", bodyAge: "bc-age", skeletal: "bc-skel", water: "bc-water", bone: "bc-bone" };
+  var p = { action: "addBodyComp", clientId: CLIENT_ID }, any = false, bad = "";
+  Object.keys(ids).forEach(function (k) {
+    var el = document.getElementById(ids[k]), val = el ? String(el.value || "").trim() : "";
+    p[k] = val; if (val === "") return; any = true;
+    var n = parseFloat(val), r = BC_RANGE[k]; if (!isFinite(n) || n < r[0] || n > r[1]) bad = bad || r[2];
+  });
+  if (!any) { toast("請至少填一項"); return; }
+  if (bad) { toast("⚠️ " + bad + "的數字好像不對，請再看一下"); return; }
+  callAPI(p, function (d) {
+    if (!d || d.status !== "ok") { toast("⚠️ 體組成沒有存成功，請再按一次儲存"); return; }
+    toast("✅ 體組成已記錄");
+    Object.keys(ids).forEach(function (k) { var el = document.getElementById(ids[k]); if (el) el.value = ""; });
+    loadBodyComp();
+  });
+}
+function loadBodyComp() {
+  var el = document.getElementById("bc-hist"); if (!el) return;
+  callAPI({ action: "getBodyComp", clientId: CLIENT_ID }, function (d) {
+    if (!d || d.status !== "ok" || !d.records || !d.records.length) { el.innerHTML = "還沒有體組成記錄"; return; }
+    var rs = d.records, f = function (x) { return (x === "" || x === null || x === undefined) ? "–" : String(x); };
+    var h = "<div style=\"overflow-x:auto\"><table style=\"width:100%;border-collapse:collapse;font-size:11px;text-align:center\"><tr style=\"color:var(--text2)\"><td>日期</td><td>體脂%</td><td>肌肉kg</td><td>內臟</td><td>基代</td><td>年齡</td></tr>";
+    rs.slice(-6).reverse().forEach(function (r) { h += "<tr><td>" + f(String(r.date).slice(5)) + "</td><td>" + f(r.bodyFat) + "</td><td>" + f(r.muscle) + "</td><td>" + f(r.visceral) + "</td><td>" + f(r.bmr) + "</td><td>" + f(r.bodyAge) + "</td></tr>"; });
+    h += "</table></div>";
+    var cmp = function (key, label, unit) { var a = null, b = null; rs.forEach(function (r) { var n = parseFloat(r[key]); if (isFinite(n)) { if (a === null) a = { v: n, d: r.date }; b = { v: n, d: r.date }; } }); if (a === null || a.d === b.d) return ""; var df = Math.round((b.v - a.v) * 10) / 10; return "<div>" + label + "：" + String(a.d).slice(5) + " " + a.v + unit + " → " + String(b.d).slice(5) + " " + b.v + unit + "（" + (df > 0 ? "+" : "") + df + "）</div>"; };
+    h += "<div style=\"margin-top:6px;color:var(--text)\">" + cmp("bodyFat", "體脂率", "%") + cmp("muscle", "肌肉量", "kg") + cmp("visceral", "內臟脂肪", "") + cmp("bmr", "基礎代謝", "") + cmp("bodyAge", "身體年齡", "歲") + "</div>";
+    el.innerHTML = h;
+  });
+}
+
 function quickSave(type) {
   var k = document.getElementById('k-inp') ? document.getElementById('k-inp').value : '';
   var w = document.getElementById('w-inp') ? document.getElementById('w-inp').value : '';
@@ -6901,7 +6965,7 @@ function quickSave(type) {
     // 2026-09-14新增：血糖獨立的快速儲存按鈕，開放所有客人（不限碳水回補期）。
     // 血糖不是花園7個任務之一，這裡不動gsTasks/打勾，單純存值、給toast回饋
     if (!glucose || parseFloat(glucose) <= 0) { toast('請先輸入血糖數值'); return; }
-    toast('🩸 血糖 ' + glucose + ' mg/dL 已儲存！'); lowGluTip(glucose);
+    toast('🩸 血糖 ' + glucose + ' mg/dL 已儲存！'); lowGluTip(glucose); highPostGluTip(glucose);
     callAPI({
       action: 'addDailyRecord', clientId: CLIENT_ID,
       ketone: '', weight: '', waist: '', feeling: '', electrolyte: '', glucose: glucose
