@@ -4649,6 +4649,20 @@ function doCopyText(){
 var _activeToasts=[];
 // 2026-11-27 創辦人：血糖低於 78 要提醒熱量與蛋白質要足夠（字大、要按「知道了」才消失，長輩才看得到）
 // 2026-11-29 創辦人：午餐後（約三小時）血糖超過 110 → 提醒檢視午餐飲食結構（群組 AI 同一句）。APP 的血糖時機只有「飯後3-4小時」，沒分餐別：13～18 點量的當午餐，其他時間寫「這一餐」
+// 2026-11-30 創辦人：早上空腹血糖偏高要附黎明現象文章（跟 LINE 群組小秘書同一條規則：11 點前、空腹、血糖＞100，每天一次）
+function dawnGluTip(g){
+  var v=parseFloat(g); if(!(v>100)) return;
+  var w=(typeof _glucoseWhen!=="undefined")?String(_glucoseWhen||""):""; if(w.indexOf("空腹")<0) return;
+  if(new Date().getHours()>=11) return;
+  var day=new Date().toISOString().slice(0,10); try{ if(localStorage.getItem("dawn_tip_day")===day) return; localStorage.setItem("dawn_tip_day",day); }catch(e){}
+  setTimeout(function(){
+    if(document.getElementById("dawn-tip")) return;
+    var d=document.createElement("div"); d.id="dawn-tip";
+    d.style.cssText="position:fixed;left:16px;right:16px;bottom:96px;background:#EAF4FF;color:#0B3D66;border:2px solid #4A90D9;border-radius:16px;padding:16px 18px;font-size:17px;font-weight:700;line-height:1.6;z-index:10001;box-shadow:0 6px 20px rgba(0,0,0,.2)";
+    d.innerHTML="🌅 早上空腹血糖偏高，可能是黎明現象。"+'<div style="margin-top:8px"><a href="https://vocus.cc/article/6a3655f3fd89780001ba7ad9" target="_blank" style="color:#0B5CAD;text-decoration:underline">📖 解析黎明現象：為何你早晨血糖會升高？</a></div><div style="text-align:right;margin-top:10px"><button type="button" style="font-size:16px;padding:6px 18px;border-radius:20px;border:0;background:#4A90D9;color:#fff;font-weight:700" onclick="this.parentNode.parentNode.remove()">知道了</button></div>';
+    document.body.appendChild(d);
+  }, 600);
+}
 function highPostGluTip(g){
   var v=parseFloat(g); if(!(v>110)) return;
   var w=(typeof _glucoseWhen!=="undefined")?String(_glucoseWhen||""):""; if(w.indexOf("3-4")<0) return;
@@ -5329,7 +5343,7 @@ function submitDailyRecord() {
   if(waistCheck && (Number(waistCheck) <= 0 || Number(waistCheck) > 200)){ toast('腰圍數值看起來不太合理，麻煩再確認一下'); return; }
   // 2026-09-14新增：血糖，開放所有客人填（不限碳水回補期）——很多糖尿病客人天天都要測血糖、血酮
   var glucoseVal = document.getElementById('glucose-inp') ? document.getElementById('glucose-inp').value : '';
-  if(glucoseVal && (Number(glucoseVal) <= 0 || Number(glucoseVal) > 600)){ toast('血糖數值看起來不太合理，麻煩再確認一下'); return; } lowGluTip(glucoseVal); highPostGluTip(glucoseVal);
+  if(glucoseVal && (Number(glucoseVal) <= 0 || Number(glucoseVal) > 600)){ toast('血糖數值看起來不太合理，麻煩再確認一下'); return; } lowGluTip(glucoseVal); highPostGluTip(glucoseVal); dawnGluTip(glucoseVal);
   // 只收「今日體感」「電解質補充」這兩區自己的選項。原本是整頁所有 .chip.on / .t-box.on 都收，
   // 會把「傍晚晚餐前」這種時間選項當成體感、把花園任務的勾勾當成電解質，寫進秘書看到的記錄裡。
   var f = []; document.querySelectorAll('#feeling-section + .chips .chip.on').forEach(function(c) { f.push(c.textContent); });
@@ -6967,7 +6981,7 @@ function quickSave(type) {
     // 2026-09-14新增：血糖獨立的快速儲存按鈕，開放所有客人（不限碳水回補期）。
     // 血糖不是花園7個任務之一，這裡不動gsTasks/打勾，單純存值、給toast回饋
     if (!glucose || parseFloat(glucose) <= 0) { toast('請先輸入血糖數值'); return; }
-    toast('🩸 血糖 ' + glucose + ' mg/dL 已儲存！'); lowGluTip(glucose); highPostGluTip(glucose);
+    toast('🩸 血糖 ' + glucose + ' mg/dL 已儲存！'); lowGluTip(glucose); highPostGluTip(glucose); dawnGluTip(glucose);
     callAPI({
       action: 'addDailyRecord', clientId: CLIENT_ID,
       ketone: '', weight: '', waist: '', feeling: '', electrolyte: '', glucose: glucose
