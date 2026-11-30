@@ -703,8 +703,8 @@ window.openHealthForm = function() {
     <input type="range" id="waist-slider" min="40" max="150" step="0.5" value="65" oninput="document.getElementById('waist-inp').value=this.value;calcProg()" style="width:100%;margin:6px 0 10px;accent-color:var(--p)">
 
     <!-- 2026-11-29 體組成（創辦人：以後賣家用體脂計，客人會回報肌肉量、內臟脂肪、基礎代謝、身體年齡）——跟群組 AI 同一張「體組成記錄」，有體脂計才填，沒有的留空 -->
-    <details id="bc-box" ontoggle="if(this.open)loadBodyComp()" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:10px 0">
-      <summary style="font-size:13px;font-weight:700;cursor:pointer">📏 體組成（有體脂計才填）</summary>
+    <details id="bc-box" ontoggle="if(this.open){loadBodyComp();try{localStorage.setItem('bc_seen','1')}catch(e){}var bn=document.getElementById('bc-new');if(bn)bn.style.display='none'}" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:10px 0">
+      <summary style="font-size:13px;font-weight:700;cursor:pointer">📏 體組成（有體脂計才填）<span id="bc-new" style="background:#e53935;color:#fff;font-size:10px;border-radius:8px;padding:1px 6px;margin-left:6px;font-weight:700">新</span><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" style="display:none" onload="try{if(localStorage.getItem('bc_seen'))this.previousElementSibling.style.display='none'}catch(e){}"></summary>
       <div style="font-size:11px;color:var(--text2);margin:6px 0 8px">螢幕上有什麼就填什麼，沒有的留空。</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
         <input class="inp" type="number" step="0.1" placeholder="體脂率 %" id="bc-fat" style="width:100%;box-sizing:border-box;min-width:0">
