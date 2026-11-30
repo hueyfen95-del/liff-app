@@ -949,6 +949,8 @@ window.openHealthForm = function() {
       <div class="sc"><div class="sc-l">累計體重變化</div><div class="sc-v" id="ms-weight">–</div><div class="sc-s up">加入以來</div></div>
       <div class="sc"><div class="sc-l">記錄填寫率</div><div class="sc-v" id="ms-fillrate">–</div><div class="sc-s up">本週</div></div>
       <div class="sc"><div class="sc-l">連續打卡</div><div class="sc-v" id="ms-streak">–</div><div class="sc-s flat">繼續加油</div></div>
+      <div class="sc" id="ms-irctW-box" style="display:none"><div class="sc-l">比 IRCT 檢測時 · 體重</div><div class="sc-v" id="ms-irctW">–</div><div class="sc-s flat" id="ms-irctW-sub"></div></div>
+      <div class="sc" id="ms-irctA-box" style="display:none"><div class="sc-l">比 IRCT 檢測時 · 腰圍</div><div class="sc-v" id="ms-irctA">–</div><div class="sc-s flat" id="ms-irctA-sub"></div></div>
     </div>
     <!-- 2026-08-12新增：代謝甜蜜點——秘書確認過的才會顯示，平常隱藏，避免資料還不夠時就跟客人講得太篤定 -->
     <div id="sweetspot-card" style="display:none;background:linear-gradient(135deg,#FFF7E6,#FEF0D9);border:1px solid #F0D9A8;border-radius:14px;padding:14px 15px;margin-bottom:14px">
@@ -9988,6 +9990,20 @@ function loadMySweetSpot(){
     show();
   });
 }
+// 2026-11-30 創辦人：趨勢要把 IRCT 檢測時的體重、腰圍跟現在比
+function loadIrctCompare(){
+  callAPI({action:'getIrctBase', clientId:CLIENT_ID}, function(r){
+    if(!r || r.status!=='ok' || !r.found) return;
+    function fill(boxId, valId, base, now, unit){
+      var box=document.getElementById(boxId), v=document.getElementById(valId), s=document.getElementById(valId+'-sub'); if(!box||!v||!s) return;
+      if(base===null||base===undefined||now===null||now===undefined||isNaN(base)||isNaN(now)) return;
+      var df=Math.round((Number(now)-Number(base))*10)/10;
+      v.textContent=(df>0?'+':'')+df+' '+unit; s.textContent=r.date+' 檢測 '+base+' '+unit; box.style.display='';
+    }
+    fill('ms-irctW-box','ms-irctW',r.weight,r.nowWeight,'kg');
+    fill('ms-irctA-box','ms-irctA',r.waist,r.nowWaist,'cm');
+  });
+}
 function loadMyStats(){
   callAPI({action:'getMyStats', clientId: CLIENT_ID}, function(d){
     if(!d || d.status!=='ok') return;
@@ -10058,6 +10074,7 @@ function loadMyStats(){
     if(fEl) fEl.textContent = (d.fillRate!==null && d.fillRate!==undefined) ? d.fillRate+'%' : '–';
     var sEl=document.getElementById('ms-streak');
     if(sEl) sEl.textContent = (d.streak!==null && d.streak!==undefined) ? d.streak+' 天' : '–';
+    try{ loadIrctCompare(); }catch(eIc){}
     // ── 首頁「本週小結」卡片（2026-08-12修正：原本是寫死的展示假資料，跟這裡的真實數字接起來）──
     var hwK=document.getElementById('home-wk-ketone'), hwKSub=document.getElementById('home-wk-ketone-sub');
     if(hwK) hwK.textContent = __lastKetone(d); hwKSub = null; var hwKS0=document.getElementById('home-wk-ketone-sub'); if(hwKS0) hwKS0.textContent='最近一次';
