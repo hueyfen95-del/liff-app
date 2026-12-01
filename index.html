@@ -1036,6 +1036,7 @@ window.openHealthForm = function() {
     </div>
     <!-- 2026-12-01 創辦人「月趨勢也畫出線」：歷史記錄上面加該月趨勢線（血酮・血糖・體重・腰圍・碳水，跟本週總覽同一組顏色） -->
     <div class="chart-wrap" id="month-trend-wrap" style="display:none"><div class="cw-t" id="month-trend-title">📈 這個月趨勢線</div><svg id="month-trend-svg" viewBox="0 0 300 130" style="width:100%;height:auto;overflow:visible"></svg><div id="month-trend-legend" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:10.5px"></div></div>
+    <div class="chart-wrap" id="month-meal-wrap" style="display:none"><div class="cw-t" id="month-meal-title">🍽 吃得怎麼樣（自評）</div><svg id="month-meal-svg" viewBox="0 0 300 130" style="width:100%;height:auto;overflow:visible"></svg><div id="month-meal-legend" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:10.5px"></div></div>
     <!-- 本月歷史記錄，逐筆列出 -->
     <div class="chart-wrap">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
@@ -9898,8 +9899,44 @@ function loadKeyIndicatorsTrend(){
     drawSimpleTrendChart('kit-trend-insulinSum', dates, sumVals, '#4A6FA5');
   });
 }
+// 2026-12-01 創辦人「點了自評的客人也要有趨勢圖」：油脂／蛋白質／澱粉自評，每餐換成分數、每天平均畫線（跟 LINE 群組的趨勢圖同一算法）
+function renderMealTrend(records, month){
+  var wrap = document.getElementById('month-meal-wrap');
+  if(!wrap) return;
+  var mp = String(month||'').split('-'), y = parseInt(mp[0],10), mo = parseInt(mp[1],10);
+  if(!records || !records.length || isNaN(y) || isNaN(mo)){ wrap.style.display = 'none'; return; }
+  var last = new Date(y, mo, 0).getDate(), now = new Date();
+  if(now.getFullYear()===y && now.getMonth()+1===mo) last = Math.min(last, now.getDate());
+  var SC = { oil:{'不太夠':0,'剛剛好':100,'加好加滿':100}, protein:{'未滿掌心':0,'約一掌心':100,'超過掌心':100}, starch:{'沒有':100,'有一點':50,'有':0} };
+  var defs = [{k:'oil',n:'油脂夠',c:'#E0A800'},{k:'protein',n:'蛋白質夠',c:'#C0392B'},{k:'starch',n:'少澱粉糖',c:'#2E86C1'}];
+  var agg = {oil:{},protein:{},starch:{}};
+  records.forEach(function(r){
+    var dd = parseInt(String(r.date||'').slice(3),10); if(isNaN(dd) || dd<1 || dd>last) return;
+    defs.forEach(function(s){ var v = SC[s.k][String(r[s.k]||'').trim()]; if(v===undefined) return; var o = agg[s.k][dd] || (agg[s.k][dd] = {sum:0,n:0}); o.sum += v; o.n++; });
+  });
+  var dayHave = {}; defs.forEach(function(s){ for(var d in agg[s.k]) dayHave[d] = 1; });
+  if(Object.keys(dayHave).length<2){ wrap.style.display = 'none'; return; }
+  wrap.style.display = '';
+  var t = document.getElementById('month-meal-title'); if(t) t.textContent = '🍽 '+mo+' 月吃得怎麼樣（自評）';
+  var W=300, H=130, pl=8, pr=8, pt=8, pb=20, svg='';
+  var xs = function(d){ return pl + (last>1 ? (d-1)/(last-1) : 0.5)*(W-pl-pr); }, ys = function(v){ return pt + (100-v)/100*(H-pt-pb); };
+  [0,50,100].forEach(function(g){ svg += '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+ys(g)+'" y2="'+ys(g)+'" stroke="#eee" stroke-width="0.6"/>'; });
+  for(var d=1; d<=last; d += (last>10 ? 5 : 1)) svg += '<text x="'+xs(d).toFixed(1)+'" y="'+(H-5)+'" font-size="8" fill="#888" text-anchor="middle">'+mo+'/'+d+'</text>';
+  var leg = '';
+  defs.forEach(function(s){
+    var pts = [], tS = 0, tN = 0;
+    for(var d2=1; d2<=last; d2++){ var o = agg[s.k][d2]; if(o){ pts.push([xs(d2), ys(Math.round(o.sum/o.n))]); tS += o.sum; tN += o.n; } }
+    if(!pts.length) return;
+    if(pts.length>1) svg += '<polyline fill="none" stroke="'+s.c+'" stroke-width="1.8" stroke-linejoin="round" points="'+pts.map(function(p){ return p[0].toFixed(1)+','+p[1].toFixed(1); }).join(' ')+'"/>';
+    pts.forEach(function(p){ svg += '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="2.4" fill="'+s.c+'"/>'; });
+    leg += '<span><span style="color:'+s.c+'">●</span> '+s.n+' 平均 '+Math.round(tS/tN)+' 分（'+tN+' 餐）</span>';
+  });
+  var sv = document.getElementById('month-meal-svg'); if(sv) sv.innerHTML = svg;
+  var lg = document.getElementById('month-meal-legend'); if(lg) lg.innerHTML = leg + '<div style="width:100%;color:#999">越高越好：100＝每餐都夠（澱粉糖＝都沒有）</div>';
+}
 // 2026-12-01 創辦人「月趨勢也畫出線」：把該月每天的血酮／血糖／體重／腰圍／碳水畫成折線（跟本週趨勢總覽同一支畫圖）
 function renderMonthTrend(records, month){
+  try{ renderMealTrend(records, month); }catch(eMl){}
   var wrap = document.getElementById('month-trend-wrap');
   if(!wrap) return;
   var mp = String(month||'').split('-'), y = parseInt(mp[0],10), mo = parseInt(mp[1],10);
