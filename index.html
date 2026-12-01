@@ -1034,6 +1034,8 @@ window.openHealthForm = function() {
         <div class="bc"><div class="bar-v" id="cw-v-6">–</div><div class="bar t" id="cw-b-6" style="height:4%;background:var(--b);border-color:var(--b)"></div><div class="bar-d" id="cw-d-6" style="color:var(--b);font-weight:700">–</div></div>
       </div>
     </div>
+    <!-- 2026-12-01 創辦人「月趨勢也畫出線」：歷史記錄上面加該月趨勢線（血酮・血糖・體重・腰圍・碳水，跟本週總覽同一組顏色） -->
+    <div class="chart-wrap" id="month-trend-wrap" style="display:none"><div class="cw-t" id="month-trend-title">📈 這個月趨勢線</div><svg id="month-trend-svg" viewBox="0 0 300 130" style="width:100%;height:auto;overflow:visible"></svg><div id="month-trend-legend" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:10.5px"></div></div>
     <!-- 本月歷史記錄，逐筆列出 -->
     <div class="chart-wrap">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
@@ -9896,6 +9898,32 @@ function loadKeyIndicatorsTrend(){
     drawSimpleTrendChart('kit-trend-insulinSum', dates, sumVals, '#4A6FA5');
   });
 }
+// 2026-12-01 創辦人「月趨勢也畫出線」：把該月每天的血酮／血糖／體重／腰圍／碳水畫成折線（跟本週趨勢總覽同一支畫圖）
+function renderMonthTrend(records, month){
+  var wrap = document.getElementById('month-trend-wrap');
+  if(!wrap) return;
+  var mp = String(month||'').split('-'), y = parseInt(mp[0],10), mo = parseInt(mp[1],10);
+  if(!records || !records.length || isNaN(y) || isNaN(mo)){ wrap.style.display = 'none'; return; }
+  var last = new Date(y, mo, 0).getDate(), now = new Date();
+  if(now.getFullYear()===y && now.getMonth()+1===mo) last = Math.min(last, now.getDate());
+  var days = [], i;
+  for(i=1;i<=last;i++) days.push({ label: mo+'/'+i });
+  var num = function(v){ v = parseFloat(v); return isNaN(v) ? null : v; };
+  records.forEach(function(r){
+    var dd = parseInt(String(r.date||'').slice(3),10); if(isNaN(dd) || dd<1 || dd>last) return;
+    var o = days[dd-1], v;
+    if((v=num(r.ketone))!==null){ if(/飯後/.test(r.kW||'')) o.ketoneP=v; else o.ketone=v; }
+    if((v=num(r.glucose))!==null){ if(/飯後/.test(r.gW||'')) o.glucoseP=v; else o.glucose=v; }
+    if((v=num(r.weight))!==null) o.weight=v;
+    if((v=num(r.waist))!==null) o.waist=v;
+    if((v=num(r.carbs))!==null) o.carbs=v;
+  });
+  var withData = days.filter(function(o){ return ['ketone','ketoneP','glucose','glucoseP','weight','waist','carbs'].some(function(k){ return o[k]!==undefined; }); }).length;
+  if(withData<2){ wrap.style.display = 'none'; return; }
+  wrap.style.display = '';
+  var t = document.getElementById('month-trend-title'); if(t) t.textContent = '📈 '+mo+' 月趨勢線';
+  renderCombinedTrendChart(days, 'month-trend-svg', 'month-trend-legend');
+}
 function loadMonthlyLog(){
   var sel = document.getElementById('mw-month-sel');
   var box = document.getElementById('mw-log-list');
@@ -9908,6 +9936,7 @@ function loadMonthlyLog(){
   callAPI({action:'getMonthlyStats', clientId:CLIENT_ID, month:sel.value}, function(d){
     box = document.getElementById('mw-log-list');
     if(!box) return;
+    try{ renderMonthTrend(d && d.status==='ok' ? d.records : null, sel.value); }catch(eMt){}
     if(!d || d.status!=='ok' || !d.records || d.records.length===0){
       box.innerHTML = '<div style="font-size:12px;color:var(--text3);text-align:center;padding:14px">這個月還沒有記錄</div>';
     } else {
@@ -10193,10 +10222,10 @@ function renderGlucoseBars(last7Days){
   var dot = function(c, t){ return '<div style="display:flex;align-items:center;gap:5px;color:var(--text2)"><span style="width:9px;height:9px;border-radius:50%;background:'+c+';display:inline-block"></span>'+t+'</div>'; };
   lg.innerHTML = (hasF && hasP) ? dot('#E24B4A','空腹') + dot('#F0A39A','飯後') : (hasF ? dot('#E24B4A','血糖（空腹）') : dot('#F0A39A','血糖（飯後）'));
 }
-function renderCombinedTrendChart(last7Days){
-  var svg = document.getElementById('combined-trend-svg');
-  var legendEl = document.getElementById('combined-trend-legend');
-  if(!svg || !legendEl || !last7Days || last7Days.length!==7) return;
+function renderCombinedTrendChart(last7Days, svgId, legendId){
+  var svg = document.getElementById(svgId || 'combined-trend-svg');
+  var legendEl = document.getElementById(legendId || 'combined-trend-legend');
+  if(!svg || !legendEl || !last7Days || (!svgId && last7Days.length!==7) || (svgId && last7Days.length<2)) return; // 2026-12-01 加 svgId／legendId：本月趨勢線共用這支畫圖
   var padL = 8, padR = 8, padT = 10, padB = 22;
   var w = 300, h = 130;
   var plotW = w - padL - padR, plotH = h - padT - padB;
@@ -10230,6 +10259,7 @@ function renderCombinedTrendChart(last7Days){
   });
   // X軸日期標籤
   last7Days.forEach(function(d, i){
+    if(n>10 && i%5!==0) return; // 整月天數多，日期標籤每 5 天標一個
     svgParts.push('<text x="'+xAt(i).toFixed(1)+'" y="'+(h-6)+'" font-size="8" fill="#9CA3AF" text-anchor="middle">'+escHtml(d.label)+'</text>');
   });
   svg.innerHTML = svgParts.join('');
