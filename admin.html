@@ -12192,11 +12192,12 @@ function loadRemindList(){
         box.innerHTML='<div style="text-align:center;padding:16px;color:var(--g3);font-size:12px">🎉 兩週內沒有需要複驗的項目</div>';
         return;
       }
-      var html='';
+      var html='<div style="position:sticky;top:0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--bg,#fff);border:1px solid var(--border,#ccc);border-radius:10px;padding:8px 11px;margin-bottom:10px"><label style="font-size:12px;font-weight:700;cursor:pointer"><input type="checkbox" id="remind-all" onchange="toggleRemindAll(this.checked)" style="width:18px;height:18px;vertical-align:middle"> 全選</label><button class="ai-btn gray" onclick="selectRemindOverdue()">只選已逾期</button><span id="remind-sel-n" style="font-size:12px;color:var(--text3)">已選 0 筆</span><button class="ai-btn r" id="remind-batch-btn" style="font-weight:700" onclick="batchRemindDone()">✓ 勾選的一次標記處理（不再提醒）</button></div>';
       _remindData.forEach(function(it, idx){
         var isOver = new Date(it.remindDate) < today;
         var lv = isOver?'r':'a';
         html += '<div style="display:flex;align-items:flex-start;gap:11px;padding:11px 13px;border-radius:10px;margin-bottom:10px;background:var(--'+lv+'2);border:1px solid '+(isOver?'#F09595':'#FCD34D')+'">'
+          + '<input type="checkbox" class="remind-ck" data-idx="'+idx+'" onchange="updateRemindSel()" style="width:20px;height:20px;margin-top:1px;flex-shrink:0;cursor:pointer">'
           + '<i class="ti ti-'+(isOver?'alert-circle':'bell')+'" style="font-size:20px;color:var(--'+lv+');flex-shrink:0;margin-top:2px"></i>'
           + '<div style="flex:1">'
           + '<div style="font-size:13px;font-weight:700;color:var(--'+lv+'3);margin-bottom:3px">'+escH(clientName(it.clientId))+'・'+escH(it.type)+(isOver?'（已逾期）':'')+'</div>'
@@ -12237,6 +12238,24 @@ function markRemindDone(idx){
     if(d.status==='ok'){toast('✅ 已標記處理'); loadRemindList(); if(document.getElementById('tracking-list')) loadTrackingAdmin();}
     else toast('⚠️ 操作失敗，請重試');
   });
+}
+// 2026-12-01 創辦人：「提醒複測的可否一次勾選多筆刪掉（有些人不會回來），免得一筆一筆勾太慢」→ 每張卡前面加勾選框＋上方全選／只選已逾期／一次標記處理（狀態改 done，客人資料與檢測紀錄不動）
+function updateRemindSel(){ var n=document.querySelectorAll('.remind-ck:checked').length; var e=document.getElementById('remind-sel-n'); if(e) e.textContent='已選 '+n+' 筆'; }
+function toggleRemindAll(on){ document.querySelectorAll('.remind-ck').forEach(function(c){ c.checked=on; }); updateRemindSel(); }
+function selectRemindOverdue(){ var today=new Date(); today.setHours(0,0,0,0); document.querySelectorAll('.remind-ck').forEach(function(c){ var it=_remindData[+c.getAttribute('data-idx')]; c.checked=!!(it && new Date(it.remindDate)<today); }); updateRemindSel(); }
+function batchRemindDone(){
+  var idxs=[]; document.querySelectorAll('.remind-ck:checked').forEach(function(c){ idxs.push(+c.getAttribute('data-idx')); });
+  if(!idxs.length){ toast('⚠️ 先勾選要處理的提醒'); return; }
+  if(!confirm('把勾選的 '+idxs.length+' 筆全部標記處理（不再提醒）？客人資料不會刪。')) return;
+  var btn=document.getElementById('remind-batch-btn'); if(btn) btn.disabled=true;
+  var ok=0, fail=0, i=0;
+  (function next(){
+    if(i>=idxs.length){ toast('✅ 已處理 '+ok+' 筆'+(fail?('，失敗 '+fail+' 筆'):'')); loadRemindList(); if(document.getElementById('tracking-list')) loadTrackingAdmin(); return; }
+    var it=_remindData[idxs[i++]];
+    if(!it){ next(); return; }
+    if(btn) btn.textContent='處理中 '+i+'/'+idxs.length+'…';
+    adminAPIPost({action:'updateTracking', row:it.row, status:'done'}, function(d){ if(d && d.status==='ok') ok++; else fail++; next(); });
+  })();
 }
 function adjustRemindDate(idx){
   var it=_remindData[idx]; if(!it)return;
