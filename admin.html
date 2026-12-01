@@ -12248,14 +12248,13 @@ function batchRemindDone(){
   if(!idxs.length){ toast('⚠️ 先勾選要處理的提醒'); return; }
   if(!confirm('把勾選的 '+idxs.length+' 筆全部標記處理（不再提醒）？客人資料不會刪。')) return;
   var btn=document.getElementById('remind-batch-btn'); if(btn) btn.disabled=true;
-  var ok=0, fail=0, i=0;
-  (function next(){
-    if(i>=idxs.length){ toast('✅ 已處理 '+ok+' 筆'+(fail?('，失敗 '+fail+' 筆'):'')); loadRemindList(); if(document.getElementById('tracking-list')) loadTrackingAdmin(); return; }
-    var it=_remindData[idxs[i++]];
-    if(!it){ next(); return; }
-    if(btn) btn.textContent='處理中 '+i+'/'+idxs.length+'…';
-    adminAPIPost({action:'updateTracking', row:it.row, status:'done'}, function(d){ if(d && d.status==='ok') ok++; else fail++; next(); });
-  })();
+  var rowsArr=[]; idxs.forEach(function(ix){ var it=_remindData[ix]; if(it && it.row) rowsArr.push(it.row); });
+  // 2026-12-01 創辦人「刪掉的怎麼都還在」：改成一次送出整批（原本一筆一筆送，筆數多會停在半路、勾選框還在）
+  if(btn) btn.textContent='處理中…';
+  adminAPIPost({action:'updateTracking', rows:rowsArr.join(','), status:'done'}, function(d){
+    if(d && d.status==='ok') toast('✅ 已處理 '+(d.count!==undefined?d.count:rowsArr.length)+' 筆'); else toast('⚠️ 處理失敗，請再按一次（這次沒有任何一筆被改）');
+    loadRemindList(); if(document.getElementById('tracking-list')) loadTrackingAdmin();
+  });
 }
 function adjustRemindDate(idx){
   var it=_remindData[idx]; if(!it)return;
