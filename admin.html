@@ -8552,8 +8552,9 @@ function loadHandover(){
         + mxImpBody(h.important)
         + (h.note ? mxNoteHtml(mxFixOldNote(h), 13) : '')
         + claimBtn + goDutyBtn
+        + (String(h.important||'').indexOf('疏漏') >= 0 ? '<div class="ov-ho-slot"></div>' : '')
         + '</div>';
-    }).join('');
+    }).join(''); try{ ovHoFill_(); }catch(eOvHo){}
     // 2026-10-01：管理人／行政多一顆「全部標為已看過」——舊的排班意願留言（7、8、9月的）已經沒有意義，一則一則按太慢
     var hoHd = card.querySelector('.card-hd > div:last-child');
     if(hoHd && !document.getElementById('ho-ack-all') && typeof mxIsDutyAdmin === 'function' && mxIsDutyAdmin()){
@@ -10945,8 +10946,50 @@ function loadOversight(){
     card.style.borderColor = red.length?'#DC2626':'#F59E0B'; card.style.background = red.length?'#FEF2F2':'#FFFBEB'; body.style.color = red.length?'#7F1D1D':'#78350F';
     var h='<div style="font-size:15px;font-weight:800;margin-bottom:6px">🔍 疏漏提醒　<span style="font-size:12px;font-weight:600">'+(red.length?'<span style="color:#DC2626">'+red.length+' 項紅字</span>':'')+(red.length&&yel.length?'・':'')+(yel.length?'<span style="color:#B45309">'+yel.length+' 項要確認</span>':'')+'</span></div>';
     window._ovCache=red.concat(yel);
-    h+=window._ovCache.map(function(o,oi){ return '<div style="padding:5px 0;border-top:1px dashed rgba(0,0,0,.08)"><button class="ai-btn gray" style="float:right;font-size:10.5px;padding:3px 9px;margin-left:8px" onclick="ovDismiss('+oi+')">✅ 已處理</button><span style="font-size:14px">'+(o.level==='red'?'🔴':'🟡')+'</span> '+escH(o.text)+(o.where?' <span onclick="ovGo(this.getAttribute(\'data-w\'))" data-w="'+escH(o.where)+'" title="點一下直接跳到該頁" style="display:inline-block;background:rgba(0,0,0,.06);border-radius:6px;padding:0 7px;font-size:11px;font-weight:700;margin-left:4px;cursor:pointer;text-decoration:underline dotted">👉 '+escH(o.where)+' ↗</span>':'')+'</div>'; }).join('');
+    h+=window._ovCache.map(function(o,oi){ return '<div style="padding:5px 0;border-top:1px dashed rgba(0,0,0,.08)"><button class="ai-btn gray" style="float:right;font-size:10.5px;padding:3px 9px;margin-left:8px" onclick="ovDismiss('+oi+')">✅ 已處理</button><span style="font-size:14px">'+(o.level==='red'?'🔴':'🟡')+'</span> '+escH(o.text)+(o.where?' <span onclick="ovGo(this.getAttribute(\'data-w\'))" data-w="'+escH(o.where)+'" title="點一下直接跳到該頁" style="display:inline-block;background:rgba(0,0,0,.06);border-radius:6px;padding:0 7px;font-size:11px;font-weight:700;margin-left:4px;cursor:pointer;text-decoration:underline dotted">👉 '+escH(o.where)+' ↗</span>':'')+ovIdsHtml(o,'d'+oi)+'</div>'; }).join('');
     body.innerHTML=h; card.style.display='block';
+  });
+}
+// 2026-11-26 創辦人：「你反映了問題，要讓我直接可以去處理」——疏漏提醒「陪跑中的客人沒有任何有費用的方案」：展開後列出每一位，就地選費用／月數、按一下新增方案（不用再跳去財務登記一位一位找）
+function ovIdsHtml(o, key){
+  if(!o || !o.ids || !o.ids.length || String(o.text||'').indexOf('沒有任何「有費用」的方案') < 0) return '';
+  window._ovIdsReg = window._ovIdsReg || {}; window._ovIdsReg[key] = o.ids;
+  return '<details ontoggle="ovPlanFill(this,\'' + key + '\')" style="margin:6px 0 2px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px;color:#7F1D1D">👉 展開 ' + o.ids.length + ' 位客人，直接新增方案</summary><div class="ov-plan-box" style="margin-top:6px;font-size:12.5px">載入中…</div></details>';
+}
+function ovPlanFill(det, key){
+  if(!det || !det.open || det.getAttribute('data-f')) return;
+  det.setAttribute('data-f','1');
+  var box = det.querySelector('.ov-plan-box'), ids = (window._ovIdsReg || {})[key] || [];
+  loadClientsList(function(list){
+    var nm = {}; (list || []).forEach(function(c){ nm[c.id] = c.name || c.id; });
+    box.innerHTML = '<div style="font-size:11.5px;margin-bottom:4px;opacity:.85">方案從「今天」開始算，費用請填跟客人談定的金額。按「新增方案」就會建立。</div>' + ids.map(function(id){
+      var n = nm[id] || id;
+      return '<div class="ov-plan-row" data-id="' + escH(id) + '" data-nm="' + escH(n) + '" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 0;border-top:1px dashed rgba(0,0,0,.08)">'
+        + '<span onclick="openClientDetail(this.parentNode.getAttribute(\'data-id\'),this.parentNode.getAttribute(\'data-nm\'))" style="font-weight:700;text-decoration:underline;cursor:pointer;min-width:84px">' + escH(n) + '</span>'
+        + '<select class="ov-fee" style="padding:3px 6px;font-size:12.5px"><option value="15000">15000</option><option value="20000">20000</option><option value="25000">25000</option></select>'
+        + '<input class="ov-mo" type="number" min="1" max="36" value="12" style="width:52px;padding:3px 6px;font-size:12.5px"><span>個月</span>'
+        + '<button class="ai-btn g" style="font-size:12px;padding:4px 11px;font-weight:700" onclick="ovPlanAdd(this)">➕ 新增方案</button></div>';
+    }).join('');
+  });
+}
+function ovPlanAdd(btn){
+  var row = btn.parentNode; if(!row || btn.disabled) return;
+  var id = row.getAttribute('data-id'), n = row.getAttribute('data-nm') || id;
+  var fee = parseInt(row.querySelector('.ov-fee').value, 10), mo = parseInt(row.querySelector('.ov-mo').value, 10);
+  if(!id || !fee || !mo || mo < 1){ toast('⚠️ 費用或月數不對'); return; }
+  btn.disabled = true; btn.textContent = '新增中…';
+  adminAPI({action:'addPlan', clientId:id, planName:'陪跑方案 ' + fee, months:mo, fee:fee, discount:''}, function(d){
+    if(d && d.status === 'ok'){ row.innerHTML = '<span style="color:#065F46;font-weight:700">✅ ' + escH(n) + ' 方案已建立（' + fee + ' 元／' + mo + ' 個月）</span>'; }
+    else { btn.disabled = false; btn.textContent = '➕ 新增方案'; toast('⚠️ 新增失敗' + ((d && d.message) ? '：' + d.message : '')); }
+  });
+}
+// 交接留言裡的「疏漏提醒」：即時抓目前的疏漏清單，把有客人編號的項目（沒有有費用方案）就地展開
+function ovHoFill_(){
+  if(!document.querySelector('.ov-ho-slot')) return;
+  adminAPI({action:'getOversightChecks'}, function(d){
+    if(!d || d.status !== 'ok' || !d.items) return;
+    var html = ''; d.items.forEach(function(o, k){ html += ovIdsHtml(o, 'h' + k); });
+    Array.prototype.forEach.call(document.querySelectorAll('.ov-ho-slot'), function(s){ s.innerHTML = html; });
   });
 }
 // 2026-11-24 創辦人：「儀表板裡面右邊都要有一排：已處理，讓我點掉，不然每天一直出現很煩」——每項疏漏提醒加「✅ 已處理」，點掉後同一類 7 天內不再出現（還沒解決的 7 天後會再出現）
