@@ -10981,7 +10981,7 @@ function ovPlanFill(det, key){
       var n = nm[id] || id;
       return '<div class="ov-plan-row" data-id="' + escH(id) + '" data-nm="' + escH(n) + '" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 0;border-top:1px dashed rgba(0,0,0,.08)">'
         + '<span onclick="openClientDetail(this.parentNode.getAttribute(\'data-id\'),this.parentNode.getAttribute(\'data-nm\'))" style="font-weight:700;text-decoration:underline;cursor:pointer;min-width:84px">' + escH(n) + '</span>'
-        + '<select class="ov-fee" onchange="ovFeeSel(this)" style="padding:3px 6px;font-size:12.5px"><option value="15000">15000</option><option value="20000">20000</option><option value="25000">25000</option><option value="other">其他金額…</option><option value="free">不用費用</option><option value="own">是自己人</option></select>'
+        + '<span class="ov-chips" style="display:flex;gap:5px;flex-wrap:wrap"><input type="hidden" class="ov-fee" value=""><button type="button" class="ov-chip" data-v="15000" onclick="ovChip(this)" style="padding:4px 11px;border:1.5px solid #9CA3AF;border-radius:999px;background:#fff;color:#374151;font-size:12.5px;font-weight:600;cursor:pointer">15000</button><button type="button" class="ov-chip" data-v="20000" onclick="ovChip(this)" style="padding:4px 11px;border:1.5px solid #9CA3AF;border-radius:999px;background:#fff;color:#374151;font-size:12.5px;font-weight:600;cursor:pointer">20000</button><button type="button" class="ov-chip" data-v="25000" onclick="ovChip(this)" style="padding:4px 11px;border:1.5px solid #9CA3AF;border-radius:999px;background:#fff;color:#374151;font-size:12.5px;font-weight:600;cursor:pointer">25000</button><button type="button" class="ov-chip" data-v="other" onclick="ovChip(this)" style="padding:4px 11px;border:1.5px solid #9CA3AF;border-radius:999px;background:#fff;color:#374151;font-size:12.5px;font-weight:600;cursor:pointer">其他金額</button><button type="button" class="ov-chip" data-v="free" onclick="ovChip(this)" style="padding:4px 11px;border:1.5px solid #9CA3AF;border-radius:999px;background:#fff;color:#374151;font-size:12.5px;font-weight:600;cursor:pointer">不用費用</button><button type="button" class="ov-chip" data-v="own" onclick="ovChip(this)" style="padding:4px 11px;border:1.5px solid #9CA3AF;border-radius:999px;background:#fff;color:#374151;font-size:12.5px;font-weight:600;cursor:pointer">是自己人</button></span>'
         + '<input class="ov-fee2" type="number" min="1" placeholder="輸入費用" style="display:none;width:92px;padding:3px 6px;font-size:12.5px">'
         + '<input class="ov-mo" type="number" min="1" max="36" value="12" style="width:52px;padding:3px 6px;font-size:12.5px"><span>個月</span>'
         + '<button class="ai-btn g" style="font-size:12px;padding:4px 11px;font-weight:700" onclick="ovPlanAdd(this)">➕ 新增方案</button></div>';
@@ -10998,6 +10998,12 @@ function ovPlanUndo(btn){
     else { btn.disabled = false; btn.textContent = '↩️ 寫錯了，復原'; toast('⚠️ 復原失敗' + ((d && d.message) ? '：' + d.message : '')); }
   });
 }
+function ovChip(b){
+  var row = b.closest('.ov-plan-row'); if(!row) return;
+  var h = row.querySelector('.ov-fee'); h.value = b.getAttribute('data-v');
+  Array.prototype.forEach.call(row.querySelectorAll('.ov-chip'), function(x){ var on = (x === b); x.style.background = on ? '#0F766E' : '#fff'; x.style.color = on ? '#fff' : '#374151'; x.style.borderColor = on ? '#0F766E' : '#9CA3AF'; });
+  var i = row.querySelector('.ov-fee2'); if(i){ i.style.display = (h.value === 'other') ? '' : 'none'; if(h.value === 'other') i.focus(); }
+}
 function ovFeeSel(sel){
   var i = sel.parentNode.querySelector('.ov-fee2'); if(!i) return;
   i.style.display = (sel.value === 'other') ? '' : 'none'; if(sel.value === 'other') i.focus();
@@ -11006,6 +11012,7 @@ function ovPlanAdd(btn){
   var row = btn.parentNode; if(!row || btn.disabled) return;
   var id = row.getAttribute('data-id'), n = row.getAttribute('data-nm') || id;
   var sv = row.querySelector('.ov-fee').value, fee = 0, pname = '';
+  if(!sv){ toast('⚠️ 請先點選一個方案'); return; }
   if(sv === 'free'){ pname = '免費陪跑（不收費）'; }
   else if(sv === 'own'){ pname = '自己人（不收費）'; }
   else if(sv === 'other'){ fee = parseInt(row.querySelector('.ov-fee2').value, 10); if(!fee || fee < 1){ toast('⚠️ 請輸入費用'); return; } pname = '陪跑方案 ' + fee; }
@@ -11055,7 +11062,8 @@ function ovHoFill_(){
           var deeper = false; Array.prototype.forEach.call(dv.querySelectorAll('div'), function(x){ if(x.textContent.indexOf(key) >= 0) deeper = true; });
           if(!deeper) hit = dv;
         });
-        var box = document.createElement('div'); box.innerHTML = html;
+        var dup = false; Array.prototype.forEach.call(card.querySelectorAll('[data-ovk]'), function(x){ if(x.getAttribute('data-ovk') === key) dup = true; }); if(dup) return;
+        var box = document.createElement('div'); box.setAttribute('data-ovk', key); box.innerHTML = html;
         if(hit) hit.insertAdjacentElement('afterend', box); else s.appendChild(box);
       });
     });
