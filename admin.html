@@ -2812,12 +2812,12 @@ function loadUnknownFoodsAdmin(){
       return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--border)">'
         + '<div style="flex:1"><div style="font-size:12px;font-weight:700;color:var(--text)">'+escH(it.foodName)+(it.category?'（'+escH(it.category)+'）':'')+'</div>'
         + '<div style="font-size:10px;color:var(--text3)">'+escH(it.date)+'・客人 '+escH(it.clientId)+(it.desc?'・'+escH(it.desc):'')+'</div></div>'
-        + '<button class="ai-btn gray" style="font-size:11px" onclick="resolveUnknownFoodUI('+it.row+')">已處理</button></div>';
+        + '<span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><button class="ai-btn gray" style="font-size:11px" onclick="resolveUnknownFoodUI('+it.row+',\'已加入食物庫\')">✅ 已加入食物庫</button><button class="ai-btn gray" style="font-size:11px" onclick="resolveUnknownFoodUI('+it.row+',\'不是食物\')">🚫 不是食物</button><button class="ai-btn gray" style="font-size:11px" onclick="resolveUnknownFoodUI('+it.row+')">已處理</button></span></div>';
     }).join('');
   });
 }
-function resolveUnknownFoodUI(row){
-  adminAPIPost({action:'resolveUnknownFood', row:row}, function(d){
+function resolveUnknownFoodUI(row, outcome){
+  adminAPIPost({action:'resolveUnknownFood', row:row, outcome:outcome||''}, function(d){
     if(d && d.status === 'ok'){ toast('✅ 已標記處理完成'); loadUnknownFoodsAdmin(); }
     else toast('⚠️ 操作失敗');
   });
@@ -6977,9 +6977,9 @@ function recordServicePayment() {
 }
 
 // 2026-11-25：方案到期「已處理」——點掉這筆（同客人＋同方案＋同到期日）就不再出現
-function peDismiss(i){
+function peDismiss(i, outcome){
   var p = (window._expCache || [])[i]; if(!p) return;
-  adminAPIPost({action:'dismissPlanExpiry', clientId:p.clientId, planName:p.planName, endDate:p.endDate}, function(d){
+  adminAPIPost({action:'dismissPlanExpiry', clientId:p.clientId, planName:p.planName, endDate:p.endDate, outcome:outcome||'', handler:(CURRENT_USER&&CURRENT_USER.name)||''}, function(d){
     if(d && d.status==='ok'){ toast('✅ 已處理，這筆不再顯示'); loadExpiringPlans(); } else { toast('⚠️ 沒成功，再試一次'); }
   });
 }
@@ -7007,7 +7007,7 @@ function loadExpiringPlans() {
           '<div><div style="font-size:13px;font-weight:700;color:var(--text)">' + escH(p.clientName || p.clientId) + '</div>' +
           '<div style="font-size:11px;color:var(--text3);margin-top:2px">' + escH(p.planName || '') + '</div></div>' +
           '<div style="display:flex;align-items:center;gap:6px"><div style="background:' + badgeBg + ';color:' + badgeColor + ';border-radius:20px;padding:4px 11px;font-size:11px;font-weight:700">' + badgeText + '</div>' +
-          '<button class="ai-btn gray" style="font-size:10.5px;padding:3px 9px" onclick="peDismiss(' + pei + ')">✅ 已處理</button></div>' +
+          '<button class="ai-btn gray" style="font-size:10.5px;padding:3px 9px" onclick="peDismiss(' + pei + ',\'已續約\')">✅ 已續約</button> <button class="ai-btn gray" style="font-size:10.5px;padding:3px 9px" onclick="peDismiss(' + pei + ',\'不續約\')">🚪 不續約</button> <button class="ai-btn gray" style="font-size:10.5px;padding:3px 9px" onclick="peDismiss(' + pei + ',\'暫停\')">⏸ 暫停</button> <button class="ai-btn gray" style="font-size:10.5px;padding:3px 9px" onclick="peDismiss(' + pei + ')">已處理</button></div>' +
           '</div>';
       }).join('');
     } else {
@@ -10901,15 +10901,15 @@ function loadVoiceList(){
         + (v.resolved?'<span style="font-size:10.5px;color:#0F6E56">✅ 已處理</span>':'')
         + '</div>'
         + '<div style="font-size:12px;color:var(--text2);line-height:1.6">'+escH(v.content)+'</div>'
-        + (v.resolved?'':'<button class="ai-btn" style="margin-top:5px;font-size:10.5px" onclick="resolveVoice('+v.row+')">看過了，標記已處理</button>')
+        + (v.resolved?'':'<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px"><button class="ai-btn" style="font-size:10.5px" onclick="resolveVoice('+v.row+',\'會做，排進待辦\')">✅ 會做，排進待辦</button><button class="ai-btn gray" style="font-size:10.5px" onclick="resolveVoice('+v.row+',\'不做\')">🚫 不做</button><button class="ai-btn gray" style="font-size:10.5px" onclick="resolveVoice('+v.row+')">看過了，標記已處理</button></div>')
         + '</div>';
     }).join('');
     if(_vDone > 0){ box.innerHTML += '<div style="padding:6px 0;font-size:12px;color:var(--text3)">' + (window._vShowAll ? '' : '已處理的 ' + _vDone + ' 則已收起　') + '<span style="font-weight:700;text-decoration:underline;cursor:pointer" onclick="window._vShowAll=!window._vShowAll;loadVoiceList()">' + (window._vShowAll ? '收起已處理的' : '展開看已處理的') + '</span></div>'; }
     if(!items.length && !window._vShowAll) box.innerHTML = '<div style="font-size:12px;padding:4px 0">🎉 目前沒有待處理的留言</div>' + box.innerHTML;
   });
 }
-function resolveVoice(row){
-  adminAPIPost({action:'resolveSecretaryVoice', row:row}, function(d){
+function resolveVoice(row, outcome){
+  adminAPIPost({action:'resolveSecretaryVoice', row:row, outcome:outcome||''}, function(d){
     if(d && d.status==='ok'){ toast('✅ 已標記'); loadVoiceList(); }
     else toast('⚠️ '+((d&&d.message)||'操作失敗'));
   });
@@ -14338,6 +14338,8 @@ function renderSymptomAlertsInto_(alerts, cardId, bodyId, navId){
       + '<button class="tb-btn" style="font-size:11px;padding:3px 9px" onclick="openClientDetail(\''+escH(a.clientId)+'\',\''+escH(a.name||a.clientId)+'\')">開啟</button>'
       + '<button class="tb-btn g" style="font-size:11px;padding:3px 9px;font-weight:700" onclick="openCompose(\''+escH(a.clientId)+'\',\''+escH(a.name||a.clientId)+'\',\'care\')">💌 傳關心</button>'
       + '<button class="tb-btn" style="font-size:11px;padding:3px 9px" onclick="callClient(\''+escH(a.clientId)+'\')">📞</button>'
+      + '<button class="tb-btn" style="font-size:11px;padding:3px 9px" onclick="resolveSymptomAlertUI(this,\''+escH(a.clientId)+'\',\''+escH(a.alertKey||a.tag)+'\',\'已就醫\')">🏥 已就醫</button>'
+      + '<button class="tb-btn" style="font-size:11px;padding:3px 9px" onclick="resolveSymptomAlertUI(this,\''+escH(a.clientId)+'\',\''+escH(a.alertKey||a.tag)+'\',\'已聯絡\')">📞 已聯絡</button>'
       + '<button class="tb-btn" style="font-size:11px;padding:3px 9px" onclick="resolveSymptomAlertUI(this,\''+escH(a.clientId)+'\',\''+escH(a.alertKey||a.tag)+'\')">✅ 標記已處理</button>'
       + '</span>'
       + '</div>'
@@ -14355,9 +14357,10 @@ function loadSymptomAlerts(){
 // 2026-09-16新增：症狀提醒原本完全沒有「標記已處理」的按鈕——創辦人回報「我已經處理了，警示
 // 還是留在那裡」。現在按下去會真的寫進「⚙️ 警示處理記錄」（跟後端 getResolvedAlertMap_ 共用同一套
 // 判斷邏輯），下次重新整理／換頁再回來，這筆就不會再出現，除非同一位客人又有新的記錄進來。
-function resolveSymptomAlertUI(btn, clientId, alertKey){
+function resolveSymptomAlertUI(btn, clientId, alertKey, note){
+  var _lbl = btn ? btn.textContent : '✅ 標記已處理';
   if(btn){ btn.disabled = true; btn.textContent = '處理中…'; btn.style.opacity = '.6'; }
-  adminAPIPost({action:'resolveAlert', clientId:clientId, alertType:alertKey, handler:'', note:'已標記處理中'}, function(d){
+  adminAPIPost({action:'resolveAlert', clientId:clientId, alertType:alertKey, handler:'', note:(note||'已標記處理中')}, function(d){
     if(d && d.status === 'ok'){
       toast('✅ 已標記處理，重新整理後這筆警示就不會再出現');
       var card = btn ? btn.closest('div[style*="border-left:4px solid"]') : null;
@@ -14365,7 +14368,7 @@ function resolveSymptomAlertUI(btn, clientId, alertKey){
       if(btn){ btn.textContent = '已處理'; }
     } else {
       toast('⚠️ 記錄失敗，請重試');
-      if(btn){ btn.disabled = false; btn.textContent = '✅ 標記已處理'; btn.style.opacity = ''; }
+      if(btn){ btn.disabled = false; btn.textContent = _lbl; btn.style.opacity = ''; }
     }
   });
 }
