@@ -11539,6 +11539,8 @@ function alertCardHTML(a, idx){
   btns += '<button class="ai-btn gray" onclick="copyAlertMsg('+idx+')">複製訊息</button>';
   btns += '<button class="ai-btn gray" onclick="openClientDetail(\''+escH(a.clientId)+'\',\''+escH(a.name)+'\')">📂 打開客人檔案</button>';
   btns += '<button class="ai-btn gray" onclick="resolveAlertUI(this,'+idx+')">標記處理中</button>';
+  btns += '<button class="ai-btn gray" onclick="alertMuteSelf(this,'+idx+')">🙈 自己人／練習，不用追蹤</button>';
+  btns += '<button class="ai-btn gray" onclick="alertMuteLeft(this,'+idx+')">🚫 已不陪跑，不用追蹤</button>';
   return '<div class="alert-item '+lv+'"><div class="ai-icon"><i class="ti ti-'+icon+'" style="color:var(--'+lv+')"></i></div>'
     + '<div style="flex:1"><div class="ai-title '+lv+'">'+escH(a.name||a.clientId)+'・'+escH(a.type)+'</div>'
     + '<div class="ai-desc '+lv+'">'+escH(a.desc||'')+'</div>'
@@ -11598,6 +11600,33 @@ function copyAlertMsg(idx){
   else if(a.type.indexOf('<0.5')>=0) rec = 2;
   else if(a.type.indexOf('症狀')>=0 || a.type.indexOf('不適')>=0) rec = 4;
   openCareMsgPicker(a.name||'', rec);
+}
+// 2026-12-02 創辦人：警示看板（連續未填／從未填寫）「這也要讓我多選」→ 除了標記處理中，加「自己人／練習」「已不陪跑」：寫 resolveAlert alertType=不再追蹤（後端 v509 getAlerts 會跳過），按「復原」寫 取消不再追蹤
+function alertMuteSelf(btn, idx){ alertMuteUI(btn, idx, '自己人／練習'); }
+function alertMuteLeft(btn, idx){ alertMuteUI(btn, idx, '已不陪跑'); }
+function alertMuteUI(btn, idx, why){
+  var a = _alertsCache && _alertsCache.alerts ? _alertsCache.alerts[idx] : null; if(!a) return;
+  var nm = a.name || a.clientId;
+  adminAPIPost({action:'resolveAlert', clientId:a.clientId, alertType:'不再追蹤', handler:(CURRENT_USER&&CURRENT_USER.name)||'', note:'不再追蹤：' + why}, function(d){
+    if(d && d.status === 'ok'){
+      toast('✅ ' + nm + ' 以後不會再出現在警示看板');
+      var card = btn.closest('.alert-item'), box = btn.parentNode;
+      if(card) card.style.opacity = '.6';
+      box.innerHTML = '<span style="font-size:12.5px;font-weight:700;color:#065F46">✅ 已設為不追蹤（' + escH(why) + '）</span> <button class="ai-btn gray" onclick="alertUnmuteUI(this,' + idx + ')">↩️ 復原</button>';
+    } else toast('⚠️ 設定失敗，請重試');
+  });
+}
+function alertUnmuteUI(btn, idx){
+  var a = _alertsCache && _alertsCache.alerts ? _alertsCache.alerts[idx] : null; if(!a) return;
+  var nm = a.name || a.clientId;
+  adminAPIPost({action:'resolveAlert', clientId:a.clientId, alertType:'取消不再追蹤', handler:(CURRENT_USER&&CURRENT_USER.name)||'', note:'復原不追蹤'}, function(d){
+    if(d && d.status === 'ok'){
+      toast('↩️ 已復原，' + nm + ' 會再被追蹤');
+      var card = btn.closest('.alert-item'), box = btn.parentNode;
+      if(card) card.style.opacity = '1';
+      box.innerHTML = '<span style="font-size:12.5px">已復原，重新整理後會再出現</span>';
+    } else toast('⚠️ 復原失敗，請重試');
+  });
 }
 function resolveAlertUI(btn, idx){
   var a=_alertsCache && _alertsCache.alerts ? _alertsCache.alerts[idx] : null;
