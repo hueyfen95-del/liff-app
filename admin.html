@@ -7499,6 +7499,22 @@ function setClientSpecialCaseUI(id){
     else toast('⚠️ 更新失敗');
   });
 }
+// 2026-12-02 創辦人：「系統自動」階段提醒卡（符合「一階b穩酮期」了）直接在卡上改客人的「目前階段」，不用再打開客人檔案
+function handoverStageCtl(h, cid, i){
+  var m = JSON.stringify(h||{}).match(/符合「([^」]+)」了/); if(!m) return '';
+  var hit = m[1], st = ['0階亂流期','一階a生酮期','一階b穩酮期','一階c固酮期','二階營養性生酮','三階抗老化健康'];
+  return '<select id="ho-stg-'+i+'" style="font-size:12px;padding:5px 8px;border:1px solid #F3D9A0;border-radius:8px;background:#fff;color:#8A4B00"><option value="">目前階段…</option>'
+    + st.map(function(s){ return '<option value="'+s+'"'+(s===hit?' selected':'')+'>'+s+'</option>'; }).join('') + '</select>'
+    + '<button class="ai-btn" style="font-size:12px;padding:5px 11px;background:#FFF1D6;color:#8A4B00;border:1px solid #F3D9A0;font-weight:700" onclick="setStageFromHandover(\''+escH(cid)+'\','+i+')">✏️ 改目前階段</button>';
+}
+function setStageFromHandover(cid, i){
+  var sel = document.getElementById('ho-stg-'+i);
+  if(!sel || !sel.value){ toast('請先選目前階段'); return; }
+  adminAPIPost({action:'setClientStage', clientId:cid, stage:sel.value, secretary:(CURRENT_USER&&CURRENT_USER.name)||''}, function(d){
+    if(d && d.status==='ok'){ toast('✅ 已把目前階段改成「'+sel.value+'」'); if(_clientsCache) loadClientsList(function(){}, true); }
+    else toast('⚠️ 更新失敗');
+  });
+}
 function setClientStageUI(id){
   var sel = document.getElementById('cd-stage-sel');
   if(!sel) return;
@@ -8495,6 +8511,7 @@ function loadHandover(){
           + '<button class="ai-btn g" style="font-size:12px;padding:5px 11px;font-weight:700" onclick="openCompose(\''+escH(sysCid)+'\',\''+escH(sysName)+'\',\''+(_noRec?'remind':'care')+'\')">💌 傳訊息給客人</button>'
           + '<button class="ai-btn b" style="font-size:12px;padding:5px 11px;font-weight:700" onclick="callClient(\''+escH(sysCid)+'\')">📞 打電話</button>'
           + '<button class="ai-btn gray" style="font-size:12px;padding:5px 11px" onclick="openClientDetail(\''+escH(sysCid)+'\',\''+escH(sysName)+'\')">📂 打開客人檔案</button>'
+          + handoverStageCtl(h, sysCid, i)
           + '<button class="ai-btn" style="font-size:12px;padding:5px 11px;background:#E1F5EE;color:#085041;border:1px solid #BFE5D4;font-weight:700" onclick="ackHandoverUI(' + i + ')">✅ 聯絡完了，已看過</button>'
           + '</div>';
       } else if(h.pendingClients && !isGapNotice){
