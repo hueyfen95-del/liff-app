@@ -10986,6 +10986,16 @@ function ovPlanFill(det, key){
     }).join('');
   });
 }
+// 2026-12-02 創辦人：「寫錯了怎麼辦？」——剛新增的方案可一鍵復原（後端 undoPlan：只刪 2 小時內、同客人同名稱的最後一筆，並一起刪掉因它補發的開卡點數），列會變回可重選
+function ovPlanUndo(btn){
+  var row = btn.parentNode; if(!row || btn.disabled) return;
+  var id = row.getAttribute('data-id'), pname = row.getAttribute('data-pname') || '';
+  btn.disabled = true; btn.textContent = '復原中…';
+  adminAPIPost({action:'undoPlan', clientId:id, planName:pname}, function(d){
+    if(d && d.status === 'ok'){ row.innerHTML = row._orig || ''; toast('↩️ 已復原，可以重新選'); }
+    else { btn.disabled = false; btn.textContent = '↩️ 寫錯了，復原'; toast('⚠️ 復原失敗' + ((d && d.message) ? '：' + d.message : '')); }
+  });
+}
 function ovFeeSel(sel){
   var i = sel.parentNode.querySelector('.ov-fee2'); if(!i) return;
   i.style.display = (sel.value === 'other') ? '' : 'none'; if(sel.value === 'other') i.focus();
@@ -11000,9 +11010,9 @@ function ovPlanAdd(btn){
   else { fee = parseInt(sv, 10); pname = '陪跑方案 ' + fee; }
   var mo = parseInt(row.querySelector('.ov-mo').value, 10);
   if(!id || !mo || mo < 1){ toast('⚠️ 月數不對'); return; }
-  btn.disabled = true; btn.textContent = '新增中…';
+  var orig = row.innerHTML; btn.disabled = true; btn.textContent = '新增中…';
   adminAPI({action:'addPlan', clientId:id, planName:pname, months:mo, fee:(fee ? fee : ''), discount:''}, function(d){
-    if(d && d.status === 'ok'){ row.innerHTML = '<span style="color:#065F46;font-weight:700">✅ ' + escH(n) + (fee ? ' 方案已建立（' + fee + ' 元／' + mo + ' 個月）' : ' 已記為「' + escH(pname) + '」，不再提醒') + '</span>'; }
+    if(d && d.status === 'ok'){ row._orig = orig; row.setAttribute('data-pname', pname); row.innerHTML = '<span style="color:#065F46;font-weight:700">✅ ' + escH(n) + (fee ? ' 方案已建立（' + fee + ' 元／' + mo + ' 個月）' : ' 已記為「' + escH(pname) + '」，不再提醒') + '</span> <button class="ai-btn gray" style="font-size:11.5px;padding:3px 10px" onclick="ovPlanUndo(this)">↩️ 寫錯了，復原</button>'; }
     else { btn.disabled = false; btn.textContent = '➕ 新增方案'; toast('⚠️ 新增失敗' + ((d && d.message) ? '：' + d.message : '')); }
   });
 }
