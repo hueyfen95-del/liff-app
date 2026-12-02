@@ -9278,6 +9278,9 @@ function loadMealHelp(){
     // pill 已改由今日待辦的常駐統計列顯示（dt.mealHelp），這裡不再重複註冊
     if(items.length === 0){ card.style.display = 'none'; return; }
     card.style.display = '';
+    // 2026-12-02 創辦人看到好幾個月前、都已回覆的「飲食判斷求助」說「這還要留著嗎？」→ 預設只列還沒回覆的，已回覆的收起來（可展開看）
+    var _mhDone = items.length - pending.length;
+    if(!window._mhShowAll) items = pending;
     body.innerHTML = items.map(function(it, i){
       var uid = 'mh' + it.row;
       return '<div style="padding:9px 0;border-bottom:1px dashed var(--border)' + (it.replied ? ';opacity:.55' : '') + '">'
@@ -9297,6 +9300,8 @@ function loadMealHelp(){
             + '</div>'))
         + '</div>';
     }).join('');
+    if(_mhDone > 0){ body.innerHTML += '<div style="padding:8px 0;font-size:12px;color:var(--text3)">' + (window._mhShowAll ? '' : '已回覆的 ' + _mhDone + ' 則已收起　') + '<span style="font-weight:700;text-decoration:underline;cursor:pointer" onclick="window._mhShowAll=!window._mhShowAll;loadMealHelp()">' + (window._mhShowAll ? '收起已回覆的' : '展開看已回覆的') + '</span></div>'; }
+    if(!pending.length && !window._mhShowAll) body.innerHTML = '<div style="padding:8px 0;font-size:12.5px">🎉 目前沒有待回覆的</div>' + body.innerHTML;
   });
 }
 function markMealHelpReplied(row, cid){
