@@ -8974,12 +8974,25 @@ function _pickedGift(el){
   return row ? (row.getAttribute('data-gift') || '') : '';
 }
 
+// 2026-12-02 創辦人：傳訊息視窗加一欄「電解質建議」下拉罐頭句（睡前鈣鎂、電解質＋鹽、舌下含鹽…，可連選疊加再修改）
+var ELECTROLYTE_REPLY_TEMPLATES = [
+  '睡前加一顆鈣＋鎂錠，才不會抽筋喔。',
+  '電解質加一點鹽，慢慢喝一杯，頭暈或沒力的時候先補一下。',
+  '覺得口渴，可以把一小撮鹽巴含在舌下，慢慢化開止渴。',
+  '早上起床先喝一杯電解質水，一整天比較不會沒力。',
+  '今天流汗比較多，電解質要多補一包，分幾次慢慢喝。',
+  '半夜小腿容易抽筋，睡前補鎂，白天水和電解質也要喝足。',
+  '頭暈或手腳發軟時，先喝電解質加鹽，坐下休息一下。',
+  '飲食的鹽不要減太少，菜湯、雞湯可以多喝一點。',
+  '有高血壓或腎臟問題的話，鹽和鈣鎂的量先問過醫師再補喔。'
+];
 // ── 💌 傳訊息給客人（專注撰寫視窗；重用 _quickReplyUI 的罐頭句＋小圖案機制）──
 var _composeTypes = {
   meal:    { label: '🍽 飲食建議', set: 'MEAL_REPLY_TEMPLATES',    prefix: '🍽 飲食建議：' },
   remind:  { label: '📝 提醒記錄', set: 'REMIND_TEMPLATES',        prefix: '📝 秘書提醒：' },
   care:    { label: '💛 關心問候', set: 'MOOD_REPLY_TEMPLATES',    prefix: '💛 秘書的關心：' },
-  service: { label: '🛍 服務介紹', set: 'SVC_REPLY_TEMPLATES',     prefix: '🛍 服務介紹：' }
+  service: { label: '🛍 服務介紹', set: 'SVC_REPLY_TEMPLATES',     prefix: '🛍 服務介紹：' },
+  elec:    { label: '🧂 電解質建議', set: 'ELECTROLYTE_REPLY_TEMPLATES', prefix: '🧂 電解質建議：' }
 };
 // 2026-10-10：帶一段預填文字打開「傳訊息」視窗（複檢提醒、餘額、生日祝福等「看了卻不能傳」的地方用）
 function openComposeWithText(cid, cname, startType, text){
@@ -8997,7 +9010,7 @@ function openCompose(cid, cname, startType){
     + '<div style="font-size:15px;font-weight:800">💌 傳訊息給 '+escH(cname)+'</div>'
     + '<button onclick="document.getElementById(\'compose-modal\').remove()" style="background:#F3F4F6;border:none;border-radius:20px;padding:5px 11px;cursor:pointer;font-size:12px">關閉</button></div>'
     + '<div style="font-size:11px;color:var(--text3);margin-bottom:9px">送出後客人前台的鈴鐺會亮紅點，打開「秘書互動」就看得到</div>'
-    + '<div style="display:flex;gap:6px;margin-bottom:8px" id="compose-type-row">'
+    + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px" id="compose-type-row">'
     + Object.keys(_composeTypes).map(function(k){
         return '<button id="compose-t-'+k+'" onclick="composePickType(\''+k+'\')" style="flex:1;border:1px solid var(--border);border-radius:9px;padding:7px 4px;font-size:12px;font-weight:700;cursor:pointer;background:#fff">'+_composeTypes[k].label+'</button>';
       }).join('')
