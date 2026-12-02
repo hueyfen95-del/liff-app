@@ -7515,6 +7515,22 @@ function setStageFromHandover(cid, i){
     else toast('⚠️ 更新失敗');
   });
 }
+// 2026-12-02 創辦人：「符合開始找「代謝甜蜜點」的條件了」提醒卡也能直接改甜蜜點狀態（探索中／暫停／未開始），不用再打開客人詳情頁
+function handoverSsjCtl(h, cid, i){
+  var m = JSON.stringify(h||{}).match(/符合開始找「([^」]+)」的條件/); if(!m) return '';
+  var key = {'代謝甜蜜點':'metabolic','碳水甜蜜點':'carb','運動甜蜜點':'exercise'}[m[1]]; if(!key) return '';
+  return '<select id="ho-ssj-'+i+'" style="font-size:12px;padding:5px 8px;border:1px solid #F3D9A0;border-radius:8px;background:#fff;color:#8A4B00">'
+    + ['探索中','暫停','未開始'].map(function(s){ return '<option value="'+s+'">'+s+'</option>'; }).join('') + '</select>'
+    + '<button class="ai-btn" style="font-size:12px;padding:5px 11px;background:#FFF1D6;color:#8A4B00;border:1px solid #F3D9A0;font-weight:700" onclick="setSsjFromHandover(\''+escH(cid)+'\',\''+key+'\','+i+',\''+escH(m[1])+'\')">✏️ 改'+escH(m[1])+'狀態</button>';
+}
+function setSsjFromHandover(cid, key, i, label){
+  var sel = document.getElementById('ho-ssj-'+i);
+  if(!sel || !sel.value){ toast('請先選狀態'); return; }
+  adminAPIPost({action:'setSweetSpotJourney', clientId:cid, type:key, status:sel.value, secretary:(CURRENT_USER&&CURRENT_USER.name)||''}, function(d){
+    if(d && d.status==='ok') toast('✅ 已把「'+label+'」改成「'+sel.value+'」');
+    else toast('⚠️ '+((d&&d.message)||'更新失敗'));
+  });
+}
 function setClientStageUI(id){
   var sel = document.getElementById('cd-stage-sel');
   if(!sel) return;
@@ -8512,6 +8528,7 @@ function loadHandover(){
           + '<button class="ai-btn b" style="font-size:12px;padding:5px 11px;font-weight:700" onclick="callClient(\''+escH(sysCid)+'\')">📞 打電話</button>'
           + '<button class="ai-btn gray" style="font-size:12px;padding:5px 11px" onclick="openClientDetail(\''+escH(sysCid)+'\',\''+escH(sysName)+'\')">📂 打開客人檔案</button>'
           + handoverStageCtl(h, sysCid, i)
+          + handoverSsjCtl(h, sysCid, i)
           + '<button class="ai-btn" style="font-size:12px;padding:5px 11px;background:#E1F5EE;color:#085041;border:1px solid #BFE5D4;font-weight:700" onclick="ackHandoverUI(' + i + ')">✅ 聯絡完了，已看過</button>'
           + '</div>';
       } else if(h.pendingClients && !isGapNotice){
