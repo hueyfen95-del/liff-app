@@ -11030,11 +11030,23 @@ function riskHoFill_(){
 }
 // 交接留言裡的「疏漏提醒」：即時抓目前的疏漏清單，把有客人編號的項目（沒有有費用方案）就地展開
 function ovHoFill_(){
-  if(!document.querySelector('.ov-ho-slot')) return;
+  var slots = document.querySelectorAll('.ov-ho-slot'); if(!slots.length) return;
   adminAPI({action:'getOversightChecks'}, function(d){
     if(!d || d.status !== 'ok' || !d.items) return;
-    var html = ''; d.items.forEach(function(o, k){ html += ovIdsHtml(o, 'h' + k); });
-    Array.prototype.forEach.call(document.querySelectorAll('.ov-ho-slot'), function(s){ s.innerHTML = html; });
+    d.items.forEach(function(o, k){
+      var html = ovIdsHtml(o, 'h' + k); if(!html) return;
+      var key = String(o.text || '').substr(0, 12);
+      Array.prototype.forEach.call(document.querySelectorAll('.ov-ho-slot'), function(s){
+        var card = s.closest('[id^="ho-item-"]') || s.parentNode, hit = null;
+        Array.prototype.forEach.call(card.querySelectorAll('div'), function(dv){
+          if(dv === s || s.contains(dv) || dv.textContent.indexOf(key) < 0) return;
+          var deeper = false; Array.prototype.forEach.call(dv.querySelectorAll('div'), function(x){ if(x.textContent.indexOf(key) >= 0) deeper = true; });
+          if(!deeper) hit = dv;
+        });
+        var box = document.createElement('div'); box.innerHTML = html;
+        if(hit) hit.insertAdjacentElement('afterend', box); else s.appendChild(box);
+      });
+    });
   });
 }
 // 2026-11-24 創辦人：「儀表板裡面右邊都要有一排：已處理，讓我點掉，不然每天一直出現很煩」——每項疏漏提醒加「✅ 已處理」，點掉後同一類 7 天內不再出現（還沒解決的 7 天後會再出現）
