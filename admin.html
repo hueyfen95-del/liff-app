@@ -9016,7 +9016,7 @@ function openCompose(cid, cname, startType){
       }).join('')
     + '</div>'
     + '<div id="compose-body"></div>'
-    + '<button class="btn-g" style="width:100%;padding:11px;font-size:13.5px;margin-top:9px" onclick="composeSend(this)">💌 送出給客人</button>'
+    + '<div style="display:flex;gap:8px;margin-top:9px"><button type="button" class="btn-g" style="flex:0 0 34%;padding:11px;font-size:13.5px;background:#fff;color:#0F766E;border:2px solid #0F766E" onclick="composeCopy(this)">📋 複製</button><button class="btn-g" style="flex:1;padding:11px;font-size:13.5px" onclick="composeSend(this)">💌 送出給客人</button></div>'
     + '</div>';
   document.body.appendChild(m);
   composePickType(window._composeType);
@@ -9036,6 +9036,14 @@ function composePickType(k){
     var ta = body.querySelector('.mr-wrap textarea');
     if (ta && keep) ta.value = keep;
   }
+}
+// 2026-12-03 創辦人：「這裡要多一個複製，我才能直接貼給客人」——傳訊息視窗加「📋 複製」：複製框裡現在的文字（不含系統前綴），可自己貼到 LINE
+function composeCopy(btnEl){
+  var ta=_mealReplyBox(btnEl||null,'compose'); var text=ta?ta.value.trim():'';
+  if(!text){ toast('⚠️ 沒有內容可複製'); return; }
+  function ok(){ toast('✅ 已複製，可以直接貼給客人'); }
+  function fb(){ try{ ta.focus(); ta.select(); document.execCommand('copy'); ta.setSelectionRange(text.length,text.length); ok(); }catch(e){ toast('⚠️ 複製失敗，請手動選取文字'); } }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(ok,fb); } else fb();
 }
 function composeSend(btnEl){
   var ta = _mealReplyBox(btnEl || null, 'compose');
