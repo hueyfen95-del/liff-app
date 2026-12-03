@@ -9941,14 +9941,14 @@ function renderExerciseTrend(records, month){
   var wrap = document.getElementById('month-ex-wrap'), body = document.getElementById('month-ex-body');
   if(!wrap || !body) return;
   var mp = String(month||'').split('-'), y = parseInt(mp[0],10), mo = parseInt(mp[1],10);
-  var has = (records||[]).some(function(r){ return r && r.ex !== undefined; });
+  var has = (records||[]).some(function(r){ return r && r.exercise !== undefined; });
   if(!has || isNaN(y) || isNaN(mo)){ wrap.style.display = 'none'; return; }
   var last = new Date(y, mo, 0).getDate(), now = new Date();
   if(now.getFullYear()===y && now.getMonth()+1===mo) last = Math.min(last, now.getDate());
   var day = {};
   records.forEach(function(r){
     var dd = parseInt(String(r.date||'').slice(3),10); if(isNaN(dd) || dd<1 || dd>last) return;
-    var e = String(r.ex||'').trim().toUpperCase(); var rank = (e==='V') ? 2 : ((e==='X') ? 1 : 0);
+    var e = String(r.exercise||'').trim().toUpperCase(); var rank = (e==='V') ? 2 : ((e==='X') ? 1 : 0);
     if(day[dd] === undefined || rank > day[dd]) day[dd] = rank;
   });
   var C = ['#D1D5DB','#FBBF24','#16A34A'], N = [0,0,0], html = '<div style="display:flex;flex-wrap:wrap;gap:3px">';
