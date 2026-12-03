@@ -12442,6 +12442,7 @@ function loadRemindList(){
           + '<div style="display:flex;gap:6px;flex-wrap:wrap">'
           + '<button class="ai-btn g" style="font-weight:700" onclick="sendRemindMsg('+idx+')">💌 傳提醒給客人</button>'
           + '<button class="ai-btn '+lv+'" onclick="copyRemindMsg('+idx+')">📋 複製（貼 LINE）</button>'
+          + '<button class="ai-btn" onclick="copyRemindDev('+idx+')">👤 複製給開發者</button>'
           + '<button class="ai-btn gray" onclick="markRemindDone('+idx+')">標記處理</button>'
           + '<button class="ai-btn gray" onclick="adjustRemindDate('+idx+')">調整日期</button>'
           + '<button class="ai-btn gray" onclick="openClientDetail(\''+escH(it.clientId)+'\',\''+escH(clientName(it.clientId))+'\')">📂 打開客人檔案</button>'
@@ -12464,6 +12465,19 @@ function copyRemindMsg(idx){
   // 2026-09-22新增：複製提醒訊息的當下同步記一次「已提醒次數」，不用秘書另外手動記
   adminAPIPost({action:'updateTracking', row:it.row, bumpRemind:true, secretary:(CURRENT_USER&&CURRENT_USER.name)||''}, function(d){
     if(d && d.status==='ok') loadRemindList();
+  });
+}
+// 2026-12-03 創辦人：「這裡再加上一個：開發者，然後我可以直接複製給開發者給客人做提醒」——複驗提醒卡加「複製給開發者」：查這位客人登記的開發者（後端 getClientDeveloper），複製一段請開發者幫忙提醒客人回檢的話；沒登記開發者就提醒自己補稱呼。不會記「已提醒次數」（那是提醒客人本人才記）
+function copyRemindDev(idx){
+  var it=remindData[idx]; if(!it) return;
+  var nm=clientName(it.clientId), over=0;
+  try{ var t=new Date(String(it.remindDate||'').replace(/-/g,'/')); if(!isNaN(t.getTime())){ var td=new Date(); td.setHours(0,0,0,0); over=Math.round((td-t)/86400000); } }catch(e){}
+  adminAPI({action:'getClientDeveloper', clientId:it.clientId}, function(d){
+    var dev=(d&&d.status==='ok')?String(d.developer||''):'';
+    var when=over>0?('，已逾期 '+over+' 天'):(over===0?'，就是今天':'');
+    var txt=(dev?dev+' 您好，':'')+'請幫忙提醒客人 '+nm+'：「'+it.type+'」複驗日期 '+it.remindDate+when+'。麻煩跟客人約個時間回檢，需要預約再跟我說，謝謝 🙏';
+    copyText(txt,'給開發者的訊息');
+    if(!dev) toast('⚠️ 這位客人沒登記開發者，訊息已複製，稱呼請自己補');
   });
 }
 function markRemindDone(idx){
