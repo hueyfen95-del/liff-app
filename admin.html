@@ -10971,7 +10971,7 @@ function loadOversight(){
     card.style.borderColor = red.length?'#DC2626':'#F59E0B'; card.style.background = red.length?'#FEF2F2':'#FFFBEB'; body.style.color = red.length?'#7F1D1D':'#78350F';
     var h='<div style="font-size:15px;font-weight:800;margin-bottom:6px">🔍 疏漏提醒　<span style="font-size:12px;font-weight:600">'+(red.length?'<span style="color:#DC2626">'+red.length+' 項紅字</span>':'')+(red.length&&yel.length?'・':'')+(yel.length?'<span style="color:#B45309">'+yel.length+' 項要確認</span>':'')+'</span></div>';
     window._ovCache=red.concat(yel);
-    h+=window._ovCache.map(function(o,oi){ return '<div style="padding:5px 0;border-top:1px dashed rgba(0,0,0,.08)"><button class="ai-btn gray" style="float:right;font-size:10.5px;padding:3px 9px;margin-left:8px" onclick="ovDismiss('+oi+')">✅ 已處理</button><span style="font-size:14px">'+(o.level==='red'?'🔴':'🟡')+'</span> '+escH(o.text)+(o.where?' <span onclick="ovGo(this.getAttribute(\'data-w\'))" data-w="'+escH(o.where)+'" title="點一下直接跳到該頁" style="display:inline-block;background:rgba(0,0,0,.06);border-radius:6px;padding:0 7px;font-size:11px;font-weight:700;margin-left:4px;cursor:pointer;text-decoration:underline dotted">👉 '+escH(o.where)+' ↗</span>':'')+ovIdsHtml(o,'d'+oi)+'</div>'; }).join('');
+    h+=window._ovCache.map(function(o,oi){ return '<div style="padding:5px 0;border-top:1px dashed rgba(0,0,0,.08)"><span style="float:right;text-align:right;margin-left:8px"><button class="ai-btn" style="font-size:12.5px;padding:5px 13px;background:#0F766E;color:#fff;font-weight:700" onclick="ovHandle(this,'+oi+')">👉 去處理</button><br><a href="javascript:void(0)" style="font-size:10.5px;color:#888" onclick="ovDismiss('+oi+')">先不管（7 天）</a></span><span style="font-size:14px">'+(o.level==='red'?'🔴':'🟡')+'</span> '+escH(o.text)+(o.where?' <span onclick="ovGo(this.getAttribute(\'data-w\'))" data-w="'+escH(o.where)+'" title="點一下直接跳到該頁" style="display:inline-block;background:rgba(0,0,0,.06);border-radius:6px;padding:0 7px;font-size:11px;font-weight:700;margin-left:4px;cursor:pointer;text-decoration:underline dotted">👉 '+escH(o.where)+' ↗</span>':'')+ovIdsHtml(o,'d'+oi)+'</div>'; }).join('');
     body.innerHTML=h; card.style.display='block';
   });
 }
@@ -11080,6 +11080,14 @@ function ovHoFill_(){
   });
 }
 // 2026-11-24 創辦人：「儀表板裡面右邊都要有一排：已處理，讓我點掉，不然每天一直出現很煩」——每項疏漏提醒加「✅ 已處理」，點掉後同一類 7 天內不再出現（還沒解決的 7 天後會再出現）
+// 2026-12-03 創辦人：「你要給去處理，我才能去處理」——疏漏提醒右側由「已處理」改成「去處理」：有展開清單的就地展開，否則跳到對應頁面；處理完重新整理就自己消失
+function ovHandle(btn, i){
+  var o=(window._ovCache||[])[i]; if(!o) return;
+  var row=btn; while(row && row.parentNode && row.parentNode.id!=='dash-oversight-body') row=row.parentNode;
+  var det=row&&row.querySelector?row.querySelector('details'):null;
+  if(det){ det.open=true; try{ det.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} return; }
+  if(o.where) ovGo(o.where); else toast('這一項請自己確認處理');
+}
 function ovDismiss(i){
   var o=(window._ovCache||[])[i]; if(!o) return;
   adminAPIPost({action:'dismissOversight', text:o.text}, function(d){
