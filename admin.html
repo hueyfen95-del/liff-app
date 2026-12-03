@@ -12428,6 +12428,7 @@ function loadRemindList_(){
         if(x.status==='done' || !x.remindDate) return false;
         return new Date(x.remindDate) <= twoWeeks;
       }).sort(function(a,b){return new Date(a.remindDate)-new Date(b.remindDate);});
+      try{var _sb=document.getElementById('sb-badge-remind'); if(_sb){ _sb.textContent=_remindData.length; _sb.style.display=_remindData.length>0?'':'none'; }}catch(_e){} /* 2026-12-03 創辦人：左側「複檢提醒」數字刪了很多都沒變——原本只在登入時算一次；改成每次重畫清單就同步 */
       var badge=document.getElementById('remind-badge');
       var overdue=_remindData.filter(function(x){return new Date(x.remindDate)<today;}).length;
       if(badge) badge.textContent = overdue + ' 件逾期';
