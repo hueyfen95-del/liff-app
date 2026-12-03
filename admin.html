@@ -10987,7 +10987,7 @@ function ovPlanFill(det, key){
   var box = det.querySelector('.ov-plan-box'), ids = (window._ovIdsReg || {})[key] || [];
   loadClientsList(function(list){
     var nm = {}; (list || []).forEach(function(c){ nm[c.id] = c.name || c.id; });
-    box.innerHTML = '<div style="font-size:11.5px;margin-bottom:4px;opacity:.85">方案從「今天」開始算，費用請填跟客人談定的金額。按「新增方案」就會建立。</div><div style="position:sticky;top:0;z-index:5;padding:6px 0;background:#FEF2F2"><button type="button" class="ai-btn" style="font-size:13.5px;padding:8px 16px;background:#0F766E;color:#fff;font-weight:800" onclick="ovPlanAddAll(this)">⚡ 一鍵全部新增（已選好的）</button></div>' + ids.map(function(id){
+    box.innerHTML = '<div style="font-size:11.5px;margin-bottom:4px;opacity:.85">方案從「今天」開始算，費用請填跟客人談定的金額。按「新增方案」就會建立。</div><div style="position:sticky;top:0;z-index:5;padding:6px 0;background:#FEF2F2"><button type="button" class="ai-btn" style="font-size:13.5px;padding:8px 16px;background:#0F766E;color:#fff;font-weight:800" onclick="ovPlanAddAll(this)">⚡ 一鍵全部新增（已選好的）</button> <button type="button" class="ai-btn" style="font-size:13.5px;padding:8px 16px;background:#fff;color:#0F766E;border:2px solid #0F766E;font-weight:800;margin-left:6px" onclick="ovPlanConfirm()">✅ 都沒錯，收起來</button></div>' + ids.map(function(id){
       var n = nm[id] || id;
       return '<div class="ov-plan-row" data-id="' + escH(id) + '" data-nm="' + escH(n) + '" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 0;border-top:1px dashed rgba(0,0,0,.08)">'
         + '<span onclick="openClientDetail(this.parentNode.getAttribute(\'data-id\'),this.parentNode.getAttribute(\'data-nm\'))" style="font-weight:700;text-decoration:underline;cursor:pointer;min-width:84px">' + escH(n) + '</span>'
@@ -11019,6 +11019,14 @@ function ovFeeSel(sel){
   i.style.display = (sel.value === 'other') ? '' : 'none'; if(sel.value === 'other') i.focus();
 }
 // 2026-12-03 創辦人：「選好後你要一鍵讓我可以處理完，一個一個按太慢」——把已選好方案的每一位依序新增（一次一位，避免同時寫入打架）；沒選的跳過並提醒
+// 2026-12-03 創辦人：「沒錯的話，可否一鍵記錄後消失？」——新增完、看過沒錯，按一下就收起整個面板並重新整理疏漏提醒（提醒是即時檢查，已建好方案的客人不會再出現）
+function ovPlanConfirm(){
+  var n=document.querySelectorAll('.ov-plan-row[data-pname]').length;
+  if(!n){ toast('⚠️ 還沒新增任何一位'); return; }
+  toast('✅ 已確認 '+n+' 位，提醒更新中…');
+  try{ if(typeof loadOversight==='function') loadOversight(); }catch(e){}
+  try{ if(typeof loadHandover==='function') loadHandover(); }catch(e){}
+}
 function ovPlanAddAll(btn){
   var box=btn.closest?btn.closest('.ov-plan-box'):null; if(!box||btn.disabled) return;
   var all=[].slice.call(box.querySelectorAll('.ov-plan-row')), todo=[], unsel=0;
