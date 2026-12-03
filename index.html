@@ -1037,6 +1037,7 @@ window.openHealthForm = function() {
     <!-- 2026-12-01 創辦人「月趨勢也畫出線」：歷史記錄上面加該月趨勢線（血酮・血糖・體重・腰圍・碳水，跟本週總覽同一組顏色） -->
     <div class="chart-wrap" id="month-trend-wrap" style="display:none"><div class="cw-t" id="month-trend-title">📈 這個月趨勢線</div><svg id="month-trend-svg" viewBox="0 0 300 130" style="width:100%;height:auto;overflow:visible"></svg><div id="month-trend-legend" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:10.5px"></div></div>
     <div class="chart-wrap" id="month-meal-wrap" style="display:none"><div class="cw-t" id="month-meal-title">🍽 吃得怎麼樣（自評）</div><svg id="month-meal-svg" viewBox="0 0 300 130" style="width:100%;height:auto;overflow:visible"></svg><div id="month-meal-legend" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:10.5px"></div></div>
+    <div class="chart-wrap" id="month-ex-wrap" style="display:none"><div class="cw-t">🏃 這個月運動</div><div id="month-ex-body"></div></div>
     <!-- 本月歷史記錄，逐筆列出 -->
     <div class="chart-wrap">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
@@ -9935,8 +9936,36 @@ function renderMealTrend(records, month){
   var lg = document.getElementById('month-meal-legend'); if(lg) lg.innerHTML = leg + '<div style="width:100%;color:#999">越高越好：100＝每餐都夠（澱粉糖＝都沒有）</div>';
 }
 // 2026-12-01 創辦人「月趨勢也畫出線」：把該月每天的血酮／血糖／體重／腰圍／碳水畫成折線（跟本週趨勢總覽同一支畫圖）
+// 2026-12-03 創辦人：「運動也有趨勢圖嗎？就是運動有喘、運動沒喘、沒運動」→ 月歷史記錄上方加「這個月運動」：每天一格（有記錄的日子才畫），綠＝有運動有喘、黃＝有運動沒喘、灰＝沒運動，底下統計天數。資料是每日記錄的「運動」欄（V／X／空白），須後端 v511 getMonthlyStats 回 ex
+function renderExerciseTrend(records, month){
+  var wrap = document.getElementById('month-ex-wrap'), body = document.getElementById('month-ex-body');
+  if(!wrap || !body) return;
+  var mp = String(month||'').split('-'), y = parseInt(mp[0],10), mo = parseInt(mp[1],10);
+  var has = (records||[]).some(function(r){ return r && r.ex !== undefined; });
+  if(!has || isNaN(y) || isNaN(mo)){ wrap.style.display = 'none'; return; }
+  var last = new Date(y, mo, 0).getDate(), now = new Date();
+  if(now.getFullYear()===y && now.getMonth()+1===mo) last = Math.min(last, now.getDate());
+  var day = {};
+  records.forEach(function(r){
+    var dd = parseInt(String(r.date||'').slice(3),10); if(isNaN(dd) || dd<1 || dd>last) return;
+    var e = String(r.ex||'').trim().toUpperCase(); var rank = (e==='V') ? 2 : ((e==='X') ? 1 : 0);
+    if(day[dd] === undefined || rank > day[dd]) day[dd] = rank;
+  });
+  var C = ['#D1D5DB','#FBBF24','#16A34A'], N = [0,0,0], html = '<div style="display:flex;flex-wrap:wrap;gap:3px">';
+  for(var d=1; d<=last; d++){
+    if(day[d] === undefined){ html += '<div style="width:20px;height:20px;border:1px dashed #D1D5DB;border-radius:4px;font-size:8px;line-height:18px;text-align:center;color:#9CA3AF">'+d+'</div>'; }
+    else { N[day[d]]++; html += '<div style="width:20px;height:20px;background:'+C[day[d]]+';border-radius:4px;font-size:8px;line-height:20px;text-align:center;color:'+(day[d]===0?'#6B7280':'#fff')+'">'+d+'</div>'; }
+  }
+  html += '</div><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:11px">'
+    + '<span><b style="color:#16A34A">■</b> 有運動有喘 '+N[2]+' 天</span>'
+    + '<span><b style="color:#D97706">■</b> 有運動沒喘 '+N[1]+' 天</span>'
+    + '<span><b style="color:#9CA3AF">■</b> 沒運動 '+N[0]+' 天</span>'
+    + '<span style="width:100%;color:#999">共 '+(N[0]+N[1]+N[2])+' 天有記錄（虛線格＝那天沒記錄）</span></div>';
+  body.innerHTML = html; wrap.style.display = '';
+}
 function renderMonthTrend(records, month){
   try{ renderMealTrend(records, month); }catch(eMl){}
+  try{ renderExerciseTrend(records, month); }catch(eEx){}
   var wrap = document.getElementById('month-trend-wrap');
   if(!wrap) return;
   var mp = String(month||'').split('-'), y = parseInt(mp[0],10), mo = parseInt(mp[1],10);
