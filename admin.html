@@ -12408,6 +12408,16 @@ function finishTrack(idx){
 // ── 複檢提醒 ──
 var _remindData = [];
 function loadRemindList(){
+  /* 2026-12-03 創辦人：複檢提醒按完一個客人畫面就跑掉——原本每次重畫先清成「載入中」整個變矮、捲動位置丟掉；改成重畫時先鎖住高度、畫完還原捲動位置 */
+  var _b=document.getElementById('remind-list');
+  if(_b && _b.children.length>0 && !/^\s*載入中/.test(_b.textContent)){
+    var _ps=[]; for(var _e=_b;_e;_e=_e.parentElement){ if(_e.scrollTop>0) _ps.push([_e,_e.scrollTop]); }
+    var _wy=window.scrollY; _b.style.minHeight=_b.offsetHeight+'px'; var _n=0;
+    var _iv=setInterval(function(){ _n++; if(_b.querySelector('.ai-btn')||_n>40){ clearInterval(_iv); _b.style.minHeight=''; _ps.forEach(function(p){ p[0].scrollTop=p[1]; }); window.scrollTo(0,_wy); } },120);
+  }
+  loadRemindList_();
+}
+function loadRemindList_(){
   var box=document.getElementById('remind-list');
   if(box) box.innerHTML='<div style="text-align:center;padding:16px;color:var(--text3);font-size:12px">載入中…</div>';
   loadClientsList(function(){
