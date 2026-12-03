@@ -10987,7 +10987,7 @@ function ovPlanFill(det, key){
   var box = det.querySelector('.ov-plan-box'), ids = (window._ovIdsReg || {})[key] || [];
   loadClientsList(function(list){
     var nm = {}; (list || []).forEach(function(c){ nm[c.id] = c.name || c.id; });
-    box.innerHTML = '<div style="font-size:11.5px;margin-bottom:4px;opacity:.85">方案從「今天」開始算，費用請填跟客人談定的金額。按「新增方案」就會建立。</div>' + ids.map(function(id){
+    box.innerHTML = '<div style="font-size:11.5px;margin-bottom:4px;opacity:.85">方案從「今天」開始算，費用請填跟客人談定的金額。按「新增方案」就會建立。</div><div style="position:sticky;top:0;z-index:5;padding:6px 0;background:#FEF2F2"><button type="button" class="ai-btn" style="font-size:13.5px;padding:8px 16px;background:#0F766E;color:#fff;font-weight:800" onclick="ovPlanAddAll(this)">⚡ 一鍵全部新增（已選好的）</button></div>' + ids.map(function(id){
       var n = nm[id] || id;
       return '<div class="ov-plan-row" data-id="' + escH(id) + '" data-nm="' + escH(n) + '" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 0;border-top:1px dashed rgba(0,0,0,.08)">'
         + '<span onclick="openClientDetail(this.parentNode.getAttribute(\'data-id\'),this.parentNode.getAttribute(\'data-nm\'))" style="font-weight:700;text-decoration:underline;cursor:pointer;min-width:84px">' + escH(n) + '</span>'
@@ -11017,6 +11017,23 @@ function ovChip(b){
 function ovFeeSel(sel){
   var i = sel.parentNode.querySelector('.ov-fee2'); if(!i) return;
   i.style.display = (sel.value === 'other') ? '' : 'none'; if(sel.value === 'other') i.focus();
+}
+// 2026-12-03 創辦人：「選好後你要一鍵讓我可以處理完，一個一個按太慢」——把已選好方案的每一位依序新增（一次一位，避免同時寫入打架）；沒選的跳過並提醒
+function ovPlanAddAll(btn){
+  var box=btn.closest?btn.closest('.ov-plan-box'):null; if(!box||btn.disabled) return;
+  var all=[].slice.call(box.querySelectorAll('.ov-plan-row')), todo=[], unsel=0;
+  all.forEach(function(r){ if(r.getAttribute('data-pname')) return; var f=r.querySelector('.ov-fee'), b=r.querySelector('button[onclick^="ovPlanAdd("]'); if(f&&f.value&&b&&!b.disabled) todo.push(r); else unsel++; });
+  if(!todo.length){ toast('⚠️ 還沒選任何一位的方案'); return; }
+  var i=0, ok=0, fail=[], label=btn.textContent; btn.disabled=true;
+  function next(){
+    if(i>=todo.length){ btn.disabled=false; btn.textContent=label; toast('✅ 已新增 '+ok+' 位'+(fail.length?'；沒成功 '+fail.length+' 位：'+fail.join('、'):'')+(unsel?'；還有 '+unsel+' 位沒選':'')+'。按「重新整理」看剩下的'); return; }
+    var row=todo[i++], b=row.querySelector('button[onclick^="ovPlanAdd("]'), nm=row.getAttribute('data-nm')||'';
+    btn.textContent='處理中 '+i+'／'+todo.length+'…';
+    ovPlanAdd(b);
+    if(!b.disabled){ fail.push(nm); return next(); }
+    var t=0; (function w(){ if(row.getAttribute('data-pname')){ ok++; return next(); } if(!b.disabled||t>60){ fail.push(nm); return next(); } t++; setTimeout(w,400); })();
+  }
+  next();
 }
 function ovPlanAdd(btn){
   var row = btn.parentNode; if(!row || btn.disabled) return;
