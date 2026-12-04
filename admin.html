@@ -10985,9 +10985,43 @@ function loadOversight(){
 }
 // 2026-11-26 創辦人：「你反映了問題，要讓我直接可以去處理」——疏漏提醒「陪跑中的客人沒有任何有費用的方案」：展開後列出每一位，就地選費用／月數、按一下新增方案（不用再跳去財務登記一位一位找）
 function ovIdsHtml(o, key){
-  if(!o || !o.ids || !o.ids.length || String(o.text||'').indexOf('沒有任何「有費用」的方案') < 0) return '';
+  if(!o || !o.ids || !o.ids.length) return '';
+  var isCourse = String(o.text||'').indexOf('線上課程') >= 0;
+  if(!isCourse && String(o.text||'').indexOf('沒有任何「有費用」的方案') < 0) return '';
   window._ovIdsReg = window._ovIdsReg || {}; window._ovIdsReg[key] = o.ids;
+  if(isCourse) return '<details ontoggle="ovCourseFill(this,\'' + key + '\')" style="margin:6px 0 2px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px;color:#7F1D1D">👉 展開 ' + o.ids.length + ' 位客人，複製邀請訊息、標記開通</summary><div class="ov-course-box" style="margin-top:6px;font-size:12.5px">載入中…</div></details>';
   return '<details ontoggle="ovPlanFill(this,\'' + key + '\')" style="margin:6px 0 2px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px;color:#7F1D1D">👉 展開 ' + o.ids.length + ' 位客人，直接新增方案</summary><div class="ov-plan-box" style="margin-top:6px;font-size:12.5px">載入中…</div></details>';
+}
+// 2026-12-04 創辦人：陪跑客人付費後要請他們開通線上課程——疏漏提醒列出每位，就地複製官網註冊邀請訊息、標「已邀請／已開通」（後端 setClientCourse 寫客人名單「線上課程」欄）
+var OV_COURSE_MSG = '線上課程註冊：\nhttps://www.isometabolix.com/\n請您有空時先在元代謝官網註冊會員，註冊完以後我們就可以直接把線上課程放到您的學習中心';
+function ovCourseFill(det, key){
+  if(!det || !det.open || det.getAttribute('data-f')) return;
+  det.setAttribute('data-f','1');
+  var box = det.querySelector('.ov-course-box'), ids = (window._ovIdsReg || {})[key] || [];
+  loadClientsList(function(list){
+    var nm = {}; (list || []).forEach(function(c){ nm[c.id] = c.name || c.id; });
+    box.innerHTML = '<div style="font-size:11.5px;margin-bottom:4px;opacity:.85">按「複製邀請訊息」貼給客人，傳了就按「已邀請」；客人在官網註冊好、課程放進學習中心後按「已開通」，之後就不再提醒。</div>' + ids.map(function(id){
+      var n = nm[id] || id;
+      return '<div class="ov-course-row" data-id="' + escH(id) + '" data-nm="' + escH(n) + '" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 0;border-top:1px dashed rgba(0,0,0,.08)">'
+        + '<span onclick="openClientDetail(this.parentNode.getAttribute(\'data-id\'),this.parentNode.getAttribute(\'data-nm\'))" style="font-weight:700;text-decoration:underline;cursor:pointer;min-width:84px">' + escH(n) + '</span>'
+        + '<button class="ai-btn" style="font-size:12px;padding:4px 11px" onclick="ovCourseCopy(this)">📋 複製邀請訊息</button>'
+        + '<button class="ai-btn" style="font-size:12px;padding:4px 11px" onclick="ovCourseSet(this,\'已邀請\')">✅ 已邀請</button>'
+        + '<button class="ai-btn g" style="font-size:12px;padding:4px 11px;font-weight:700" onclick="ovCourseSet(this,\'已開通\')">🎓 已開通</button></div>';
+    }).join('');
+  });
+}
+function ovCourseCopy(btn){
+  var done = function(ok){ toast(ok ? '📋 已複製，貼到客人的 LINE 就可以' : '⚠️ 複製失敗，請手動複製'); };
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(OV_COURSE_MSG).then(function(){ done(true); }, function(){ done(false); }); }
+  else { try { var ta=document.createElement('textarea'); ta.value=OV_COURSE_MSG; document.body.appendChild(ta); ta.select(); done(document.execCommand('copy')); document.body.removeChild(ta); } catch(e){ done(false); } }
+}
+function ovCourseSet(btn, st){
+  var row = btn.closest('.ov-course-row'); if(!row || btn.disabled) return;
+  btn.disabled = true;
+  adminAPIPost({action:'setClientCourse', clientId: row.getAttribute('data-id'), status: st}, function(d){
+    if(d && d.status === 'ok'){ row.style.opacity = .55; Array.prototype.forEach.call(row.querySelectorAll('button'), function(b){ b.disabled = true; }); var tag=document.createElement('span'); tag.style.cssText='font-weight:800;color:#0F766E'; tag.textContent = (st==='已開通'?'🎓 ':'✅ ') + (d.value || st); row.appendChild(tag); toast('已標記：' + (d.value || st)); }
+    else { btn.disabled = false; toast('⚠️ 失敗' + ((d && d.message) ? '：' + d.message : '')); }
+  });
 }
 function ovPlanFill(det, key){
   if(!det || !det.open || det.getAttribute('data-f')) return;
