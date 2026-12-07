@@ -5464,8 +5464,8 @@ function submitDailyRecord() {
       if(typeof loadStress === 'function') setTimeout(loadStress, 600);
       updateGardenProgress();
       updateDayTot(); calcProg();
-      // 立刻跳回花園
-      goPage('garden', '代謝花園');
+      // 2026-12-08 創辦人：「一存畫面就跑掉，很麻煩」——存完留在記錄頁，血酮、血糖、體重可以接著記；要回花園點下方「首頁」
+      try { var _sb = document.getElementById('submit-daily-btn'); if (_sb) { _sb.textContent = '✅ 已儲存（可繼續記下一項，再按可更新）'; setTimeout(function(){ var b2 = document.getElementById('submit-daily-btn'); if (b2) b2.textContent = '儲存今日記錄'; }, 4000); } } catch (eSb) {}
       toast('✅ 今日記錄已完整儲存！');
     } else {
       // 2026-08-30改：失敗要講清楚——填的資料都還在原地，再按一次就好，不要讓客人以為存了
