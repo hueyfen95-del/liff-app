@@ -14767,7 +14767,7 @@ function _sendAwardToClient_(cid, name, title, desc, btn){
     secretary:(CURRENT_USER&&CURRENT_USER.name)||'秘書'}, function(d){
     if(d && d.status==='ok'){
       toast('✅ 祝賀已傳到 '+name+' 的前台（秘書互動）。要同步 LINE 請再按「複製祝賀」貼上');
-      if(btn){ btn.textContent = '✅ 已傳'; }
+      if(btn){ btn.disabled = false; btn.textContent = '✅ 已傳・再傳一次'; } // 2026-12-07 創辦人：「這些也讓我多選一次傳吧」——傳過還能再傳
     } else {
       toast('⚠️ 送出失敗，請重試');
       if(btn){ btn.disabled = false; btn.textContent = '💌 傳給客人'; }
