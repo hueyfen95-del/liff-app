@@ -10988,11 +10988,14 @@ function ovIdsHtml(o, key){
   if(!o || !o.ids || !o.ids.length) return '';
   var isCourse = String(o.text||'').indexOf('線上課程') >= 0;
   var isRef = String(o.text||'').indexOf('轉介來源') >= 0;
-  if(!isCourse && !isRef && String(o.text||'').indexOf('沒有任何「有費用」的方案') < 0) return '';
+  var isPlan = String(o.text||'').indexOf('沒有任何「有費用」的方案') >= 0;
+  var isEnd = String(o.text||'').indexOf('還是陪跑中') >= 0 || String(o.text||'').indexOf('陪跑滿 12 個月') >= 0;
   window._ovIdsReg = window._ovIdsReg || {}; window._ovIdsReg[key] = o.ids;
   if(isRef) return '<details ontoggle="ovRefFill(this,\'' + key + '\')" style="margin:6px 0 2px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px;color:#7F1D1D">👉 展開 ' + o.ids.length + ' 位客人，直接填轉介來源</summary><div class="ov-ref-box" style="margin-top:6px;font-size:12.5px">載入中…</div></details>';
   if(isCourse) return '<details ontoggle="ovCourseFill(this,\'' + key + '\')" style="margin:6px 0 2px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px;color:#7F1D1D">👉 展開 ' + o.ids.length + ' 位客人，複製邀請訊息、標記開通</summary><div class="ov-course-box" style="margin-top:6px;font-size:12.5px">載入中…</div></details>';
-  return '<details ontoggle="ovPlanFill(this,\'' + key + '\')" style="margin:6px 0 2px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px;color:#7F1D1D">👉 展開 ' + o.ids.length + ' 位客人，直接新增方案</summary><div class="ov-plan-box" style="margin-top:6px;font-size:12.5px">載入中…</div></details>';
+  if(isPlan) return '<details ontoggle="ovPlanFill(this,\'' + key + '\')" style="margin:6px 0 2px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px;color:#7F1D1D">👉 展開 ' + o.ids.length + ' 位客人，直接新增方案</summary><div class="ov-plan-box" style="margin-top:6px;font-size:12.5px">載入中…</div></details>';
+  if(isEnd) return '<details ontoggle="ovEndFill(this,\'' + key + '\')" style="margin:6px 0 2px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px;color:#7F1D1D">👉 展開 ' + o.ids.length + ' 位客人，看資料或標記已結束</summary><div class="ov-end-box" style="margin-top:6px;font-size:12.5px">載入中…</div></details>';
+  return '<details ontoggle="ovListFill(this,\'' + key + '\')" style="margin:6px 0 2px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px;color:#7F1D1D">👉 展開 ' + o.ids.length + ' 位客人</summary><div class="ov-list-box" style="margin-top:6px;font-size:12.5px">載入中…</div></details>';
 }
 // 2026-12-04 創辦人：陪跑客人付費後要請他們開通線上課程——疏漏提醒列出每位，就地複製官網註冊邀請訊息、標「已邀請／已開通」（後端 setClientCourse 寫客人名單「線上課程」欄）
 var OV_COURSE_MSG = '線上課程註冊：\nhttps://www.isometabolix.com/\n請您有空時先在元代謝官網註冊會員，註冊完以後我們就可以直接把線上課程放到您的學習中心';
@@ -11051,6 +11054,42 @@ function ovRefSet(btn){
   btn.disabled = true;
   adminAPIPost({action:'setClientReferral', clientId: row.getAttribute('data-id'), referral: val}, function(d){
     if(d && d.status === 'ok'){ row.style.opacity = .55; if(sel) sel.disabled = true; var tag=document.createElement('span'); tag.style.cssText='font-weight:800;color:#0F766E'; tag.textContent = '✅ 已填'; row.appendChild(tag); toast('已填轉介來源'); }
+    else { btn.disabled = false; toast('⚠️ 失敗' + ((d && d.message) ? '：' + d.message : '')); }
+  });
+}
+// 2026-12-07 創辦人：「還有哪些也是類似的，都要去新增」——其他帶客人清單的提醒：展開看名單、點名字進資料；到期類可一鍵標記已結束
+function ovListFill(det, key){
+  if(!det || !det.open || det.getAttribute('data-f')) return;
+  det.setAttribute('data-f','1');
+  var box = det.querySelector('.ov-list-box'), ids = (window._ovIdsReg || {})[key] || [];
+  loadClientsList(function(list){
+    var nm = {}; (list || []).forEach(function(c){ nm[c.id] = c.name || c.id; });
+    box.innerHTML = '<div style="font-size:11.5px;margin-bottom:4px;opacity:.85">點名字直接開這位客人的資料處理。</div>' + ids.map(function(id){
+      var n = nm[id] || id;
+      return '<div style="padding:4px 0;border-top:1px dashed rgba(0,0,0,.08)"><span onclick="openClientDetail(\'' + escH(id) + '\',\'' + escH(n) + '\')" style="font-weight:700;text-decoration:underline;cursor:pointer">' + escH(n) + '</span> <span style="opacity:.6;font-size:11px">' + escH(id) + '</span></div>';
+    }).join('');
+  });
+}
+function ovEndFill(det, key){
+  if(!det || !det.open || det.getAttribute('data-f')) return;
+  det.setAttribute('data-f','1');
+  var box = det.querySelector('.ov-end-box'), ids = (window._ovIdsReg || {})[key] || [];
+  loadClientsList(function(list){
+    var nm = {}; (list || []).forEach(function(c){ nm[c.id] = c.name || c.id; });
+    box.innerHTML = '<div style="font-size:11.5px;margin-bottom:4px;opacity:.85">要續約的點名字進資料新增方案；不續約的按「標記已結束」，之後就不再提醒。</div>' + ids.map(function(id){
+      var n = nm[id] || id;
+      return '<div class="ov-end-row" data-id="' + escH(id) + '" data-nm="' + escH(n) + '" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 0;border-top:1px dashed rgba(0,0,0,.08)">'
+        + '<span onclick="openClientDetail(this.parentNode.getAttribute(\'data-id\'),this.parentNode.getAttribute(\'data-nm\'))" style="font-weight:700;text-decoration:underline;cursor:pointer;min-width:84px">' + escH(n) + '</span>'
+        + '<button style="font-size:12px;padding:3px 10px;cursor:pointer" onclick="ovEndSet(this)">🏁 標記已結束</button>'
+        + '</div>';
+    }).join('');
+  });
+}
+function ovEndSet(btn){
+  var row = btn.closest('.ov-end-row'); if(!row || btn.disabled) return;
+  btn.disabled = true;
+  adminAPIPost({action:'setClientStage', clientId: row.getAttribute('data-id'), stage: '已結束'}, function(d){
+    if(d && d.status === 'ok'){ row.style.opacity = .55; var tag=document.createElement('span'); tag.style.cssText='font-weight:800;color:#0F766E'; tag.textContent = '🏁 已結束'; row.appendChild(tag); toast('已標記已結束'); }
     else { btn.disabled = false; toast('⚠️ 失敗' + ((d && d.message) ? '：' + d.message : '')); }
   });
 }
