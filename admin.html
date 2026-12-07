@@ -9330,6 +9330,8 @@ function loadUnknownQuestions(){
     if(!card || !body) return;
     _unknownQCache = (d && d.items) || [];
     window._unqCanPro = !!(d && d.canPro);
+    // 2026-12-07 婷婷：「這個怎麼沒名字，只有號碼」——客人名單還沒載入時先載，載好重畫一次（只重試一次，避免迴圈）
+    if ((!_clientsCache || !_clientsCache.length) && _unknownQCache.length && !window._unqNmRetry) { window._unqNmRetry = 1; loadClientsList(function(){ loadUnknownQuestions(); }); return; }
     _mxDashNavSet('unknown-q-card', _unknownQCache.length, '未回答問題', 'ti ti-message-question');
     if(_unknownQCache.length === 0){ card.style.display = 'none'; return; }
     card.style.display = '';
