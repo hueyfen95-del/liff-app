@@ -10987,8 +10987,10 @@ function loadOversight(){
 function ovIdsHtml(o, key){
   if(!o || !o.ids || !o.ids.length) return '';
   var isCourse = String(o.text||'').indexOf('線上課程') >= 0;
-  if(!isCourse && String(o.text||'').indexOf('沒有任何「有費用」的方案') < 0) return '';
+  var isRef = String(o.text||'').indexOf('轉介來源') >= 0;
+  if(!isCourse && !isRef && String(o.text||'').indexOf('沒有任何「有費用」的方案') < 0) return '';
   window._ovIdsReg = window._ovIdsReg || {}; window._ovIdsReg[key] = o.ids;
+  if(isRef) return '<details ontoggle="ovRefFill(this,\'' + key + '\')" style="margin:6px 0 2px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px;color:#7F1D1D">👉 展開 ' + o.ids.length + ' 位客人，直接填轉介來源</summary><div class="ov-ref-box" style="margin-top:6px;font-size:12.5px">載入中…</div></details>';
   if(isCourse) return '<details ontoggle="ovCourseFill(this,\'' + key + '\')" style="margin:6px 0 2px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px;color:#7F1D1D">👉 展開 ' + o.ids.length + ' 位客人，複製邀請訊息、標記開通</summary><div class="ov-course-box" style="margin-top:6px;font-size:12.5px">載入中…</div></details>';
   return '<details ontoggle="ovPlanFill(this,\'' + key + '\')" style="margin:6px 0 2px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px;color:#7F1D1D">👉 展開 ' + o.ids.length + ' 位客人，直接新增方案</summary><div class="ov-plan-box" style="margin-top:6px;font-size:12.5px">載入中…</div></details>';
 }
@@ -11020,6 +11022,35 @@ function ovCourseSet(btn, st){
   btn.disabled = true;
   adminAPIPost({action:'setClientCourse', clientId: row.getAttribute('data-id'), status: st}, function(d){
     if(d && d.status === 'ok'){ row.style.opacity = .55; Array.prototype.forEach.call(row.querySelectorAll('button'), function(b){ b.disabled = true; }); var tag=document.createElement('span'); tag.style.cssText='font-weight:800;color:#0F766E'; tag.textContent = (st==='已開通'?'🎓 ':'✅ ') + (d.value || st); row.appendChild(tag); toast('已標記：' + (d.value || st)); }
+    else { btn.disabled = false; toast('⚠️ 失敗' + ((d && d.message) ? '：' + d.message : '')); }
+  });
+}
+// 2026-12-07 創辦人：「去處理的頁面不知道要處理什麼」——轉介來源直接在提醒列展開填寫
+function ovRefFill(det, key){
+  if(!det || !det.open || det.getAttribute('data-f')) return;
+  det.setAttribute('data-f','1');
+  var box = det.querySelector('.ov-ref-box');
+  adminAPIPost({action:'listNoReferral'}, function(d){
+    if(!d || d.status !== 'ok'){ box.innerHTML = '⚠️ 載入失敗' + ((d && d.message) ? '：' + escH(d.message) : ''); det.removeAttribute('data-f'); return; }
+    var roles = d.roles || [], clients = d.clients || [];
+    if(!clients.length){ box.innerHTML = '✅ 都填好了'; return; }
+    var opts = '<option value="">選開發者…</option>' + roles.map(function(r){ return '<option value="' + escH(r.rid) + '">' + escH(r.name) + '（' + escH(r.rid) + '）</option>'; }).join('');
+    box.innerHTML = '<div style="font-size:11.5px;margin-bottom:4px;opacity:.85">選這位客人是誰介紹／開發來的，按「存」就填進客人名單，續約獎才找得到開發者。</div>' + clients.map(function(c){
+      return '<div class="ov-ref-row" data-id="' + escH(c.id) + '" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 0;border-top:1px dashed rgba(0,0,0,.08)">'
+        + '<span style="font-weight:700;min-width:84px">' + escH(c.name) + '</span>'
+        + '<select style="font-size:12px;padding:3px 6px;max-width:200px">' + opts + '</select>'
+        + '<button style="font-size:12px;padding:3px 10px;cursor:pointer" onclick="ovRefSet(this)">✅ 存</button>'
+        + '</div>';
+    }).join('');
+  });
+}
+function ovRefSet(btn){
+  var row = btn.closest('.ov-ref-row'); if(!row || btn.disabled) return;
+  var sel = row.querySelector('select'), val = sel ? sel.value : '';
+  if(!val){ toast('先選開發者'); return; }
+  btn.disabled = true;
+  adminAPIPost({action:'setClientReferral', clientId: row.getAttribute('data-id'), referral: val}, function(d){
+    if(d && d.status === 'ok'){ row.style.opacity = .55; if(sel) sel.disabled = true; var tag=document.createElement('span'); tag.style.cssText='font-weight:800;color:#0F766E'; tag.textContent = '✅ 已填'; row.appendChild(tag); toast('已填轉介來源'); }
     else { btn.disabled = false; toast('⚠️ 失敗' + ((d && d.message) ? '：' + d.message : '')); }
   });
 }
