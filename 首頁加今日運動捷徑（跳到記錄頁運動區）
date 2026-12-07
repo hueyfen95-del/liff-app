@@ -722,7 +722,7 @@ window.openHealthForm = function() {
 
     <!-- 2026-08-12新增：運動狀態原本包在carb-refeed-section裡，只有秘書設定碳水計畫的客人才看得到、才會被記錄，
          但「運動甜蜜點」要能分析所有客人，這格改成每位客人天天都能記、都會存進每日記錄的「運動狀態」欄位 -->
-    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin:10px 0">
+    <div id="ex-section" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin:10px 0">
       <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:9px">🏃 今日運動</div>
       <div id="ex-when" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><span style="font-size:11px;color:#6B7280">什麼時候運動的？</span><button type="button" class="gw-chip on" data-d="0" onclick="pickExDay(this)">今天</button><button type="button" class="gw-chip" data-d="-1" onclick="pickExDay(this)">昨天</button><span style="width:8px"></span><button type="button" class="gw-chip ex-t" data-t="早上" onclick="pickExTime(this)">早上</button><button type="button" class="gw-chip ex-t" data-t="下午" onclick="pickExTime(this)">下午</button><button type="button" class="gw-chip ex-t" data-t="晚上" onclick="pickExTime(this)">晚上</button></div>
       <div style="display:flex;gap:6px" id="carb-exercise-chips">
@@ -2355,6 +2355,7 @@ window.openHealthForm = function() {
     <button class="gs-task pending" id="gt4" onclick="goTaskPage(4)"><span class="gt-em">😊</span>今日體感</button>
     <button class="gs-task pending" id="gt5" onclick="goTaskPage(5)"><span class="gt-em">🌙</span>早睡11點前</button>
     <button class="gs-task pending" id="gt6" onclick="goTaskPage(6)"><span class="gt-em">💬</span>今日心情</button>
+    <button class="gs-task pending" id="gt-ex" onclick="goExerciseSpot()"><span class="gt-em">🏃</span>今日運動</button>
   </div>
 
   <div class="gs-msg" id="gs-msg">
@@ -3801,6 +3802,11 @@ var irtMessages = {
   }
 };
 
+// 2026-12-08 創辦人：首頁加「今日運動」捷徑（不算花園任務，只是跳到每日記錄頁的運動區）
+function goExerciseSpot(){
+  goPage('record', '每日記錄');
+  setTimeout(function(){ var el = document.getElementById('ex-section'); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); }, 300);
+}
 var gsTasks=[false,false,false,false,false,false,false];
 var gsTravelMode=false;
 var gsRaining=false;
