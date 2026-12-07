@@ -660,7 +660,18 @@ window.openHealthForm = function() {
       <span id="prog-txt" style="font-weight:700;color:var(--g)">2/6</span>
     </div>
 
-    <div id="gender-select-card" style="display:none;background:var(--g2);border-radius:12px;padding:11px 13px;margin-bottom:12px">
+    <div id="food-card" style="background:var(--g2);border:2px solid var(--g);border-radius:14px;padding:13px;margin:0 0 14px;box-shadow:0 2px 8px rgba(31,157,110,.18)">
+      <div id="food-box">
+          <div style="font-size:15px;font-weight:800;color:var(--g3);margin-bottom:8px">🔍 查食物碳水（吃之前先查，避免踩雷）</div>
+          <input class="inp" type="search" id="food-q" placeholder="輸入食物，例如：酪梨、地瓜、雞蛋" oninput="foodSearch()" onfocus="foodLoad()" style="width:100%;font-size:15px;background:var(--card)">
+          <div id="food-res" style="margin-top:6px"></div>
+          <div id="food-pick" style="display:none;margin-top:8px;padding:8px;background:rgba(31,157,110,.08);border-radius:10px"></div>
+          <div id="food-list" style="margin-top:8px"></div>
+          <div style="font-size:10px;color:var(--text3);margin-top:6px;line-height:1.4">資料：衛福部食藥署食品營養成分資料庫（每100克可食部分），生熟狀態以名稱為準。</div>
+        </div>
+    </div>
+
+  <div id="gender-select-card" style="display:none;background:var(--g2);border-radius:12px;padding:11px 13px;margin-bottom:12px">
       <div style="font-size:12px;font-weight:600;color:var(--g3);margin-bottom:8px">為了讓體重/腰圍滑桿更貼近你的狀況，請選擇：</div>
       <div style="display:flex;gap:8px">
         <button onclick="selectGender('male')" style="flex:1;background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:9px;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer">👨 男生</button>
@@ -916,17 +927,6 @@ window.openHealthForm = function() {
         <input class="inp" type="number" step="0.1" min="0" max="80" placeholder="體脂 %（選填，有體脂計可以量）" id="carb-bodyfat-inp" oninput="this.classList.remove('saved')" style="width:100%;margin-top:8px">
         <input class="inp" type="text" maxlength="100" placeholder="備註（選填，今天有什麼想讓秘書/醫師知道的）" id="carb-note-inp" oninput="this.classList.remove('saved')" style="width:100%;margin-top:8px">
       </div>
-    </div>
-
-<div id="food-card" style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px;margin:0 0 10px">
-      <div id="food-box">
-          <div style="font-size:12px;font-weight:700;margin-bottom:6px">🔍 查食物碳水（吃之前先查，避免踩雷）</div>
-          <input class="inp" type="search" id="food-q" placeholder="輸入食物，例如：酪梨、地瓜、雞蛋" oninput="foodSearch()" onfocus="foodLoad()" style="width:100%">
-          <div id="food-res" style="margin-top:6px"></div>
-          <div id="food-pick" style="display:none;margin-top:8px;padding:8px;background:rgba(31,157,110,.08);border-radius:10px"></div>
-          <div id="food-list" style="margin-top:8px"></div>
-          <div style="font-size:10px;color:var(--text3);margin-top:6px;line-height:1.4">資料：衛福部食藥署食品營養成分資料庫（每100克可食部分），生熟狀態以名稱為準。</div>
-        </div>
     </div>
 
 <button class="submit-btn" id="submit-daily-btn" onclick="submitDailyRecord()">儲存今日記錄</button>
