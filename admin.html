@@ -814,6 +814,7 @@ var MX_BUILD = '2026-11-18b';
             </div>
             <textarea id="gift-msg-input" style="width:100%;border:0.5px solid var(--border);border-radius:10px;padding:9px 11px;font-size:12px;color:var(--text);resize:none;height:72px;background:var(--bg);margin-bottom:8px" placeholder="寫一段鼓勵的話給客人..."></textarea>
             <button onclick="sendGiftToClient()" style="width:100%;background:linear-gradient(135deg,#085041,var(--g));color:#fff;border:none;border-radius:10px;padding:10px;font-size:13px;font-weight:700;cursor:pointer">💌 送出禮物</button>
+            <details id="gift-hist-box" ontoggle="giftHistFill(this)" style="margin-top:8px"><summary style="cursor:pointer;font-size:11.5px;font-weight:700;color:var(--text2)">📜 最近送出的（客人讀了沒）</summary><div id="gift-hist-body" style="margin-top:6px;font-size:12px">載入中…</div></details>
           </div>
           
     
@@ -4300,11 +4301,35 @@ function sendGiftToClient() {
     secretary: (CURRENT_USER&&CURRENT_USER.name)||'秘書'
   }, function(d) {
     if (d.status === 'ok') {
-      toast('💌 ' + giftNames[selectedGift] + '已送出給 ' + clientId + '！');
+      toast('💌 ' + giftNames[selectedGift] + '已送出給 ' + (typeof clientName === 'function' ? clientName(clientId) : clientId) + '！客人打開 APP 的秘書互動就會看到');
       document.getElementById('gift-msg-input').value = '';
+      try { var ghB = document.getElementById('gift-hist-box'); if (ghB && ghB.open) { ghB.removeAttribute('data-cid'); giftHistFill(ghB); } } catch (eGh) {}
     } else {
       toast('⚠️ 送出失敗，請重試');
     }
+  });
+}
+// 2026-12-07 婷婷：「按了前台完全沒動靜」「不知道他的反應」——送出紀錄＋客人已讀狀態（資料來自🌱秘書禮物的已讀時間）
+function giftHistFill(det){
+  if(!det || !det.open) return;
+  var cid = document.getElementById('client-select') ? document.getElementById('client-select').value : '';
+  var body = document.getElementById('gift-hist-body');
+  if(!body) return;
+  if(!cid){ body.innerHTML = '先選客人'; return; }
+  if(det.getAttribute('data-cid') === cid) return;
+  det.setAttribute('data-cid', cid);
+  body.innerHTML = '載入中…';
+  adminAPIPost({action:'getGiftHistory', clientId: cid}, function(d){
+    if(!d || d.status !== 'ok'){ body.innerHTML = '⚠️ 載入失敗'; det.removeAttribute('data-cid'); return; }
+    var items = d.items || [];
+    if(!items.length){ body.innerHTML = '最近 30 天沒有送過'; return; }
+    body.innerHTML = items.map(function(it){
+      return '<div style="padding:5px 0;border-top:1px dashed var(--border)">'
+        + '<span style="opacity:.6;font-size:11px">' + escH(it.time) + '</span> '
+        + (it.readAt ? '<span style="color:#0F766E;font-weight:700;font-size:11px">✅ 已讀 ' + escH(it.readAt) + '</span>' : '<span style="color:#B45309;font-weight:700;font-size:11px">⏳ 還沒打開看</span>')
+        + '<div>' + escH(it.msg) + '</div>'
+        + '</div>';
+    }).join('');
   });
 }
 </script>
