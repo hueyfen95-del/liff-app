@@ -901,7 +901,14 @@ window.openHealthForm = function() {
           </div>
         </div>
         <input class="inp" type="number" step="15" min="0" placeholder="今天吃了多少克碳水（選填，以15g/份為單位比較好抓）" id="carb-inp" oninput="this.classList.remove('saved')" style="width:100%">
-        <div style="display:flex;gap:6px;margin-top:8px;align-items:center"><input class="inp" type="number" step="15" min="0" placeholder="昨天吃了多少克碳水（補記昨天）" id="carb-y-inp" style="flex:1;min-width:0"><button type="button" onclick="saveYesterdayCarb()" style="flex:none;background:#1F9D6E;color:#fff;border:none;border-radius:10px;padding:0 14px;height:40px;font-weight:700;font-size:13px;cursor:pointer">存昨天</button></div>
+        <div id="carb-y-box" style="margin-top:10px;border-top:1px dashed var(--border);padding-top:10px">
+          <div style="font-size:11px;color:var(--text2);margin-bottom:6px">📅 補記昨天（忘了記的可以補）</div>
+          <div id="carb-y-bowel-chips" style="display:flex;gap:6px;margin-bottom:6px"><div class="carb-chip" data-val="V" onclick="this.classList.toggle('on')" style="flex:1">昨天有排便</div></div>
+          <input class="inp" type="number" step="15" min="0" placeholder="昨天吃了多少克碳水" id="carb-y-inp" style="width:100%;box-sizing:border-box;margin-bottom:6px">
+          <input class="inp" type="number" step="0.1" min="0" placeholder="昨天體脂 %（選填）" id="carb-y-bf" style="width:100%;box-sizing:border-box;margin-bottom:6px">
+          <input class="inp" type="text" placeholder="昨天備註（選填）" id="carb-y-note" style="width:100%;box-sizing:border-box;margin-bottom:6px">
+          <button type="button" onclick="saveYesterdayCarb()" style="width:100%;background:#1F9D6E;color:#fff;border:none;border-radius:10px;height:40px;font-weight:700;font-size:13px;cursor:pointer">存昨天</button>
+        </div>
         <div style="font-size:10.5px;color:var(--g3);margin-top:6px;line-height:1.5">💡 建議選根莖類原型食物（地瓜、南瓜、芋頭等），效果比精緻澱粉更好</div>
         <!-- 2026-09-14新增：健康秘書/醫師要判斷客人的碳水甜蜜點，除了原本的血酮/體重/腰圍/排便/運動，
              還需要體脂%（沒有InBody數值可對照的日子也能有數字參考）跟一句話備註（例如當天特殊狀況），
@@ -3808,14 +3815,22 @@ function goExerciseSpot(){
   goPage('record', '每日記錄');
   setTimeout(function(){ var el = document.getElementById('ex-section'); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); }, 300);
 }
-// 2026-12-08 創辦人：「加昨日」——碳水回補期客人忘了記，可以補記昨天的碳水（後端 addDailyRecord 的 dayOffset＝-1）
+// 2026-12-08 創辦人：「加昨日」「那些也要加」——碳水回補期客人忘了記，可以補記昨天的排便／碳水／體脂／備註（後端 addDailyRecord 的 dayOffset＝-1）
 function saveYesterdayCarb(){
-  var inp = document.getElementById('carb-y-inp'), v = inp ? String(inp.value).trim() : '';
-  if (v === '' || isNaN(Number(v)) || Number(v) < 0 || Number(v) > 500) { toast('請先填昨天的碳水克數（0～500）'); return; }
+  var g = function(id){ var e = document.getElementById(id); return e ? String(e.value).trim() : ''; };
+  var cv = g('carb-y-inp'), bf = g('carb-y-bf'), nt = g('carb-y-note'), bw = document.querySelector('#carb-y-bowel-chips .carb-chip.on') ? 'V' : '';
+  if (cv === '' && bf === '' && nt === '' && !bw) { toast('請先填一項昨天的記錄'); return; }
+  if (cv !== '' && (isNaN(Number(cv)) || Number(cv) < 0 || Number(cv) > 500)) { toast('碳水克數看起來不太合理（0～500）'); return; }
+  if (bf !== '' && (isNaN(Number(bf)) || Number(bf) <= 0 || Number(bf) > 80)) { toast('體脂%數值看起來不太合理'); return; }
   if (!CLIENT_ID || !CLIENT_TOKEN) { toast('⏳ 資料還在準備，等幾秒再按'); return; }
-  callAPI({ action: 'addDailyRecord', clientId: CLIENT_ID, carbs: v, dayOffset: -1, note: '碳水（APP 補記昨天）' }, function(d) {
-    if (d && d.status === 'ok') { toast('✅ 昨天的碳水 ' + v + 'g 已記好'); if (inp) inp.value = ''; }
-    else toast('⚠️ 沒存成功，稍後再試一次');
+  var req = { action: 'addDailyRecord', clientId: CLIENT_ID, dayOffset: -1, note: '補記昨天（APP）' + (nt ? '｜' + nt : '') };
+  if (cv !== '') req.carbs = cv; if (bf !== '') req.bodyFat = bf; if (bw) req.bowelMovement = bw;
+  callAPI(req, function(d) {
+    if (d && d.status === 'ok') {
+      toast('✅ 昨天的記錄已補好');
+      ['carb-y-inp','carb-y-bf','carb-y-note'].forEach(function(id){ var e = document.getElementById(id); if (e) e.value = ''; });
+      var ch = document.querySelector('#carb-y-bowel-chips .carb-chip'); if (ch) ch.classList.remove('on');
+    } else toast('⚠️ 沒存成功，稍後再試一次');
   });
 }
 var gsTasks=[false,false,false,false,false,false,false];
