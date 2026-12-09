@@ -10106,6 +10106,33 @@ function loadSweetSpotAnalysis(id){
     _sweetSpotLastData = d;
     var h = '<div style="font-size:10.5px;color:var(--text3);margin-bottom:8px">每日記錄 '+d.dailyRecordCount+' 筆・IRCT複測 '+d.irctTestCount+' 次</div>';
 
+    // 2026-12-09 年齡分級／運動等級／受傷史／運動種類×碳水／骨骼肌（getSweetSpotAnalysis 回的 extras）
+    try { var ex0 = d.extras || null; if (ex0) {
+      var ag = ex0.age, lvTxt = { gentle: '溫和（只給不喘的運動）', reduced: '減量（有受傷）', full: '完整' }[ex0.level] || '';
+      h += '<div style="border-top:1px dashed var(--border);padding-top:8px;margin-top:4px;font-size:11px">';
+      h += '<div style="font-weight:700;color:var(--text)">🧭 運動前置條件</div>';
+      h += '<div style="margin-top:4px;color:var(--text3)">年齡：' + (ag && ag.years != null ? ag.years + ' 歲（' + escH(ag.tier) + '）' : '<span style="color:var(--r)">年齡不明——請到客人名單補生日</span>') + (ag && ag.flag75 ? '　<span style="color:var(--r)">75 歲以上：運動建議請秘書確認後再給</span>' : '') + '</div>';
+      h += '<div style="color:var(--text3)">階段：' + (ex0.stage === 2 ? '固酮後，找甜蜜點中' : '固酮前') + '　運動建議等級：<b>' + lvTxt + '</b></div>';
+      var inj0 = ex0.injury;
+      h += '<div style="color:var(--text3)">受傷史：' + (!inj0 ? '<span style="color:var(--r)">客人還沒填</span>' : (inj0.injured === '有' ? escH((inj0.parts || '') + '｜' + (inj0.pain || '')) : '沒有')) + '</div>';
+      var es0 = ex0.exStats || [];
+      h += '<div style="font-weight:700;color:var(--text);margin-top:8px">🏃 運動種類 × 搭配碳水</div>';
+      if (!es0.length) { h += '<div style="color:var(--text3)">還沒有客人填「運動種類」，目前沒有資料</div>'; }
+      else {
+        h += '<table style="width:100%;font-size:10.5px;border-collapse:collapse;margin-bottom:4px"><tr style="color:var(--text3)"><td style="padding:3px">運動種類</td><td style="padding:3px">搭配碳水</td><td style="padding:3px">天數</td><td style="padding:3px">有喘</td><td style="padding:3px">隔天血酮≥0.5</td></tr>';
+        es0.forEach(function(x){ h += '<tr style="border-top:1px solid var(--border)"><td style="padding:3px">' + escH(x.type) + '</td><td style="padding:3px">' + escH(x.bucket) + '</td><td style="padding:3px">' + x.days + '</td><td style="padding:3px">' + x.hardDays + '</td><td style="padding:3px">' + (x.nextKnown ? x.nextOk + ' / ' + x.nextKnown : '隔天都沒量') + '</td></tr>'; });
+        h += '</table><div style="color:var(--text3);font-size:10px">天數少時只當參考；隔天沒量血酮的不列入。這是觀察，不代表因果。</div>';
+      }
+      var mu0 = ex0.muscle;
+      h += '<div style="font-weight:700;color:var(--text);margin-top:8px">💪 骨骼肌（InBody 實測）</div>';
+      if (!mu0) { h += '<div style="color:var(--text3)">InBody 記錄裡沒有這位客人的骨骼肌資料</div>'; }
+      else {
+        var dm0 = Math.round((mu0.latest.v - mu0.first.v) * 10) / 10;
+        h += '<div style="color:var(--text3)">' + escH(mu0.first.date) + ' ' + mu0.first.v + ' kg → ' + escH(mu0.latest.date) + ' ' + mu0.latest.v + ' kg' + (mu0.n > 1 ? '（' + (dm0 > 0 ? '+' : '') + dm0 + ' kg，共 ' + mu0.n + ' 次）' : '（只有 1 次）') + '</div>';
+        h += '<div style="color:var(--text3);font-size:10px">要用同一台儀器、同樣條件（空腹、同時段）量才可比；只列實測值，不推論是碳水或運動造成。</div>';
+      }
+      h += '</div>';
+    } } catch (eX0) {}
     // 飲食甜蜜點
     h += '<div style="border-top:1px dashed var(--border);padding-top:8px;margin-top:4px">';
     h += '<div style="font-size:11px;font-weight:700;color:var(--text)">🍚 飲食甜蜜點　<span style="font-weight:400;color:var(--text3);font-size:10px">'+sweetSpotDataStatusLabel_(d.carbSweetSpot.dataStatus)+'（共'+d.carbSweetSpot.totalEvents+'次碳水回補事件）</span></div>';
