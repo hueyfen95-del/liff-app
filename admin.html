@@ -10115,7 +10115,6 @@ function loadSweetSpotAnalysis(id){
       h += '<div style="color:var(--text3)">階段：' + (ex0.stage === 2 ? '固酮後，找甜蜜點中' : '固酮前') + '　運動建議等級：<b>' + lvTxt + '</b></div>';
       var inj0 = ex0.injury;
       h += '<div style="color:var(--text3)">受傷史：' + (!inj0 ? '<span style="color:var(--r)">客人還沒填</span>' : (inj0.injured === '有' ? escH((inj0.parts || '') + '｜' + (inj0.pain || '')) : '沒有')) + '</div>';
-      if (ex0.medRisk && ex0.medRisk.length) h += '<div style="color:var(--r)">⚠️ 有用會讓血糖過低的藥（' + escH(ex0.medRisk.join('、')) + '）：運動前後要留意低血糖。LINE／APP 已對這位客人加一句「頭暈、冒冷汗、手抖，先停下來吃點東西」，請確認用藥狀態。</div>';
       var es0 = ex0.exStats || [];
       h += '<div style="font-weight:700;color:var(--text);margin-top:8px">🏃 運動種類 × 搭配碳水</div>';
       if (!es0.length) { h += '<div style="color:var(--text3)">還沒有客人填「運動種類」，目前沒有資料</div>'; }
