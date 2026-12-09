@@ -5437,7 +5437,7 @@ function exRender() { try {
   var g = document.getElementById('ex-guide');
   if (g) { var t = ''; if (L === 'gentle') t = '🌱 現在先做不喘的溫和運動就好：走路、伸展。'; else if (L === 'reduced') t = '🦵 運動量比平常少一些，避開受傷的地方，痛就停。';
     if (P && P.injured === '有') { if (L === 'gentle') t += '避開受傷的地方，痛就停。'; if (P.pain === '會痛') t += '<br>痛的地方先不要動，跟秘書說。'; }
-    if (window._exMed) t += (t ? '<br>' : '') + '頭暈、冒冷汗、手抖，先停下來吃點東西。';
+    t += (t ? '<br>' : '') + '運動時若頭暈、冒冷汗、手抖，先停下來休息，並告訴秘書。';
     g.innerHTML = t; g.style.display = t ? 'block' : 'none'; }
   var vch = document.querySelector('#carb-exercise-chips .carb-chip[data-val="V"]'); if (vch) vch.style.display = (L === 'gentle') ? 'none' : '';
   var xch = document.querySelector('#carb-exercise-chips .carb-chip[data-val="X"]'); if (xch) xch.textContent = (L === 'gentle') ? '有動 不喘' : '有運動沒喘';
