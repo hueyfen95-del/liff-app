@@ -904,6 +904,7 @@ window.openHealthForm = function() {
       <div id="carb-refeed-title" style="font-size:12px;font-weight:700;color:var(--text3);margin-bottom:9px">🍚 今日碳水記錄</div>
       <div id="carb-refeed-locked" style="font-size:12px;color:var(--text3);line-height:1.5">🔒 尚未開通——等秘書/醫師核准開始吃碳水後，這裡就會開放記錄</div>
       <div id="carb-refeed-fields" style="display:none">
+        <div style="font-size:11px;color:var(--text3);line-height:1.5;margin-bottom:8px">每餐已經填了碳水克數的，這裡就不用再填今天總量，避免重複計算。</div>
         <div style="margin-bottom:10px">
           <div style="font-size:11px;color:var(--text2);margin-bottom:6px">今天排便了嗎</div>
           <div style="display:flex;gap:6px" id="carb-bowel-chips">
@@ -3308,6 +3309,17 @@ function snackPhoto(inp){ var f=inp.files&&inp.files[0]; if(!f) return; var rd=n
     window._pendingMeals.s.push({base64:b64, fileName:f.name||'snack.jpg', mimeType:f.type||'image/jpeg', meal:'點心'});
     toast('📷 點心照片已加入'); inp.value=''; openJudge('s');
   }; rd.readAsDataURL(f); }
+function _macReq(m){
+  var map = {b:3, l:4, d:5}, o = {};
+  if (!map[m]) return o;
+  document.querySelectorAll('#diet-step-' + map[m] + ' input.mac-g').forEach(function(x){
+    var v = String(x.value).trim(); if (v === '' || isNaN(Number(v)) || Number(v) < 0 || Number(v) > 1000) return;
+    var k = x.getAttribute('data-k');
+    if (k === '油脂') o.oilG = v; else if (k === '蛋白質') o.proteinG = v;
+    else if (k === '碳水') { o.mealCarbG = v; if (typeof _carbRefeedActive !== 'undefined' && _carbRefeedActive) o.carbs = v; }
+  });
+  return o;
+}
 function openJudge(m){
   _judgeMeal = m;
   _judgeSel = {oil:'', prot:'', carb:''};
@@ -3361,7 +3373,7 @@ function judgeConfirm(){
   var jNote = (jNoteInp && jNoteInp.value.trim()) ? '｜'+jNoteInp.value.trim() : '';
   var jGp = []; if (jStepMap[m]) { document.querySelectorAll('#diet-step-'+jStepMap[m]+' input.mac-g').forEach(function(x){ var gv = String(x.value).trim(); if (gv !== '' && !isNaN(Number(gv)) && Number(gv) >= 0 && Number(gv) <= 1000) jGp.push(x.getAttribute('data-k') + gv + 'g'); }); }
   if (jGp.length) jNote += '｜' + jGp.join(' ');
-  callAPI({action:'addDailyRecord', clientId:CLIENT_ID, ketone:'', weight:'', waist:'', feeling:'', electrolyte:'', meal:jMealNames[m]+'（自我判斷）'+jNote, oil:sel.oil, protein:sel.prot, starch:sel.carb}, function(d){
+  callAPI(Object.assign({action:'addDailyRecord', clientId:CLIENT_ID, ketone:'', weight:'', waist:'', feeling:'', electrolyte:'', meal:jMealNames[m]+'（自我判斷）'+jNote, oil:sel.oil, protein:sel.prot, starch:sel.carb}, _macReq(m)), function(d){
     if (d && d.status === 'ok') return; // 成功就不吵
     // 2026-08-30修正：以前失敗完全沉默、按鈕還顯示「已完成 ✅」——記錄其實沒傳出去。
     // 現在把按鈕還原成可以再按，明確告訴客人再按一次
@@ -3398,7 +3410,7 @@ function judgeConfirm(){
 function _retryMealSave(m, sel, jNote, jMealNames){
   var btn = document.getElementById('meal-btn-' + m);
   if (btn) { btn.disabled = true; btn.textContent = '儲存中…'; btn.style.cursor = 'not-allowed'; }
-  callAPI({action:'addDailyRecord', clientId:CLIENT_ID, ketone:'', weight:'', waist:'', feeling:'', electrolyte:'', meal:jMealNames[m]+'（自我判斷）'+jNote, oil:sel.oil, protein:sel.prot, starch:sel.carb}, function(d){
+  callAPI(Object.assign({action:'addDailyRecord', clientId:CLIENT_ID, ketone:'', weight:'', waist:'', feeling:'', electrolyte:'', meal:jMealNames[m]+'（自我判斷）'+jNote, oil:sel.oil, protein:sel.prot, starch:sel.carb}, _macReq(m)), function(d){
     if (d && d.status === 'ok') {
       mealDone[m] = false; // 讓_finishMeal真正把這一餐標記完成（它自己有防重複guard，不會重複發送）
       _finishMeal(m);
