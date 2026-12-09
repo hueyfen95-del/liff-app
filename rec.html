@@ -83,7 +83,13 @@ function render(){
   if(!cur){bar.hidden=true;return}
   if(MEAL){renderMeal();return}
   app.appendChild(mk('斷食','選一個',info.fast,'t',false,{vals:info.fast.map(function(x){return x[0]})}));
-  app.appendChild(mk('運動','選一個',info.exer,'x',false));
+  var lvX=(cur.exLv==='gentle');var exc=mk('運動','選一個',lvX?[info.exer[0],'有動 不喘']:info.exer,'x',false);app.appendChild(exc);
+  var xb=el('div','');var TY=lvX?['走路','伸展瑜珈']:(info.exTypes||['走路','伸展瑜珈','快走慢跑','騎車','游泳','肌力訓練','球類']);
+  xb.appendChild(mk('做的是哪種運動','有的都點',TY,'xt',true,{vals:TY}));
+  if(!lvX&&cur.carb>0)xb.appendChild(mk('運動前後有吃碳水嗎','沒吃就不用點（1 份＝15 克）',['1 份','2 份','3 份'],'xc',false,{vals:[1,2,3]}));
+  app.appendChild(xb);
+  function updX(){xb.hidden=!(sel.x===1||sel.x===2)}
+  exc.addEventListener('click',function(){setTimeout(updX,0)});updX();
   app.appendChild(mk('排便','選一個',info.bowel,'b',false));
   app.appendChild(mk('電解質','有補的都點',info.elec,'e',true));
   app.appendChild(mk('今天的感覺','有的都點',info.feel,'f',true));
@@ -110,12 +116,12 @@ function pick(cl){
 }
 go.onclick=function(){
   var P={},any=false;
-  ['t','x','b','c','e','f','m','s','q'].forEach(function(k){if(touched[k]&&sel[k]!=null){
-    var v=sel[k];
+  ['t','x','xt','xc','b','c','e','f','m','s','q'].forEach(function(k){if(touched[k]&&sel[k]!=null){
+    var v=sel[k];if((k==='xt'||k==='xc')&&!(sel.x===1||sel.x===2))return;if(k==='xt'&&Array.isArray(v)&&!v.length)return;
     if(k==='m'){if(Array.isArray(v)&&v.indexOf('ok')>=0)v='ok';else if(Array.isArray(v)&&!v.length)return}
     P[k]=v;any=true}});
   if(MEAL){if(sel.jo==null||sel.jp==null||sel.jc==null){msg.textContent='油脂、蛋白質、澱粉三項都要選';return}any=true}
-  if(!any){msg.textContent='還沒選任何一項，請先點選';return}
+  if((P.xt||P.xc)&&P.x==null)P.x=sel.x;if(!any){msg.textContent='還沒選任何一項，請先點選';return}
   go.disabled=true;go.textContent='送出中…';msg.textContent='';
   call(MEAL?{action:'gbRecMeal',g:G,k:K,cid:cur.cid,m:sel.mm,o:sel.jo,p:sel.jp,c:sel.jc}:{action:'gbRecSubmit',g:G,k:K,cid:cur.cid,picks:P}).then(function(r){
     go.textContent='✅ 記好了';
