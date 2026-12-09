@@ -736,10 +736,24 @@ window.openHealthForm = function() {
     <div id="ex-section" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin:10px 0">
       <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:9px">🏃 今日運動</div>
       <div id="ex-when" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><span style="font-size:11px;color:#6B7280">什麼時候運動的？</span><button type="button" class="gw-chip on" data-d="0" onclick="pickExDay(this)">今天</button><button type="button" class="gw-chip" data-d="-1" onclick="pickExDay(this)">昨天</button><span style="width:8px"></span><button type="button" class="gw-chip ex-t" data-t="早上" onclick="pickExTime(this)">早上</button><button type="button" class="gw-chip ex-t" data-t="下午" onclick="pickExTime(this)">下午</button><button type="button" class="gw-chip ex-t" data-t="晚上" onclick="pickExTime(this)">晚上</button></div>
+      <div id="ex-guide" style="display:none;margin-bottom:8px;padding:8px 10px;border-radius:9px;background:#FFF6E5;color:#8a5a00;font-size:12px;line-height:1.6"></div>
+      <div id="ex-injury" style="display:none;margin-bottom:8px;padding:8px 10px;border-radius:9px;background:#F4F7F4;font-size:12px;line-height:1.7;color:#444"></div>
       <div style="display:flex;gap:6px" id="carb-exercise-chips">
         <div class="carb-chip on" data-val="" onclick="selCarbExercise(this)" style="flex:1">沒運動</div>
         <div class="carb-chip" data-val="X" onclick="selCarbExercise(this)" style="flex:1">有運動沒喘</div>
         <div class="carb-chip" data-val="V" onclick="selCarbExercise(this)" style="flex:1">有運動有喘</div>
+      </div>
+      <div id="ex-detail" style="margin-top:10px;font-size:12px;color:#444">
+        <div style="margin-bottom:4px;font-weight:700">做的是哪種運動？（有運動再填，可複選）</div>
+        <div id="ex-types" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+        <input id="ex-type-other" type="text" maxlength="10" placeholder="其他運動是什麼（選填）" style="display:none;width:100%;box-sizing:border-box;margin-top:6px;padding:7px 10px;border:1px solid #ddd;border-radius:9px;font-size:13px">
+        <div style="margin:10px 0 4px;font-weight:700">運動搭配吃了多少碳水？（沒吃就不用填）</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+          <input id="ex-carb-n" type="number" inputmode="decimal" min="0" max="1000" placeholder="數字" style="width:80px;padding:7px 10px;border:1px solid #ddd;border-radius:9px;font-size:13px">
+          <span id="ex-unit" style="display:flex;gap:6px"><span class="carb-chip on" data-u="份" onclick="exPickUnit(this)" style="padding:6px 12px;font-size:12px">份</span><span class="carb-chip" data-u="克" onclick="exPickUnit(this)" style="padding:6px 12px;font-size:12px">克</span></span>
+          <span id="ex-when" style="display:flex;gap:6px"><span class="carb-chip" data-w="運動前" onclick="exPickWhen(this)" style="padding:6px 12px;font-size:12px">運動前</span><span class="carb-chip" data-w="運動後" onclick="exPickWhen(this)" style="padding:6px 12px;font-size:12px">運動後</span></span>
+        </div>
+        <div style="margin-top:4px;color:#888">15g＝1份；餐點已經記過的碳水，不用重填。填好後按下方「儲存」</div>
       </div>
       <button onclick="saveExercise(false)" style="width:100%;margin-top:8px;background:var(--g);color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer">儲存</button>
     </div>
@@ -5265,7 +5279,7 @@ function toggleCarbGuide(){
   if(t) t.textContent = open ? '📖 打開「1 份碳水」份量圖鑑' : '📖 收起份量圖鑑';
 }
 function loadCarbPlan(){
-  if(!CLIENT_ID) return;
+  if(!CLIENT_ID) return; try{ loadExProfile(); }catch(e){}
   callAPI({action:'getCarbPlan', clientId:CLIENT_ID}, function(d){
     var plan = (d && d.status === 'ok') ? String(d.plan || '').trim() : '';
     _carbPlanVal = plan; window._coachingOn = !!(d && d.status === 'ok' && d.coaching === true); // 2026-12-09 陪跑中才提醒（後台 getCarbPlan 回 coaching） // 給「換你來判斷」卡顯示對的階段目標
@@ -5416,6 +5430,47 @@ function callAPI(params, callback) {
 
 // ── 每日記錄 ──
 // 運動狀態3選一、排便打勾（顯示與否直接沿用loadCarbPlan()判斷的碳水計畫狀態）
+window._exProf = null; window._exLevel = 'full'; window._exTypes = []; window._exUnit = '份'; window._exWhen = ''; window._exEditInj = false; window._injSel = null;
+function loadExProfile() { try { if (!CLIENT_ID) return; callAPI({ action: 'getExerciseProfile', clientId: CLIENT_ID }, function(d){ if (d && d.status === 'ok') { window._exProf = d.profile || null; window._exLevel = d.level || 'full'; } exRender(); }); } catch (e) {} }
+function exRender() { try {
+  var P = window._exProf, L = window._exLevel || 'full';
+  var g = document.getElementById('ex-guide');
+  if (g) { var t = ''; if (L === 'gentle') t = '🌱 現在先做不喘的溫和運動就好：走路、伸展。'; else if (L === 'reduced') t = '🦵 運動量比平常少一些，避開受傷的地方，痛就停。';
+    if (P && P.injured === '有') { if (L === 'gentle') t += '避開受傷的地方，痛就停。'; if (P.pain === '會痛') t += '<br>痛的地方先不要動，跟秘書說。'; }
+    g.innerHTML = t; g.style.display = t ? 'block' : 'none'; }
+  var vch = document.querySelector('#carb-exercise-chips .carb-chip[data-val="V"]'); if (vch) vch.style.display = (L === 'gentle') ? 'none' : '';
+  var xch = document.querySelector('#carb-exercise-chips .carb-chip[data-val="X"]'); if (xch) xch.textContent = (L === 'gentle') ? '有動 不喘' : '有運動沒喘';
+  var types = (L === 'gentle') ? ['走路', '伸展瑜珈', '其他'] : ['走路', '伸展瑜珈', '快走慢跑', '騎車', '游泳', '肌力訓練', '球類', '其他'];
+  window._exTypes = (window._exTypes || []).filter(function(x){ return types.indexOf(x) >= 0; });
+  var box = document.getElementById('ex-types');
+  if (box) box.innerHTML = types.map(function(x){ var on = window._exTypes.indexOf(x) >= 0; return '<div class="carb-chip' + (on ? ' on' : '') + '" data-ty="' + x + '" onclick="exTogType(this)" style="flex:0 0 auto;padding:6px 12px;font-size:12px">' + x + '</div>'; }).join('');
+  var oi = document.getElementById('ex-type-other'); if (oi) oi.style.display = (window._exTypes.indexOf('其他') >= 0) ? 'block' : 'none';
+  var ij = document.getElementById('ex-injury');
+  if (ij) { ij.style.display = 'block'; if (P && !window._exEditInj) { ij.innerHTML = '🦵 受傷史：' + (P.injured === '有' ? ('有（' + (P.parts || '') + (P.pain ? '｜' + P.pain : '') + '）') : '沒有') + ' <span onclick="exInjEdit()" style="color:#2e7d32;text-decoration:underline;cursor:pointer">修改</span>'; } else { ij.innerHTML = exInjHtml(); } }
+} catch (e) {} }
+function exInjChips(k, arr, cur) { return arr.map(function(x){ var on = Array.isArray(cur) ? cur.indexOf(x) >= 0 : cur === x; return '<span class="carb-chip' + (on ? ' on' : '') + '" data-k="' + k + '" data-v="' + x + '" onclick="exInjPick(this)" style="display:inline-block;margin:0 6px 6px 0;padding:6px 12px;font-size:12px">' + x + '</span>'; }).join(''); }
+function exInjHtml() { var S = window._injSel || (window._injSel = { injured: '', parts: [], pain: '' });
+  var h = '<div style="font-weight:700;margin-bottom:4px">🦵 有沒有受傷過？（只問一次）</div>' + exInjChips('injured', ['沒有', '有'], S.injured);
+  if (S.injured === '有') { h += '<div style="margin:4px 0">哪裡？（可複選）</div>' + exInjChips('parts', ['膝', '腰', '肩', '頸', '髖', '腳踝', '手腕', '其他'], S.parts) + '<div style="margin:4px 0">現在還痛嗎？</div>' + exInjChips('pain', ['不痛', '偶爾痛', '會痛'], S.pain); }
+  if (S.injured) h += '<div><span onclick="exInjSave()" style="display:inline-block;margin-top:4px;background:var(--g);color:#fff;border-radius:9px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer">記下來</span></div>';
+  return h; }
+function exInjPick(el) { var S = window._injSel || (window._injSel = { injured: '', parts: [], pain: '' }); var k = el.getAttribute('data-k'), val = el.getAttribute('data-v');
+  if (k === 'parts') { var i = S.parts.indexOf(val); if (i >= 0) S.parts.splice(i, 1); else S.parts.push(val); } else { S[k] = val; if (k === 'injured' && val === '沒有') { S.parts = []; S.pain = ''; } }
+  window._exEditInj = true; exRender(); }
+function exInjEdit() { var P = window._exProf || {}; window._injSel = { injured: P.injured || '', parts: String(P.parts || '').split('、').filter(function(x){ return x; }), pain: P.pain || '' }; window._exEditInj = true; exRender(); }
+function exInjSave() { var S = window._injSel; if (!S || !S.injured) { toast('請先選有沒有受傷過'); return; }
+  if (S.injured === '有' && !S.parts.length) { toast('請選受傷的部位'); return; } if (S.injured === '有' && !S.pain) { toast('請選現在痛不痛'); return; }
+  callAPI({ action: 'setExerciseProfile', clientId: CLIENT_ID, injured: S.injured, parts: S.parts.join('、'), pain: S.pain, note: '' }, function(d){
+    if (d && d.status === 'ok') { toast('✅ 記好了'); window._exProf = { injured: S.injured, parts: S.parts.join('、'), pain: S.pain, note: '' }; window._exEditInj = false; exRender(); loadExProfile(); } else { toast('⚠️ 沒存成功，請再按一次'); } }); }
+function exTogType(el) { var x = el.getAttribute('data-ty'); var a = window._exTypes || (window._exTypes = []); var i = a.indexOf(x); if (i >= 0) a.splice(i, 1); else a.push(x); exRender(); }
+function exPickUnit(el) { window._exUnit = el.getAttribute('data-u'); [].forEach.call(document.querySelectorAll('#ex-unit .carb-chip'), function(b){ b.classList.toggle('on', b === el); }); }
+function exPickWhen(el) { var w = el.getAttribute('data-w'); window._exWhen = (window._exWhen === w) ? '' : w; [].forEach.call(document.querySelectorAll('#ex-when .carb-chip'), function(b){ b.classList.toggle('on', b.getAttribute('data-w') === window._exWhen); }); }
+function _exDetail() { var o = {}; var ty = (window._exTypes || []).slice(); var oi = document.getElementById('ex-type-other'); var i = ty.indexOf('其他');
+  if (i >= 0) { var ot = oi ? String(oi.value || '').trim().slice(0, 10) : ''; ty[i] = ot ? ('其他-' + ot) : '其他'; }
+  if (ty.length) o.exType = ty.join('、');
+  var ne = document.getElementById('ex-carb-n'); var n = ne ? parseFloat(ne.value) : NaN;
+  if (!isNaN(n) && n > 0) { var gg = Math.round(n * (window._exUnit === '克' ? 1 : 15) * 10) / 10; if (gg > 0 && gg <= 1000) { o.exCarbG = gg; if (window._exWhen) o.exCarbWhen = window._exWhen; } }
+  return o; }
 function selCarbExercise(el){
   document.querySelectorAll('#carb-exercise-chips .carb-chip').forEach(function(c){ c.classList.remove('on'); });
   el.classList.add('on');
@@ -5427,10 +5482,10 @@ function saveExercise(auto) {
   var on = document.querySelector('#carb-exercise-chips .carb-chip.on'); var exVal = on ? (on.getAttribute('data-val') || '') : '';
   if (!exVal) { if (!auto) toast('👌 今天沒運動，有運動再點就好'); return; }
   if (!CLIENT_ID || !CLIENT_TOKEN) { toast('⏳ 資料還在準備，等幾秒再按「儲存」'); return; }
-  var exD = window._exDay || 0, exT = window._exTime || '', exKey = exVal + '|' + exD + '|' + exT, exLab = (exD === -1 ? '昨天' : '今天') + exT;
+  var exD = window._exDay || 0, exT = window._exTime || '', exKey = exVal + '|' + exD + '|' + exT + '|' + JSON.stringify(_exDetail()), exLab = (exD === -1 ? '昨天' : '今天') + exT;
   if (window._exSaved === exKey) { if (!auto) toast('✅ 已經記好了'); return; }
   window._exSaved = exKey;
-  callAPI({ action: 'addDailyRecord', clientId: CLIENT_ID, exercise: exVal, dayOffset: exD, note: '運動（APP 點選）' + (exT ? '｜' + exT : '') + (exD === -1 ? '｜補記昨天' : '') }, function(d){ if (d && d.status === 'ok') toast('✅ ' + exLab + (exVal === 'V' ? ' 有運動有喘' : ' 有運動沒喘') + '，記好了'); else { window._exSaved = null; toast('⚠️ 沒存成功，請再按一次「儲存」'); } });
+  callAPI(Object.assign({ action: 'addDailyRecord', clientId: CLIENT_ID, exercise: exVal, dayOffset: exD, note: '運動（APP 點選）' + (exT ? '｜' + exT : '') + (exD === -1 ? '｜補記昨天' : '') }, _exDetail()), function(d){ if (d && d.status === 'ok') toast('✅ ' + exLab + (exVal === 'V' ? ' 有運動有喘' : ' 有運動沒喘') + '，記好了'); else { window._exSaved = null; toast('⚠️ 沒存成功，請再按一次「儲存」'); } });
 }
 // 2026-11-24 創辦人：「運動可不可以讓他也可以選時間——昨天的運動今天才記、早上／下午／晚上」——先選日期、時段，再點運動（時段預設依現在時間）
 function pickExDay(b) { [].forEach.call(document.querySelectorAll('#ex-when .gw-chip[data-d]'), function (x) { x.classList.remove('on'); }); b.classList.add('on'); window._exDay = parseInt(b.getAttribute('data-d'), 10) || 0; }
