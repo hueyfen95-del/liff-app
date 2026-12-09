@@ -3534,14 +3534,27 @@ function updateDayTot(){
   document.getElementById('dp-lbl').textContent='蛋白質 '+tp+'g ('+pp+'%)';
   document.getElementById('df-lbl').textContent='脂肪 '+tf+'g ('+pf+'%)';
 }
+// 2026-12-09 創辦人：加碳水後血酮掉到 0.5 以下，要提醒客人怎麼減少碳水、恢復酮體（只對已開通碳水回補期的客人；LINE 群組同一套話）
+function _ketoTip(v){
+  var b = document.getElementById('k-badge'); if (!b || !b.parentNode) return;
+  var el = document.getElementById('k-tip');
+  if (!el) { el = document.createElement('div'); el.id = 'k-tip'; el.style.cssText = 'display:none;font-size:12px;line-height:1.6;background:#FEF3E8;border:1px solid #F3C99B;border-radius:10px;padding:8px 10px;margin:6px 0;color:#7A4A12'; b.parentNode.parentNode.insertBefore(el, b.parentNode.nextSibling); }
+  var s = String(v === undefined || v === null ? '' : v).trim(), f = parseFloat(s);
+  if (!(typeof _carbRefeedActive !== 'undefined' && _carbRefeedActive) || s.indexOf('.') < 1 || s.length < 3 || isNaN(f) || f < 0 || f >= 0.5) { el.style.display = 'none'; return; }
+  var g = Number(_carbPlanVal) || 0; if (g >= 1 && g <= 6) g = g * 15;
+  var down = g - 15;
+  el.innerHTML = '🔻 血酮低於 0.5，先把碳水退一步：' + (down > 0 ? '每天減到 ' + down + 'g（少 1 份）' : '先回到第一期，碳水很少') + '，葉菜、菇類不用算。<br>多吃好油和蛋白質，補水和電解質，隔天早上再量。還沒回來就跟秘書說。';
+  el.style.display = 'block';
+}
 function onKetone(v){
   var b=document.getElementById('k-badge');
-  if(!v){b.textContent='—';b.style.background='var(--bg)';b.style.color='var(--text3)';return;}
-  var f=parseFloat(v);
+  if(!v){b.textContent='—';b.style.background='var(--bg)';b.style.color='var(--text3)';_ketoTip('');return;}
+  var f=parseFloat(v); _ketoTip(v);
   if(f<0.5){b.textContent='未入酮';b.style.background='#FCEBEB';b.style.color='#A32D2D';}
   else if(f<1.0){b.textContent='入酮中';b.style.background='#FAEEDA';b.style.color='#633806';}
   else if(f<=3.0){b.textContent='穩定生酮';b.style.background='#E1F5EE';b.style.color='#085041';}
   else{b.textContent='深層生酮';b.style.background='#E1F5EE';b.style.color='#085041';}
+  _ketoTip(v);
   calcProg();
 }
 function selChip(el,g){
