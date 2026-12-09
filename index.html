@@ -5431,12 +5431,13 @@ function callAPI(params, callback) {
 // ── 每日記錄 ──
 // 運動狀態3選一、排便打勾（顯示與否直接沿用loadCarbPlan()判斷的碳水計畫狀態）
 window._exProf = null; window._exLevel = 'full'; window._exTypes = []; window._exUnit = '份'; window._exWhen = ''; window._exEditInj = false; window._injSel = null;
-function loadExProfile() { try { if (!CLIENT_ID) return; callAPI({ action: 'getExerciseProfile', clientId: CLIENT_ID }, function(d){ if (d && d.status === 'ok') { window._exProf = d.profile || null; window._exLevel = d.level || 'full'; } exRender(); }); } catch (e) {} }
+function loadExProfile() { try { if (!CLIENT_ID) return; callAPI({ action: 'getExerciseProfile', clientId: CLIENT_ID }, function(d){ if (d && d.status === 'ok') { window._exProf = d.profile || null; window._exLevel = d.level || 'full'; window._exMed = !!d.medRisk; } exRender(); }); } catch (e) {} }
 function exRender() { try {
   var P = window._exProf, L = window._exLevel || 'full';
   var g = document.getElementById('ex-guide');
   if (g) { var t = ''; if (L === 'gentle') t = '🌱 現在先做不喘的溫和運動就好：走路、伸展。'; else if (L === 'reduced') t = '🦵 運動量比平常少一些，避開受傷的地方，痛就停。';
     if (P && P.injured === '有') { if (L === 'gentle') t += '避開受傷的地方，痛就停。'; if (P.pain === '會痛') t += '<br>痛的地方先不要動，跟秘書說。'; }
+    if (window._exMed) t += (t ? '<br>' : '') + '頭暈、冒冷汗、手抖，先停下來吃點東西。';
     g.innerHTML = t; g.style.display = t ? 'block' : 'none'; }
   var vch = document.querySelector('#carb-exercise-chips .carb-chip[data-val="V"]'); if (vch) vch.style.display = (L === 'gentle') ? 'none' : '';
   var xch = document.querySelector('#carb-exercise-chips .carb-chip[data-val="X"]'); if (xch) xch.textContent = (L === 'gentle') ? '有動 不喘' : '有運動沒喘';
