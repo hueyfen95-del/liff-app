@@ -3540,7 +3540,7 @@ function _ketoTip(v){
   var el = document.getElementById('k-tip');
   if (!el) { el = document.createElement('div'); el.id = 'k-tip'; el.style.cssText = 'display:none;font-size:12px;line-height:1.6;background:#FEF3E8;border:1px solid #F3C99B;border-radius:10px;padding:8px 10px;margin:6px 0;color:#7A4A12'; b.parentNode.parentNode.insertBefore(el, b.parentNode.nextSibling); }
   var s = String(v === undefined || v === null ? '' : v).trim(), f = parseFloat(s);
-  if (!(typeof _carbRefeedActive !== 'undefined' && _carbRefeedActive) || s.indexOf('.') < 1 || s.length < 3 || isNaN(f) || f < 0 || f >= 0.5) { el.style.display = 'none'; return; }
+  if (!(typeof _carbRefeedActive !== 'undefined' && _carbRefeedActive) || !window._coachingOn || s.indexOf('.') < 1 || s.length < 3 || isNaN(f) || f < 0 || f >= 0.5) { el.style.display = 'none'; return; }
   var g = Number(_carbPlanVal) || 0; if (g >= 1 && g <= 6) g = g * 15;
   var down = g - 15;
   el.innerHTML = '🔻 血酮低於 0.5，先把碳水退一步：' + (down > 0 ? '每天減到 ' + down + 'g（少 1 份）' : '先回到第一期，碳水很少') + '，葉菜、菇類不用算。<br>多吃好油和蛋白質，補水和電解質，隔天早上再量。還沒回來就跟秘書說。';
@@ -5268,7 +5268,7 @@ function loadCarbPlan(){
   if(!CLIENT_ID) return;
   callAPI({action:'getCarbPlan', clientId:CLIENT_ID}, function(d){
     var plan = (d && d.status === 'ok') ? String(d.plan || '').trim() : '';
-    _carbPlanVal = plan; // 給「換你來判斷」卡顯示對的階段目標
+    _carbPlanVal = plan; window._coachingOn = !!(d && d.status === 'ok' && d.coaching === true); // 2026-12-09 陪跑中才提醒（後台 getCarbPlan 回 coaching） // 給「換你來判斷」卡顯示對的階段目標
     // 只要碳水計畫有設定值(不管是0=第一期、還是N=回補期)，就代表這位客人在代謝靈活性調整計畫裡，
     // 每日記錄頁面的運動/排便/碳水追蹤區塊就該顯示；這個判斷直接沿用秘書既有設定的欄位，
     // 不要另外維護一個獨立開關，不然兩邊狀態容易對不起來
