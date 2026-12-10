@@ -9072,22 +9072,45 @@ function composeCopy(btnEl){
   function fb(){ try{ ta.focus(); ta.select(); document.execCommand('copy'); ta.setSelectionRange(text.length,text.length); ok(); }catch(e){ toast('⚠️ 複製失敗，請手動選取文字'); } }
   if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(ok,fb); } else fb();
 }
+// 2026-12-10 秘書：「送出給客人，按了沒有反應，可以讓秘書知道送出去了嗎」——送出成功時畫面中央大字確認（點一下或 2.5 秒後消失）
+function composeSentBanner(name){
+  var o = document.createElement('div');
+  o.style.cssText = 'position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);padding:20px';
+  o.innerHTML = '<div style="background:#fff;border-radius:16px;padding:22px 26px;text-align:center;max-width:300px;box-shadow:0 8px 30px rgba(0,0,0,.25)"><div style="font-size:42px">✅</div><div style="font-size:17px;font-weight:800;color:#0F6E56;margin:6px 0 4px">已送出給 ' + escH(name) + '</div><div style="font-size:12px;color:#666">客人前台的鈴鐺會亮紅點，打開「秘書互動」就看得到</div></div>';
+  o.onclick = function(){ o.remove(); };
+  document.body.appendChild(o);
+  setTimeout(function(){ if (o.parentNode) o.remove(); }, 2500);
+}
 function composeSend(btnEl){
   var ta = _mealReplyBox(btnEl || null, 'compose');
   var text = ta ? ta.value.trim() : '';
   if (!text) { toast('⚠️ 先選一句常用回覆或自己輸入內容'); if (ta) ta.focus(); return; }
   var t = _composeTypes[window._composeType || 'meal'];
   var g = _pickedGift(btnEl || null);
+  // 送出中要有畫面回饋、不重複送、失敗要看得到
+  var _csName = (typeof clientName === 'function' ? clientName(window._composeCid) : '') || window._composeCid;
+  var _csKey = String(window._composeCid) + '|' + text;
+  if (btnEl && btnEl._sending) return;
+  if (window._lastCompose && window._lastCompose.k === _csKey && Date.now() - window._lastCompose.t < 120000 && !(btnEl && btnEl._dupOk)) {
+    if (btnEl) { btnEl._dupOk = true; btnEl.textContent = '⚠️ 剛剛已送過相同內容，確定再送請再按一次'; }
+    toast('⚠️ 這句剛剛已經送給 ' + _csName + ' 了，要再送請再按一次');
+    return;
+  }
+  var _csBack = function(){ if (btnEl) { btnEl._sending = false; btnEl.disabled = false; btnEl.textContent = '💌 送出給客人'; } };
+  if (btnEl) { btnEl._sending = true; btnEl.disabled = true; btnEl.textContent = '⏳ 送出中…請稍等'; }
+  var _csTimer = setTimeout(function(){ _csBack(); toast('⚠️ 送出沒有回應。請先到客人的記錄確認有沒有送出，沒有再重送'); }, 30000);
   adminAPIPost({action:'sendGift', clientId: window._composeCid, giftType: g || 'message',
     message: t.prefix + text, secretary:(CURRENT_USER&&CURRENT_USER.name)||'秘書'}, function(d){
     if (d && d.status === 'ok') {
+      clearTimeout(_csTimer); window._lastCompose = { k: _csKey, t: Date.now() };
       var cm = document.getElementById('compose-modal'); if (cm) cm.remove();
+      composeSentBanner(_csName);
       toast('💌 已送出，客人前台鈴鐺會亮紅點');
       // 2026-12-02 創辦人：「這我都回覆過，為什麼又出現了？」——傳訊息給客人送出後，這位客人的「系統自動」交接留言（壓力大、進階服務詢問…）自動標為已看過
       try { var _ckCid = String(window._composeCid || '').trim().toUpperCase(); (_handoverCache || []).forEach(function(hh, hi){ if(hh && hh.fromSecretary === '系統自動' && _ckCid && String(hh.pendingClients || '').trim().toUpperCase() === _ckCid && !_hoAcked[hh.row]) ackHandoverUI(hi); }); } catch(eCk){}
       // 2026-10-06：傳的是「提醒記錄」就重新整理「今天還沒記錄」卡，那列馬上變成 ✅ 已提醒
       if ((window._composeType||'') === 'remind' && typeof loadNoRecordClients === 'function') loadNoRecordClients();
-    } else toast('⚠️ 送出失敗，請重試');
+    } else { clearTimeout(_csTimer); _csBack(); toast('⚠️ 送出失敗' + ((d && d.message) ? '：' + d.message : '') + '，請重試'); }
   });
 }
 function _quickReplyUI(uid, setName){
