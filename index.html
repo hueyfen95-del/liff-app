@@ -743,6 +743,7 @@ window.openHealthForm = function() {
         <div class="carb-chip" data-val="X" onclick="selCarbExercise(this)" style="flex:1">有運動沒喘</div>
         <div class="carb-chip" data-val="V" onclick="selCarbExercise(this)" style="flex:1">有運動有喘</div>
       </div>
+      <div style="margin-top:10px;font-size:12px;color:#444"><div style="margin-bottom:4px;font-weight:700">今天身體酸痛嗎？（酸痛一天合理，連兩天以上就是強度偏高）</div><div style="display:flex;gap:6px" id="sore-chips"><div class="carb-chip" data-sv="無" onclick="saveSore(this)" style="flex:1">沒酸痛</div><div class="carb-chip" data-sv="輕" onclick="saveSore(this)" style="flex:1">輕微酸痛</div><div class="carb-chip" data-sv="明顯" onclick="saveSore(this)" style="flex:1">明顯酸痛</div></div></div>
       <div id="ex-detail" style="margin-top:10px;font-size:12px;color:#444">
         <div style="margin-bottom:4px;font-weight:700">做的是哪種運動？（有運動再填，可複選）</div>
         <div id="ex-types" style="display:flex;flex-wrap:wrap;gap:6px"></div>
@@ -987,6 +988,7 @@ window.openHealthForm = function() {
       <div class="sc" id="ms-irctA-box" style="display:none"><div class="sc-l">比 IRCT 檢測時 · 腰圍</div><div class="sc-v" id="ms-irctA">–</div><div class="sc-s flat" id="ms-irctA-sub"></div></div>
     </div>
     <!-- 2026-08-12新增：代謝甜蜜點——秘書確認過的才會顯示，平常隱藏，避免資料還不夠時就跟客人講得太篤定 -->
+    <div id="sweettrend-card" style="display:none;background:#fff;border:1px solid #E3EDE6;border-radius:14px;padding:12px 14px;margin:10px 0;font-size:13px;line-height:1.7;color:#333"></div>
     <div id="sweetspot-card" style="display:none;background:linear-gradient(135deg,#FFF7E6,#FEF0D9);border:1px solid #F0D9A8;border-radius:14px;padding:14px 15px;margin-bottom:14px">
       <div style="font-size:13px;font-weight:700;color:#8A5A00;margin-bottom:8px">🍯 你的甜蜜點旅程</div>
       <!-- 2026-10-09：三個甜蜜點接力（代謝 → 碳水 → 運動），只顯示中性的「現在在哪一關」，不顯示判定細節 -->
@@ -5431,7 +5433,7 @@ function callAPI(params, callback) {
 // ── 每日記錄 ──
 // 運動狀態3選一、排便打勾（顯示與否直接沿用loadCarbPlan()判斷的碳水計畫狀態）
 window._exProf = null; window._exLevel = 'full'; window._exTypes = []; window._exUnit = '份'; window._exWhen = ''; window._exEditInj = false; window._injSel = null;
-function loadExProfile() { try { if (!CLIENT_ID) return; callAPI({ action: 'getExerciseProfile', clientId: CLIENT_ID }, function(d){ if (d && d.status === 'ok') { window._exProf = d.profile || null; window._exLevel = d.level || 'full'; window._exMed = !!d.medRisk; } exRender(); }); } catch (e) {} }
+function loadExProfile() { try { if (!CLIENT_ID) return; callAPI({ action: 'getExerciseProfile', clientId: CLIENT_ID }, function(d){ if (d && d.status === 'ok') { window._exProf = d.profile || null; window._exLevel = d.level || 'full'; window._exMed = !!d.medRisk; } exRender(); loadSweetTrend(); }); } catch (e) {} }
 function exRender() { try {
   var P = window._exProf, L = window._exLevel || 'full';
   var g = document.getElementById('ex-guide');
@@ -5479,6 +5481,31 @@ function selCarbExercise(el){
   saveExercise(true);
 }
 // 2026-11-24 創辦人：「運動也要可以儲存啊」——點選會自動存，另外加一顆「儲存」鈕；資料還沒準備好時要說，不要安靜不存
+function saveSore(el) {
+  try {
+    var sv = el.getAttribute('data-sv');
+    if (!CLIENT_ID || !CLIENT_TOKEN) { toast('⏳ 資料還在準備，等幾秒再按'); return; }
+    var chips = document.querySelectorAll('#sore-chips .carb-chip'); for (var i = 0; i < chips.length; i++) chips[i].classList.remove('on');
+    el.classList.add('on');
+    callAPI({ action: 'addDailyRecord', clientId: CLIENT_ID, sore: sv, note: '酸痛（APP 點選）' }, function (d) { if (d && d.status === 'ok') { toast('✅ 酸痛記好了'); loadSweetTrend(); } else toast('⚠️ 沒存成功，請再按一次'); });
+  } catch (e) {}
+}
+// 2026-12-10 創辦人：碳水甜蜜點＝吃了碳水，隔天血酮還有 0.5 以上；酸痛一天合理、連兩天以上強度過高
+function loadSweetTrend() {
+  try {
+    if (!CLIENT_ID) return;
+    callAPI({ action: 'getMySweetTrend', clientId: CLIENT_ID }, function (d) {
+      var c = document.getElementById('sweettrend-card'); if (!c || !d || d.status !== 'ok') return;
+      var rows = d.rows || []; if (!rows.length && !d.anySore) { c.style.display = 'none'; return; }
+      var h = '<div style="font-weight:700;margin-bottom:4px">🎯 找碳水甜蜜點</div><div style="font-size:12px;color:#888;margin-bottom:6px">吃了碳水，隔天血酮還有 0.5 以上，就是過關。</div>';
+      rows.slice(-5).forEach(function (r) { h += '<div style="color:' + (r.ok ? '#0F6E56' : '#C0392B') + '">' + (r.ok ? '✅ ' : '⚠️ ') + r.d + ' 吃 ' + r.c + ' 克 → 隔天血酮 ' + r.k + (r.ex ? '（當天有運動）' : '') + '</div>'; });
+      if (d.maxPass) h += '<div style="font-weight:700;margin-top:6px">目前過關最高：' + d.maxPass + ' 克（只看有記錄的數字，由秘書確認）</div>';
+      if (d.best >= 2) h += '<div style="color:#C0392B;margin-top:6px">⚠️ 連續 ' + d.best + ' 天酸痛，運動強度偏高，先降一階，並告訴秘書。</div>';
+      else if (d.anySore) h += '<div style="font-size:12px;color:#888;margin-top:6px">酸痛 1 天是合理的；連 2 天以上，就要調低強度。</div>';
+      c.innerHTML = h; c.style.display = 'block';
+    });
+  } catch (e) {}
+}
 function saveExercise(auto) {
   var on = document.querySelector('#carb-exercise-chips .carb-chip.on'); var exVal = on ? (on.getAttribute('data-val') || '') : '';
   if (!exVal) { if (!auto) toast('👌 今天沒運動，有運動再點就好'); return; }
