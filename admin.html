@@ -3019,7 +3019,8 @@ function loadTodayRecords() {
 
 // ── 客戶管理：查詢客人記錄 ──
 function loadClientRecords() {
-  var _sv0 = document.getElementById('client-select'); if (_sv0 && _sv0.value === '' && _sv0.options.length && String(_sv0.options[0].text).indexOf('請選擇客人') === 0) { toast('⚠️ 請先在下拉選單選一位客人'); return; }
+  var _sv0 = document.getElementById('client-select');
+  if (_sv0 && _sv0.value === '' && _sv0.options.length && (String(_sv0.options[0].text).indexOf('載入') === 0 || String(_sv0.options[0].text).indexOf('名單載入失敗') === 0)) { toast('⏳ 客人名單還沒載入完，已重新載入，請等幾秒再選客人'); loadClientsList(null, true); return; } if (_sv0 && _sv0.value === '' && _sv0.options.length && String(_sv0.options[0].text).indexOf('請選擇客人') === 0) { toast('⚠️ 請先在下拉選單選一位客人'); return; }
   var clientId = document.getElementById('client-select') ? document.getElementById('client-select').value : 'C001';
   window._crCid = clientId;
   document.getElementById('client-records-body').innerHTML = '<div style="text-align:center;padding:20px;color:var(--text3);font-size:12px">載入中...</div>';
@@ -7389,7 +7390,15 @@ function fallbackCopy(text){
 var _clientsCache = null;
 function loadClientsList(cb, force){
   if(_clientsCache && _clientsCache.length > 0 && !force){ if(cb)cb(_clientsCache); return; }
+  var _lcSel = document.getElementById('client-select');
+  if(_lcSel && _lcSel.options.length && (_lcSel.options[0].text.indexOf('載入')===0 || _lcSel.options[0].text.indexOf('名單載入失敗')===0)) _lcSel.options[0].text = '載入客人名單中…（最久約30秒，請稍等）';
   adminAPI({action:'getClients'}, function(d){
+    if(!d || d.status === 'error' || !d.items){
+      var _lcS2 = document.getElementById('client-select');
+      if(_lcS2 && _lcS2.options.length) _lcS2.options[0].text = '⚠️ 名單載入失敗，請按「查詢記錄」重試';
+      toast('⚠️ 客人名單載入失敗：' + ((d && d.message) || '連線不穩') + '。請按「查詢記錄」重試');
+      return;
+    }
     _clientsCache = d.items || [];
     fillClientSelects();
     if(cb)cb(_clientsCache);
@@ -7413,7 +7422,8 @@ function fillClientSelects(){
 // 2026-11-03d 查詢客人記錄：加姓名／編號搜尋框（客人兩百多位，下拉選到眼花）——打字即過濾，剩一位自動選取
 function clientSearchFilter(){
   var inp=document.getElementById('client-search'), sel=document.getElementById('client-select');
-  if(!inp||!sel||!_clientsCache) return;
+  if(!inp||!sel) return;
+  if(!_clientsCache){ clearTimeout(window._csWait); window._csWait=setTimeout(function(){ toast('⏳ 客人名單還在載入中，請等下拉選單出現名字再搜尋'); },600); return; }
   var kw=inp.value.trim().toLowerCase();
   var list=!kw?_clientsCache:_clientsCache.filter(function(c){ return String(c.name||'').toLowerCase().indexOf(kw)>=0 || String(c.id||'').toLowerCase().indexOf(kw)>=0; });
   if(!list.length){ sel.innerHTML='<option value="">找不到「'+escH(inp.value.trim())+'」，請檢查姓名有沒有打錯（或這位客人還沒建檔）</option>'; return; }
