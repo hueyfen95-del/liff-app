@@ -5440,8 +5440,8 @@ function exRender() { try {
     t += (t ? '<br>' : '') + '運動時若頭暈、冒冷汗、手抖，先停下來休息，並告訴秘書。';
     g.innerHTML = t; g.style.display = t ? 'block' : 'none'; }
   var vch = document.querySelector('#carb-exercise-chips .carb-chip[data-val="V"]'); if (vch) vch.style.display = (L === 'gentle') ? 'none' : '';
-  var xch = document.querySelector('#carb-exercise-chips .carb-chip[data-val="X"]'); if (xch) xch.textContent = (L === 'gentle') ? '有動 不喘' : '有運動沒喘';
-  var types = (L === 'gentle') ? ['走路', '伸展瑜珈', '其他'] : ['走路', '伸展瑜珈', '快走慢跑', '騎車', '游泳', '肌力訓練', '球類', '其他'];
+  var xch = document.querySelector('#carb-exercise-chips .carb-chip[data-val="X"]'); if (xch) xch.textContent = '有運動沒喘';
+  var types = ['走路', '伸展瑜珈', '快走慢跑', '騎車', '游泳', '肌力訓練', '球類', '其他'];
   window._exTypes = (window._exTypes || []).filter(function(x){ return types.indexOf(x) >= 0; });
   var box = document.getElementById('ex-types');
   if (box) box.innerHTML = types.map(function(x){ var on = window._exTypes.indexOf(x) >= 0; return '<div class="carb-chip' + (on ? ' on' : '') + '" data-ty="' + x + '" onclick="exTogType(this)" style="flex:0 0 auto;padding:6px 12px;font-size:12px">' + x + '</div>'; }).join('');
