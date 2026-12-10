@@ -83,8 +83,8 @@ function render(){
   if(!cur){bar.hidden=true;return}
   if(MEAL){renderMeal();return}
   app.appendChild(mk('斷食','選一個',info.fast,'t',false,{vals:info.fast.map(function(x){return x[0]})}));
-  var lvX=(cur.exLv==='gentle');var exc=mk('運動','選一個',lvX?[info.exer[0],'有動 不喘']:info.exer,'x',false);app.appendChild(exc);
-  var xb=el('div','');var TY=lvX?['走路','伸展瑜珈']:(info.exTypes||['走路','伸展瑜珈','快走慢跑','騎車','游泳','肌力訓練','球類']);
+  var lvX=false;var exc=mk('運動','選一個',lvX?[info.exer[0],'有動 不喘']:info.exer,'x',false);app.appendChild(exc);
+  var xb=el('div','');var TY=lvX?['走路','伸展瑜珈']:(info.exTypes||['走路','伸展瑜珈','快走慢跑','騎車','游泳','肌力訓練','球類']).concat(['其他']);
   xb.appendChild(mk('做的是哪種運動','有的都點',TY,'xt',true,{vals:TY}));
   if(!lvX&&cur.carb>0)xb.appendChild(mk('運動前後有吃碳水嗎','沒吃就不用點（1 份＝15 克）',['1 份','2 份','3 份'],'xc',false,{vals:[1,2,3]}));
   app.appendChild(xb);
