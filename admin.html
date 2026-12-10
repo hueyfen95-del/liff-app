@@ -3019,6 +3019,7 @@ function loadTodayRecords() {
 
 // ── 客戶管理：查詢客人記錄 ──
 function loadClientRecords() {
+  var _sv0 = document.getElementById('client-select'); if (_sv0 && _sv0.value === '' && _sv0.options.length && String(_sv0.options[0].text).indexOf('請選擇客人') === 0) { toast('⚠️ 請先在下拉選單選一位客人'); return; }
   var clientId = document.getElementById('client-select') ? document.getElementById('client-select').value : 'C001';
   window._crCid = clientId;
   document.getElementById('client-records-body').innerHTML = '<div style="text-align:center;padding:20px;color:var(--text3);font-size:12px">載入中...</div>';
@@ -7416,10 +7417,10 @@ function clientSearchFilter(){
   var kw=inp.value.trim().toLowerCase();
   var list=!kw?_clientsCache:_clientsCache.filter(function(c){ return String(c.name||'').toLowerCase().indexOf(kw)>=0 || String(c.id||'').toLowerCase().indexOf(kw)>=0; });
   if(!list.length){ sel.innerHTML='<option value="">找不到「'+escH(inp.value.trim())+'」，請檢查姓名有沒有打錯（或這位客人還沒建檔）</option>'; return; }
-  var cur=sel.value, html='';
+  var cur=sel.value, html=(list.length>1?'<option value="">請選擇客人（'+list.length+' 位符合）</option>':'');
   list.forEach(function(c){ html+='<option value="'+escH(c.id)+'">'+escH(c.name||c.id)+'（'+escH(c.id)+'）</option>'; });
   sel.innerHTML=html;
-  if(list.length===1) sel.value=list[0].id;
+  if(list.length===1){ sel.value=list[0].id; clearTimeout(window._csAuto); window._csAuto=setTimeout(function(){ var s2=document.getElementById('client-select'); if(s2&&s2.value===list[0].id) loadClientRecords(); },800); }
   else if(cur && list.some(function(c){return c.id===cur;})) sel.value=cur;
 }
 function clientName(id){
