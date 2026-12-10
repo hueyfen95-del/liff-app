@@ -2620,9 +2620,9 @@ function mxRefreshDashSections(){
   DASH_SECTIONS.forEach(function(sec){
     var wrap = document.getElementById('dsec-'+sec.key); if(!wrap) return;
     var body = wrap.querySelector('.dsec-body');
-    var n = 0;
-    Array.prototype.forEach.call(body.children, function(c){ if(c.style.display !== 'none') n++; });
-    var want = n ? '' : 'none';
+    var n = 0, aw = 0;
+    Array.prototype.forEach.call(body.children, function(c){ if(c.style.display !== 'none'){ if(c.id === 'award-card') aw++; else n++; } });
+    var want = (n || aw) ? '' : 'none';
     if(wrap.style.display !== want) wrap.style.display = want;
     var nb = document.getElementById('dsec-n-'+sec.key);
     if(nb){ var t = n ? (n + ' 張') : ''; if(nb.textContent !== t) nb.textContent = t; }
@@ -9345,6 +9345,18 @@ function markMealHelpReplied(row, cid){
     else toast('⚠️ '+((d&&d.message)||'標記失敗'));
   });
 }
+// 2026-12-10 秘書看不到客人在問什麼：後端帶回這句話前後的群組對話（ctx），這裡畫出來
+function unqCtxHtml(q){
+  if(!q || !q.ctx || !q.ctx.length) return '<div style="font-size:11px;color:var(--text3);margin-bottom:6px">（找不到這句話前後的群組對話，請點客人名字看完整記錄）</div>';
+  return '<div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:7px 9px;margin-bottom:7px;font-size:11.5px;line-height:1.55;color:var(--text2)"><div style="font-size:10.5px;font-weight:700;color:var(--text3);margin-bottom:3px">💬 客人前後在聊什麼（最後一行是客人問的）</div>'
+    + q.ctx.map(function(c, k){
+      var last = k === q.ctx.length - 1;
+      var who = c.role === '客人' ? (c.who || '客人') : (c.role || c.who || '');
+      var ty = (c.type && c.type !== 'text' && c.type !== '文字') ? '[' + c.type + '] ' : '';
+      return '<div style="' + (last ? 'font-weight:700;color:var(--text)' : '') + '"><span style="color:var(--text3)">' + escH(String(c.t || '').slice(6)) + '</span> <b>' + escH(who) + '</b>：' + escH(ty + (c.text || '')) + '</div>'
+        + (c.ai ? '<div style="margin-left:12px;color:var(--text3)">↳ 小秘書回：' + escH(c.ai) + '</div>' : '');
+    }).join('') + '</div>';
+}
 function loadUnknownQuestions(){
   var card = document.getElementById('unknown-q-card');
   var body = document.getElementById('unknown-q-body');
@@ -9367,13 +9379,13 @@ function loadUnknownQuestions(){
         + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">'
         + '<span style="font-size:11px;font-weight:700;color:#A83A24;background:#FBE5E5;border-radius:50%;width:20px;height:20px;line-height:20px;text-align:center;flex-shrink:0">' + (i + 1) + '</span>'
         + (isCopied ? '<span style="color:#C0392B;font-weight:700;font-size:11px">🔴 已複製・尚未確認送出</span>' : '')
-        + '<b style="color:var(--text)">' + escH(clientName(q.clientId)) + '</b>'
+        + '<b style="color:var(--text)">' + escH(q.name || clientName(q.clientId)) + '</b>'
         + '<span style="color:var(--text3);font-size:10.5px">' + escH(q.date) + '</span>'
         + (q.askTo === '醫師' ? '<span style="background:#FEE2E2;color:#991B1B;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800">🩺 問醫師' + (q.cost ? '（已扣 ' + q.cost + ' 點）' : '') + '</span>' : '')
         + (q.pro && q.askTo !== '醫師' ? '<span style="background:#FCE7F3;color:#9D174D;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800">💊 ' + (q.askTo === '藥師' ? '問藥師' : '用藥／保健品，專業問題') + '</span>' : '')
         + (q.notified ? '<span style="color:#0F6E56;font-size:11px;font-weight:700">✅ 已通知醫師 ' + escH(q.notified) + '</span>' : '')
         + '</div>'
-        + '<div style="font-size:12px;color:var(--text2);margin-bottom:7px">「' + escH(q.question) + '」</div>';
+        + '<div style="font-size:12px;color:var(--text2);margin-bottom:7px">「' + escH(q.question) + '」</div>' + unqCtxHtml(q);
       // 2026-11-01d 問醫師：先「已通知醫師」（2 點），醫師回覆後再「輸入答案」當代記（2 點＋醫師工作 5 點）；專業問題：一般秘書只能「轉專業秘書」（1 點）
       if(!isCopied && q.askTo === '醫師'){
         box += '<div style="font-size:11px;color:#991B1B;margin-bottom:6px">醫師不用登入系統：請你通知醫師 → 醫師回覆後按「輸入答案」把回覆記進去，客人就會收到。</div>'
@@ -9575,7 +9587,7 @@ function approveUnknownQuestion(i) {
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
   ov.innerHTML = '<div style="background:#fff;border-radius:16px;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;padding:18px 20px">'
     + '<div style="font-size:15px;font-weight:700;margin-bottom:4px;color:var(--text)">✍️ 回答客人問題</div>'
-    + '<div style="font-size:12px;color:var(--text2);margin-bottom:12px">' + escH(clientName(item.clientId)) + ' 問：「' + escH(item.question) + '」</div>'
+    + '<div style="font-size:12px;color:var(--text2);margin-bottom:12px">' + escH(item.name || clientName(item.clientId)) + ' 問：「' + escH(item.question) + '」</div>' + unqCtxHtml(item)
     + '<div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px">症狀分類（點選常用分類，或自己輸入新的）</div>'
     + '<div id="uam-cat-chips" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;max-height:96px;overflow-y:auto"><span style="font-size:11px;color:var(--text3)">載入分類中…</span></div>'
     + '<input id="uam-symptom" placeholder="例如：便秘、頭暈（客人搜尋的關鍵字）" value="' + escH(item.question.slice(0,6)) + '" style="width:100%;border:1px solid var(--border2);border-radius:9px;padding:8px 11px;font-size:13px;margin-bottom:10px;font-family:inherit;outline:none">'
