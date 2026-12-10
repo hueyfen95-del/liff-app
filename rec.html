@@ -90,6 +90,7 @@ function render(){
   app.appendChild(xb);
   function updX(){xb.hidden=!(sel.x===1||sel.x===2)}
   exc.addEventListener('click',function(){setTimeout(updX,0)});updX();
+  app.appendChild(mk('今天酸痛嗎','酸痛一天合理，連兩天以上就是強度偏高',['沒有','輕微','明顯'],'sr',false,{vals:['沒有','輕微','明顯']}));
   app.appendChild(mk('排便','選一個',info.bowel,'b',false));
   app.appendChild(mk('電解質','有補的都點',info.elec,'e',true));
   app.appendChild(mk('今天的感覺','有的都點',info.feel,'f',true));
@@ -116,7 +117,7 @@ function pick(cl){
 }
 go.onclick=function(){
   var P={},any=false;
-  ['t','x','xt','xc','b','c','e','f','m','s','q'].forEach(function(k){if(touched[k]&&sel[k]!=null){
+  ['t','x','xt','xc','sr','b','c','e','f','m','s','q'].forEach(function(k){if(touched[k]&&sel[k]!=null){
     var v=sel[k];if((k==='xt'||k==='xc')&&!(sel.x===1||sel.x===2))return;if(k==='xt'&&Array.isArray(v)&&!v.length)return;
     if(k==='m'){if(Array.isArray(v)&&v.indexOf('ok')>=0)v='ok';else if(Array.isArray(v)&&!v.length)return}
     P[k]=v;any=true}});
