@@ -5497,8 +5497,8 @@ function loadSweetTrend() {
     callAPI({ action: 'getMySweetTrend', clientId: CLIENT_ID }, function (d) {
       var c = document.getElementById('sweettrend-card'); if (!c || !d || d.status !== 'ok') return;
       var rows = d.rows || []; if (!rows.length && !d.anySore) { c.style.display = 'none'; return; }
-      var h = '<div style="font-weight:700;margin-bottom:4px">🎯 找碳水甜蜜點</div><div style="font-size:12px;color:#888;margin-bottom:6px">吃了碳水，隔天血酮還有 0.5 以上，就是過關。</div>';
-      rows.slice(-5).forEach(function (r) { h += '<div style="color:' + (r.ok ? '#0F6E56' : '#C0392B') + '">' + (r.ok ? '✅ ' : '⚠️ ') + r.d + ' 吃 ' + r.c + ' 克 → 隔天血酮 ' + r.k + (r.ex ? '（當天有運動）' : '') + '</div>'; });
+      var h = '<div style="font-weight:700;margin-bottom:4px">🎯 找碳水甜蜜點</div><div style="font-size:12px;color:#888;margin-bottom:6px">昨天的碳水＋運動，今天血酮還有 0.5 以上、酸痛不超過一天，就是甜蜜點。</div>';
+      rows.slice(-5).forEach(function (r) { h += '<div style="color:' + (r.ok ? '#0F6E56' : '#C0392B') + '">' + (r.ok ? '✅ ' : '⚠️ ') + r.d + ' 吃 ' + r.c + ' 克' + (r.ex ? '＋運動' : '') + ' → 隔天血酮 ' + r.k + (r.sr !== undefined && r.sr !== null ? '、' + (r.sr >= 100 ? '明顯酸痛' : (r.sr >= 50 ? '輕微酸痛' : '沒酸痛')) : '') + '</div>'; });
       if (d.maxPass) h += '<div style="font-weight:700;margin-top:6px">目前過關最高：' + d.maxPass + ' 克（只看有記錄的數字，由秘書確認）</div>';
       if (d.best >= 2) h += '<div style="color:#C0392B;margin-top:6px">⚠️ 連續 ' + d.best + ' 天酸痛，運動強度偏高，先降一階，並告訴秘書。</div>';
       else if (d.anySore) h += '<div style="font-size:12px;color:#888;margin-top:6px">酸痛 1 天是合理的；連 2 天以上，就要調低強度。</div>';
