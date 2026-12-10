@@ -7389,17 +7389,22 @@ function fallbackCopy(text){
 // ── 共用：客人名單快取 ──
 var _clientsCache = null;
 function loadClientsList(cb, force){
-  if(_clientsCache && _clientsCache.length > 0 && !force){ if(cb)cb(_clientsCache); return; }
+  if(_clientsCache && _clientsCache.length > 0 && !force && !window._clStale){ if(cb)cb(_clientsCache); return; }
+  // 2026-12-10：後台回名單常要等很久，先用上次存在這支手機的名單（只存編號＋姓名）立刻顯示，背景再更新
+  if(!_clientsCache){ try{ var _lcRaw = localStorage.getItem('mx_clients_v1'); if(_lcRaw){ var _lcArr = JSON.parse(_lcRaw); if(_lcArr && _lcArr.length){ _clientsCache = _lcArr; window._clStale = true; fillClientSelects(); } } }catch(_e){} }
   var _lcSel = document.getElementById('client-select');
   if(_lcSel && _lcSel.options.length && (_lcSel.options[0].text.indexOf('載入')===0 || _lcSel.options[0].text.indexOf('名單載入失敗')===0)) _lcSel.options[0].text = '載入客人名單中…（最久約30秒，請稍等）';
   adminAPI({action:'getClients'}, function(d){
     if(!d || d.status === 'error' || !d.items){
+      if(_clientsCache && _clientsCache.length){ toast('⚠️ 名單更新失敗，先顯示上次的名單（可能不是最新）'); return; }
       var _lcS2 = document.getElementById('client-select');
       if(_lcS2 && _lcS2.options.length) _lcS2.options[0].text = '⚠️ 名單載入失敗，請按「查詢記錄」重試';
       toast('⚠️ 客人名單載入失敗：' + ((d && d.message) || '連線不穩') + '。請按「查詢記錄」重試');
       return;
     }
     _clientsCache = d.items || [];
+    window._clStale = false;
+    try{ localStorage.setItem('mx_clients_v1', JSON.stringify(_clientsCache.map(function(c){ return {id:c.id, name:c.name}; }))); }catch(_e){}
     fillClientSelects();
     if(cb)cb(_clientsCache);
   });
