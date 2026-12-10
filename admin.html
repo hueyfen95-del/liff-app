@@ -781,7 +781,7 @@ var MX_BUILD = '2026-11-18b';
         <div class="card-body">
           <input id="client-search" oninput="clientSearchFilter()" onkeydown="if(event.key==='Enter'){var _s=document.getElementById('client-select');if(_s&&_s.value)loadClientRecords();}" placeholder="🔍 打姓名或編號就能找到客人（例：王寶娟 或 C00194），按 Enter 直接查詢" style="width:100%;border:0.5px solid var(--border);border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:8px;background:var(--bg);color:var(--text)">
           <div style="display:flex;gap:9px;margin-bottom:11px">
-            <select id="client-select" class="form-select" style="flex:1">
+            <select id="client-select" class="form-select" style="flex:1" onchange="if(this.value)loadClientRecords()">
               <option value="">載入客人名單中…</option>
             </select>
             <button class="btn-g" onclick="loadClientRecords()">查詢記錄</button>
