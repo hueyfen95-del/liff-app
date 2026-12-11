@@ -988,6 +988,7 @@ window.openHealthForm = function() {
       <div class="sc" id="ms-irctA-box" style="display:none"><div class="sc-l">比 IRCT 檢測時 · 腰圍</div><div class="sc-v" id="ms-irctA">–</div><div class="sc-s flat" id="ms-irctA-sub"></div></div>
     </div>
     <!-- 2026-08-12新增：代謝甜蜜點——秘書確認過的才會顯示，平常隱藏，避免資料還不夠時就跟客人講得太篤定 -->
+    <div id="exsore-card"></div>
     <div id="sweettrend-card" style="display:none;background:#fff;border:1px solid #E3EDE6;border-radius:14px;padding:12px 14px;margin:10px 0;font-size:13px;line-height:1.7;color:#333"></div>
     <div id="sweetspot-card" style="display:none;background:linear-gradient(135deg,#FFF7E6,#FEF0D9);border:1px solid #F0D9A8;border-radius:14px;padding:14px 15px;margin-bottom:14px">
       <div style="font-size:13px;font-weight:700;color:#8A5A00;margin-bottom:8px">🍯 你的甜蜜點旅程</div>
@@ -5490,6 +5491,25 @@ function saveSore(el) {
     el.classList.add('on');
     callAPI({ action: 'addDailyRecord', clientId: CLIENT_ID, sore: sv, note: '酸痛（APP 點選）' }, function (d) { if (d && d.status === 'ok') { toast('✅ 酸痛記好了'); loadSweetTrend(); } else toast('⚠️ 沒存成功，請再按一次'); });
   } catch (e) {}
+}
+// 2026-12-11 創辦人：趨勢頁加「運動與酸痛」每天一格（跟 LINE 趨勢圖下面的直條圖同一套：藍＝運動、紫＝酸痛，淺＝沒喘／輕、深＝有喘／明顯）；資料來自 getMyStats 的 last7Days（ex／sr），沒有運動也沒有酸痛就不顯示
+function renderExSore(days){
+  var box=document.getElementById('exsore-card'); if(!box) return;
+  var any=false; (days||[]).forEach(function(x){ if((x.ex||0)>0||(x.sr||0)>0) any=true; });
+  if(!any){ box.innerHTML=''; return; }
+  var cell=function(bg,fg,txt){ return '<div style="flex:1;min-width:0;border-radius:8px;background:'+bg+';color:'+fg+';font-size:11.5px;font-weight:700;text-align:center;padding:9px 0">'+txt+'</div>'; };
+  var rowEx='',rowSr='',rowD='';
+  days.forEach(function(x){
+    rowEx+= x.ex===2?cell('#00A8CC','#fff','喘'):x.ex===1?cell('#9BDDEA','#0B5563','不喘'):cell('#EEF0F3','#B0B5BD','–');
+    rowSr+= x.sr===2?cell('#8E44AD','#fff','明顯'):x.sr===1?cell('#D7BDE2','#5B2C6F','輕'):x.sr===0?cell('#EEF0F3','#8A8F98','無'):cell('#EEF0F3','#B0B5BD','–');
+    rowD+='<div style="flex:1;min-width:0;text-align:center;font-size:11px;color:var(--text3)">'+x.label+'</div>';
+  });
+  var lab=function(t){ return '<div style="width:34px;flex:none;font-size:12px;font-weight:800;color:var(--text2,#374151);display:flex;align-items:center">'+t+'</div>'; };
+  box.innerHTML='<div class="chart-wrap"><div class="cw-t">🏃 運動與酸痛（近7天）</div>'
+    +'<div style="display:flex;gap:4px;margin-bottom:5px">'+lab('運動')+rowEx+'</div>'
+    +'<div style="display:flex;gap:4px;margin-bottom:5px">'+lab('酸痛')+rowSr+'</div>'
+    +'<div style="display:flex;gap:4px">'+lab('')+rowD+'</div>'
+    +'<div style="font-size:10.5px;color:var(--text3);margin-top:8px;line-height:1.5">淺色＝沒喘／輕，深色＝有喘／明顯；「–」是那天沒記錄。</div></div>';
 }
 // 2026-12-10 創辦人：碳水甜蜜點＝吃了碳水，隔天血酮還有 0.5 以上；酸痛一天合理、連兩天以上強度過高
 function loadSweetTrend() {
@@ -10411,6 +10431,7 @@ function loadMyStats(){
     }
     // 近7天血酮／體重長條圖（取代原本寫死的假資料）
     if(d.last7Days && d.last7Days.length===7){
+      try{ renderExSore(d.last7Days); }catch(eEx){}
       var kVals = d.last7Days.map(function(x){ return x.ketone; }).filter(function(v){ return v!==null; });
       var kMax = kVals.length ? Math.max.apply(null, kVals) : 1;
       var wVals = d.last7Days.map(function(x){ return x.weight; }).filter(function(v){ return v!==null; });
