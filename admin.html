@@ -8371,7 +8371,8 @@ function xdPatch(){
     b.style.cssText = 'background:#FDF3E1;border:1px solid var(--border);border-radius:9px;padding:8px 11px;margin-bottom:8px;font-size:12px;color:var(--text2);line-height:1.6';
     b.innerHTML = '<b>🏋 '+(X.stage >= 2 ? '諧動' : '居家肌力')+'運動</b>｜課表：'+escH(combo)
       + (X.carbG ? '｜運動日加碳水 '+escH(X.carbG)+'g' : '')
-      + (X.coach ? '｜指定教練：'+escH(X.coach) : '')
+      + (X.coach ? '｜指定教練：'+escH(X.coach) : ''
+      + ((window._xdView && window._xdView.exVol && window._xdView.exVol.text) ? ' ｜運動量（教練設定）：' + escH(window._xdView.exVol.text) + '（' + escH(window._xdView.exVol.by || '') + '）' : ' ｜運動量：教練尚未設定'))
       + '<br>最近上課：'+escH(recent)
       + (X.next ? '｜下次：'+escH(X.next.date)+(X.next.time ? ' '+escH(X.next.time) : '') : '');
     b.innerHTML += '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="ai-btn gray" style="font-size:11px;padding:5px 10px" onclick="xdAdjCarb()">✎ 調整運動日加碳水</button><button class="ai-btn gray" style="font-size:11px;padding:5px 10px" onclick="xdSetLow()">✎ 血酮下限</button></div>' + xdTrendHtml(window._xdView.trend, escH);
