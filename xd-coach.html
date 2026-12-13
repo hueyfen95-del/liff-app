@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>諧動教練・上課登記</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#F4F7F5;color:#2A3B35;padding:16px;max-width:560px;margin:0 auto;font-size:15px}
+  .hd{background:linear-gradient(135deg,#085041,#1D9E75);color:#fff;border-radius:14px;padding:18px 20px;margin-bottom:14px}
+  .hd-t{font-size:19px;font-weight:800}
+  .hd-s{font-size:12px;opacity:.9;margin-top:3px}
+  .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+  input,select{padding:12px 13px;border:1px solid #ddd;border-radius:9px;font-size:15px;width:100%;margin-bottom:8px;background:#fff}
+  button{padding:12px 16px;background:#1D9E75;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer}
+  button.gray{background:#8a9a94}
+  button:disabled{opacity:.5}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row>*{flex:1;min-width:120px}
+  .nm{font-size:18px;font-weight:800}
+  .sub{font-size:13px;color:#788;margin-top:3px;line-height:1.6}
+  .lbl{font-size:12px;font-weight:700;color:#788;margin:8px 0 4px}
+  .err{color:#E24B4A;font-size:13px;text-align:center;min-height:18px;margin-top:6px}
+  .muted{color:#999;font-size:13px;text-align:center;padding:18px}
+  .ok{background:#E1F5EE;border-radius:9px;padding:8px 10px;font-size:13px;margin-top:8px}
+  .tip{font-size:12px;color:#788;background:#fff8e1;border-radius:9px;padding:9px 11px;margin-bottom:12px;line-height:1.7}
+  .les{font-size:13px;padding:5px 0;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;gap:8px}
+</style>
+</head>
+<body>
+<div class="hd"><div class="hd-t">🏋 諧動教練・上課登記</div><div class="hd-s">登記客人去上課的日期與時間</div></div>
+
+<div id="login" class="card">
+  <div class="lbl">諧動帳號密碼（同廠商工作台）</div>
+  <input id="code" value="諧動空間" readonly>
+  <input id="pw" type="password" placeholder="密碼" autocomplete="current-password">
+  <button id="loginBtn" style="width:100%">登入</button>
+  <div class="err" id="loginErr"></div>
+</div>
+
+<div id="main" style="display:none">
+  <div class="tip">① 只會看到「已開通諧動」的客人。② 上課當天登記，客人會收到「今天是諧動運動日，可以加碳水」的提醒。③ 登記錯了，按「取消這筆」。④ 找不到客人，請請元代謝秘書先開通。</div>
+  <div class="card">
+    <div class="lbl">教練姓名（會記在每一筆）</div>
+    <input id="coach" placeholder="例如：王教練" maxlength="12">
+    <button class="gray" id="reload" style="width:100%">重新整理客人名單</button>
+  </div>
+  <div id="list"></div>
+</div>
+
+<script>
+const API_URL='https://script.google.com/macros/s/AKfycbwq-qqCxSJtzBJAreLCSKuF1UXn8wM90L6E7nIhMlziZTQTxeJzJPEGWxN5t_W59VOl/exec';
+var V_CODE='諧動空間', V_PW='', CLIENTS=[];
+var COMBOS=(function(){var o=[],parts=['上肢友善','腰痛友善','下肢友善','無舊傷痛疾'];['A','B'].forEach(function(b){for(var i=1;i<=16;i++){var c=b+(i<10?'0'+i:i);o.push({code:c,label:c+'｜'+parts[(i-1)%4]+'｜'+(b==='A'?'碳水0–15g':'碳水超過15至30g')});}});return o;})();
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function today(){var d=new Date(Date.now()+8*3600*1000);return d.toISOString().slice(0,10);}
+function api(params,cb){
+  params.vendorCode=V_CODE; params.vendorPw=V_PW;
+  var q=Object.keys(params).map(function(k){return k+'='+encodeURIComponent(params[k]);}).join('&');
+  var isRead=/^xdCoach(List|Lessons)$/.test(String(params.action||'')), retried=false;
+  function go(){return fetch(API_URL+'?'+q).then(function(r){return r.text();}).then(function(t){var d;try{d=JSON.parse(t);}catch(e){d=null;}
+    var busy=d&&d.status==='ok'&&d.message==='API 正在執行'&&Object.keys(d).length<=2;
+    if((busy||(d===null&&isRead))&&!retried){retried=true;return new Promise(function(r){setTimeout(r,1500);}).then(go);}
+    if(d===null) throw new Error('nonjson'); return d;});}
+  go().then(cb).catch(function(){cb(null);});
+}
+function toast(m){var t=document.createElement('div');t.className='ok';t.style.cssText='position:fixed;left:16px;right:16px;bottom:20px;text-align:center;z-index:9;box-shadow:0 4px 20px rgba(0,0,0,.15)';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove();},3500);}
+document.getElementById('coach').value=(function(){try{return localStorage.getItem('xdCoachName')||'';}catch(e){return '';}})();
+document.getElementById('coach').addEventListener('change',function(){try{localStorage.setItem('xdCoachName',this.value.trim());}catch(e){}});
+document.getElementById('loginBtn').onclick=function(){
+  var pw=document.getElementById('pw').value; if(!pw){document.getElementById('loginErr').textContent='請輸入密碼';return;}
+  V_PW=pw; var b=this; b.disabled=true; document.getElementById('loginErr').textContent='登入中…';
+  api({action:'xdCoachList'},function(d){b.disabled=false;
+    if(!d){document.getElementById('loginErr').textContent='連不上，請稍後再試';V_PW='';return;}
+    if(d.status!=='ok'){document.getElementById('loginErr').textContent=d.message||'登入失敗';V_PW='';return;}
+    document.getElementById('loginErr').textContent='';
+    document.getElementById('login').style.display='none'; document.getElementById('main').style.display='block'; CLIENTS=d.list||[]; render();});
+};
+document.getElementById('reload').onclick=function(){reload();};
+function reload(){api({action:'xdCoachList'},function(d){if(d&&d.status==='ok'){CLIENTS=d.list||[];render();}else toast('更新失敗，請再按一次');});}
+function render(){
+  var box=document.getElementById('list');
+  if(!CLIENTS.length){box.innerHTML='<div class="muted">目前沒有已開通諧動的客人</div>';return;}
+  box.innerHTML=CLIENTS.map(function(c,i){
+    var nx=c.next?('下次：'+c.next.date.slice(5)+(c.next.time?' '+c.next.time:'')):'', ls=c.lastDate?('上次：'+c.lastDate.slice(5)):'';
+    return '<div class="card" id="c'+i+'"><div class="nm">'+esc(c.name||c.clientId)+'</div><div class="sub">'+esc(c.clientId)+'｜課表：'+esc(c.comboLabel||'尚未選')+'<br>'+esc([ls,nx].filter(Boolean).join('　')||'還沒有上課記錄')+'</div>'
+     +'<div class="row" style="margin-top:10px"><button onclick="addNow('+i+')">登記今天來上課</button><button class="gray" onclick="openMore('+i+')">其他日期／課表</button></div><div id="m'+i+'"></div></div>';}).join('');
+}
+function coachName(){var n=document.getElementById('coach').value.trim();if(!n){toast('請先填教練姓名');document.getElementById('coach').focus();return null;}return n;}
+var _busy=false;
+function doAdd(c,d,t){
+  var n=coachName(); if(!n||_busy) return; _busy=true;
+  api({action:'xdCoachAddLesson',clientId:c.clientId,date:d,time:t||'',coach:n},function(r){_busy=false;
+    if(!r){toast('沒有成功，請再按一次');return;}
+    if(r.status!=='ok'){toast(r.message||'失敗');return;}
+    toast(r.duplicated?'這一筆已經登記過了':(r.reminded?'✅ 登記好了，已提醒客人今天可以加碳水':'✅ 登記好了')); reload();});
+}
+function addNow(i){var c=CLIENTS[i],d=today();if(window.confirm('登記「'+(c.name||c.clientId)+'」'+d.slice(5)+' 來上課？')) doAdd(c,d,'');}
+function openMore(i){
+  var c=CLIENTS[i],m=document.getElementById('m'+i);
+  if(m.innerHTML){m.innerHTML='';return;}
+  m.innerHTML='<div class="lbl">上課日期</div><input type="date" id="d'+i+'" value="'+today()+'"><div class="lbl">上課時間（可不填）</div><input type="time" id="t'+i+'">'
+   +'<button style="width:100%;margin-bottom:10px" onclick="addMore('+i+')">登記這一天</button>'
+   +'<div class="lbl">課表組合</div><select id="s'+i+'"><option value="">請選擇</option>'+COMBOS.map(function(o){return '<option value="'+o.code+'"'+(o.code===c.combo?' selected':'')+'>'+esc(o.label)+'</option>';}).join('')+'</select><button class="gray" style="width:100%" onclick="setCombo('+i+')">儲存課表</button>'
+   +'<div class="lbl" style="margin-top:12px">最近上課紀錄</div><div id="l'+i+'" class="sub">讀取中…</div>';
+  api({action:'xdCoachLessons',clientId:c.clientId},function(r){var el=document.getElementById('l'+i);if(!el)return;
+    if(!r||r.status!=='ok'){el.textContent='讀取失敗';return;}
+    var ls=r.lessons||[]; if(!ls.length){el.textContent='還沒有紀錄';return;}
+    el.innerHTML=ls.map(function(x,k){return '<div class="les"><span>'+esc(x.date)+(x.time?' '+esc(x.time):'')+'　'+esc(x.coach)+'</span><a href="#" style="color:#E24B4A" onclick="cancelL('+i+','+k+');return false">取消這筆</a></div>';}).join(''); el._ls=ls;});
+}
+function addMore(i){var d=document.getElementById('d'+i).value,t=document.getElementById('t'+i).value;if(!d){toast('請選日期');return;}doAdd(CLIENTS[i],d,t);}
+function setCombo(i){var v=document.getElementById('s'+i).value;if(!v){toast('請選課表');return;}
+  api({action:'xdCoachSetCombo',clientId:CLIENTS[i].clientId,combo:v},function(r){if(r&&r.status==='ok'){toast('✅ 課表存好了');reload();}else toast((r&&r.message)||'沒有成功');});}
+function cancelL(i,k){var el=document.getElementById('l'+i),x=el&&el._ls&&el._ls[k];if(!x)return;
+  if(!window.confirm('取消 '+x.date+(x.time?' '+x.time:'')+' 這一筆？')) return;
+  api({action:'xdCoachCancelLesson',clientId:CLIENTS[i].clientId,date:x.date,time:x.time||''},function(r){if(r&&r.status==='ok'){toast('已取消');reload();}else toast((r&&r.message)||'沒有成功');});}
+</script>
+</body>
+</html>
