@@ -89,7 +89,7 @@ function render(){
     var cc=String(c.coach||'').toLowerCase(); if(mine&&me&&!(cc&&(cc.indexOf(me)>=0||me.indexOf(cc)>=0))) return '';
     var nx=c.next?('下次：'+c.next.date.slice(5)+(c.next.time?' '+c.next.time:'')):'', ls=c.lastDate?('上次：'+c.lastDate.slice(5)):'';
     return '<div class="card" id="c'+i+'"><div class="nm">'+esc(c.name||c.clientId)+'</div><div class="sub">'+esc(c.clientId)+'｜指定教練：'+esc(c.coach||'未指定')+'｜課表：'+esc(c.comboLabel||'尚未選')+'<br>'+esc([ls,nx].filter(Boolean).join('　')||'還沒有上課記錄')+'</div>'
-     +'<div class="row" style="margin-top:10px"><button onclick="addNow('+i+')">登記今天來上課</button><button class="gray" onclick="openMore('+i+')">其他日期／課表</button></div><div id="m'+i+'"></div></div>';}).join('');
+     +'<div class="row" style="margin-top:10px"><button onclick="addNow('+i+')">登記今天來上課</button><button class="gray" onclick="openMore('+i+')">其他日期／課表</button><button class="gray" onclick="viewData('+i+')">看客人資料</button></div><div id="v'+i+'"></div><div id="m'+i+'"></div></div>';}).join('');
 }
 function coachName(){var n=document.getElementById('coach').value.trim();if(!n){toast('請先填教練姓名');document.getElementById('coach').focus();return null;}return n;}
 var _busy=false;
@@ -112,6 +112,21 @@ function openMore(i){
     if(!r||r.status!=='ok'){el.textContent='讀取失敗';return;}
     var ls=r.lessons||[]; if(!ls.length){el.textContent='還沒有紀錄';return;}
     el.innerHTML=ls.map(function(x,k){return '<div class="les"><span>'+esc(x.date)+(x.time?' '+esc(x.time):'')+'　'+esc(x.coach)+'</span><a href="#" style="color:#E24B4A" onclick="cancelL('+i+','+k+');return false">取消這筆</a></div>';}).join(''); el._ls=ls;});
+}
+function viewData(i){
+  var c=CLIENTS[i],el=document.getElementById('v'+i); if(!el) return;
+  if(el.innerHTML){el.innerHTML='';return;}
+  el.innerHTML='<div class="sub" style="margin-top:10px">讀取中…</div>';
+  api({action:'xdCoachClient',clientId:c.clientId},function(r){
+    if(!r||r.status!=='ok'){el.innerHTML='<div class="sub" style="margin-top:10px">'+esc((r&&r.message)||'讀取失敗，請再按一次')+'</div>';return;}
+    var p=r.profile||{},inj=p.injured==='有'?('有受傷過｜部位：'+esc(p.parts||'未填')+'｜目前疼痛：'+esc(p.pain||'未填')+(p.note?'｜'+esc(p.note):'')):(p.injured==='沒有'?'沒有受傷過':'客人還沒填');
+    var rs=(r.records||[]).slice(0,14),n=function(x){return (x===''||x==null)?'–':esc(x);};
+    var ex=function(x){var t=(x.exercise==='V'?'有喘':(x.exercise==='X'?'沒喘':''));var y=[t,x.exType?esc(x.exType):'',x.exCarbG?'加碳水'+esc(x.exCarbG)+'g':''].filter(Boolean).join('｜');return y||'–';};
+    var th='padding:5px 7px;border-bottom:1px solid #eee;text-align:center;white-space:nowrap;';
+    var tb=rs.length?('<div style="overflow-x:auto;margin-top:6px"><table style="width:100%;border-collapse:collapse;font-size:12px"><tr style="background:#f6f6f6"><th style="'+th+'">日期</th><th style="'+th+'">體重</th><th style="'+th+'">腰圍</th><th style="'+th+'">血酮</th><th style="'+th+'">血糖</th><th style="'+th+'">碳水g</th><th style="'+th+'">運動</th><th style="'+th+'">痠痛</th></tr>'
+      +rs.map(function(x){return '<tr><td style="'+th+'">'+esc(String(x.date).slice(5))+'</td><td style="'+th+'">'+n(x.weight)+'</td><td style="'+th+'">'+n(x.waist)+'</td><td style="'+th+'">'+n(x.ketone)+'</td><td style="'+th+'">'+n(x.glucose)+'</td><td style="'+th+'">'+n(x.carbs)+'</td><td style="'+th+'">'+ex(x)+'</td><td style="'+th+'">'+n(x.sore)+'</td></tr>';}).join('')+'</table></div>'):'<div class="sub">還沒有每日記錄</div>';
+    el.innerHTML='<div style="margin-top:10px;border-top:1px solid #eee;padding-top:8px"><div class="lbl">運動受傷史</div><div class="sub">'+inj+'</div><div class="lbl" style="margin-top:8px">最近記錄（最近14筆）</div>'+tb+'</div>';
+  });
 }
 function addMore(i){var d=document.getElementById('d'+i).value,t=document.getElementById('t'+i).value;if(!d){toast('請選日期');return;}doAdd(CLIENTS[i],d,t);}
 function setCombo(i){var v=document.getElementById('s'+i).value;if(!v){toast('請選課表');return;}
