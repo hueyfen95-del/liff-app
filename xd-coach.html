@@ -125,7 +125,78 @@ function viewData(i){
     var th='padding:5px 7px;border-bottom:1px solid #eee;text-align:center;white-space:nowrap;';
     var tb=rs.length?('<div style="overflow-x:auto;margin-top:6px"><table style="width:100%;border-collapse:collapse;font-size:12px"><tr style="background:#f6f6f6"><th style="'+th+'">日期</th><th style="'+th+'">體重</th><th style="'+th+'">腰圍</th><th style="'+th+'">血酮</th><th style="'+th+'">血糖</th><th style="'+th+'">碳水g</th><th style="'+th+'">運動</th><th style="'+th+'">痠痛</th></tr>'
       +rs.map(function(x){return '<tr><td style="'+th+'">'+esc(String(x.date).slice(5))+'</td><td style="'+th+'">'+n(x.weight)+'</td><td style="'+th+'">'+n(x.waist)+'</td><td style="'+th+'">'+n(x.ketone)+'</td><td style="'+th+'">'+n(x.glucose)+'</td><td style="'+th+'">'+n(x.carbs)+'</td><td style="'+th+'">'+ex(x)+'</td><td style="'+th+'">'+n(x.sore)+'</td></tr>';}).join('')+'</table></div>'):'<div class="sub">還沒有每日記錄</div>';
-    el.innerHTML='<div style="margin-top:10px;border-top:1px solid #eee;padding-top:8px"><div class="lbl">運動受傷史</div><div class="sub">'+inj+'</div><div class="lbl" style="margin-top:8px">最近記錄（最近14筆）</div>'+tb+'</div>';
+    el.innerHTML='<div style="margin-top:10px;border-top:1px solid #eee;padding-top:8px"><div class="lbl">運動受傷史</div><div class="sub">'+inj+'</div>'+xdBlock(r,i)+'<div class="lbl" style="margin-top:8px">最近記錄（最近14筆）</div>'+tb+'</div>';
+  });
+}
+function xdTrendHtml(T, esc){
+  var R = (T && T.records) || [], low = Number(T && T.low) || 0.5;
+  if (R.length < 3) return '<div style="font-size:12px;color:#888;margin-top:6px">記錄還太少（少於 3 天），先不畫趨勢圖。</div>';
+  var num = function(x){ var n = parseFloat(x); return isNaN(n) ? null : n; };
+  var d2n = function(d){ return Date.parse(d + 'T00:00:00Z') / 86400000; };
+  var addDay = function(d, n){ return new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10); };
+  var kBy = {}, cdays = [], kmax = 3;
+  R.forEach(function(r){
+    var k = num(r.ketone); if (k !== null) { kBy[r.date] = k; kmax = Math.max(kmax, Math.ceil(k)); }
+    var g = num(r.exCarbG); if (g !== null && g > 0) cdays.push({ date: r.date, g: g });
+  });
+  var lv = {};
+  cdays.forEach(function(c){ var k = kBy[addDay(c.date, 1)]; if (k === undefined) return; (lv[c.g] = lv[c.g] || []).push({ d: c.date, k: k }); });
+  var gs = Object.keys(lv).map(Number).sort(function(a, b){ return a - b; });
+  var qual = gs.filter(function(g){ return lv[g].length >= 2; });
+  var okG = qual.filter(function(g){ return lv[g].every(function(x){ return x.k >= low; }); });
+  var sweet = okG.length ? Math.max.apply(null, okG) : null;
+  var drop = null; qual.forEach(function(g){ if ((sweet === null || g > sweet) && drop === null && lv[g].some(function(x){ return x.k < low; })) drop = g; });
+  var avg = function(a){ return a.reduce(function(s, x){ return s + x.k; }, 0) / a.length; };
+  var W = 330, H = 180, L = 30, Rt = 30, Tp = 14, B = 28, pw = W - L - Rt, ph = H - Tp - B;
+  var t0 = d2n(R[0].date), t1 = d2n(R[R.length - 1].date), span = Math.max(1, t1 - t0);
+  var X = function(d){ return L + (d2n(d) - t0) / span * pw; };
+  var Yk = function(v){ return Tp + ph - (v / kmax) * ph; };
+  var Yg = function(g){ return Tp + ph - (Math.min(g, 60) / 60) * ph; };
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;max-width:520px;height:auto;display:block;margin-top:6px" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">';
+  s += '<rect x="' + L + '" y="' + Tp + '" width="' + pw + '" height="' + ph + '" fill="#fff" stroke="#ddd"/>';
+  [0, 0.5, 1].forEach(function(f){ var y = Tp + ph - f * ph; s += '<line x1="' + L + '" x2="' + (L + pw) + '" y1="' + y + '" y2="' + y + '" stroke="#f0f0f0"/>'; });
+  s += '<text x="' + (L - 3) + '" y="' + (Tp + 4) + '" font-size="8" fill="#2a8a5a" text-anchor="end">' + kmax + '</text><text x="' + (L - 3) + '" y="' + (Tp + ph + 3) + '" font-size="8" fill="#2a8a5a" text-anchor="end">0</text>';
+  s += '<text x="' + (L + pw + 3) + '" y="' + (Tp + 4) + '" font-size="8" fill="#c27a1a">60g</text><text x="' + (L + pw + 3) + '" y="' + (Tp + ph + 3) + '" font-size="8" fill="#c27a1a">0</text>';
+  s += '<text x="' + L + '" y="' + (H - 14) + '" font-size="8" fill="#888">' + esc(R[0].date.slice(5)) + '</text><text x="' + (L + pw) + '" y="' + (H - 14) + '" font-size="8" fill="#888" text-anchor="end">' + esc(R[R.length - 1].date.slice(5)) + '</text>';
+  cdays.forEach(function(c){
+    var x = X(c.date), isSweet = (sweet !== null && c.g === sweet), isDrop = (drop !== null && c.g === drop);
+    var col = isDrop ? '#e08a8a' : (isSweet ? '#7cc9a0' : '#f2c78a');
+    s += '<rect x="' + (x - 4) + '" y="' + Yg(c.g) + '" width="8" height="' + (Tp + ph - Yg(c.g)) + '" fill="' + col + '"/>';
+    s += '<text x="' + x + '" y="' + (Yg(c.g) - 2) + '" font-size="8" fill="#8a5a10" text-anchor="middle">' + esc(c.g) + '</text>';
+    if (isSweet) s += '<text x="' + x + '" y="' + (Yg(c.g) - 10) + '" font-size="9" fill="#1f8a55" text-anchor="middle">★</text>';
+  });
+  var pts = R.filter(function(r){ return num(r.ketone) !== null; }), seg = [], cur = [];
+  pts.forEach(function(r, i){ if (i > 0 && d2n(r.date) - d2n(pts[i - 1].date) > 3) { seg.push(cur); cur = []; } cur.push(r); });
+  if (cur.length) seg.push(cur);
+  s += '<line x1="' + L + '" x2="' + (L + pw) + '" y1="' + Yk(low) + '" y2="' + Yk(low) + '" stroke="#d9534f" stroke-dasharray="4 3"/><text x="' + (L + pw - 2) + '" y="' + (Yk(low) - 2) + '" font-size="8" fill="#d9534f" text-anchor="end">血酮下限 ' + esc(low) + '</text>';
+  seg.forEach(function(sg){ if (sg.length > 1) s += '<polyline fill="none" stroke="#2a8a5a" stroke-width="1.6" points="' + sg.map(function(r){ return X(r.date).toFixed(1) + ',' + Yk(num(r.ketone)).toFixed(1); }).join(' ') + '"/>'; });
+  pts.forEach(function(r){ var k = num(r.ketone); s += '<circle cx="' + X(r.date).toFixed(1) + '" cy="' + Yk(k).toFixed(1) + '" r="2.6" fill="' + (k < low ? '#d9534f' : '#2a8a5a') + '"/>'; });
+  s += '</svg>';
+  s += '<div style="font-size:10.5px;color:#888;margin-top:2px">綠線＝血酮（mmol/L）｜橘柱＝運動日加碳水（g）｜綠柱★＝候選甜蜜點｜紅柱＝開始掉下去｜紅點＝血酮低於下限｜空白＝當天沒量</div>';
+  var tb = '';
+  if (gs.length) {
+    var th = 'padding:4px 8px;border-bottom:1px solid #eee;text-align:center;white-space:nowrap;font-size:12px;';
+    tb = '<div style="overflow-x:auto;margin-top:6px"><table style="width:100%;border-collapse:collapse"><tr style="background:#f6f6f6"><th style="' + th + '">加碳水</th><th style="' + th + '">有量隔天血酮的次數</th><th style="' + th + '">低於下限</th><th style="' + th + '">隔天血酮平均（計算值）</th></tr>'
+      + gs.map(function(g){ var a = lv[g], bad = a.filter(function(x){ return x.k < low; }).length; return '<tr><td style="' + th + '">' + esc(g) + 'g</td><td style="' + th + '">' + a.length + '</td><td style="' + th + (bad ? 'color:#d9534f;font-weight:700;' : '') + '">' + bad + '</td><td style="' + th + '">' + avg(a).toFixed(1) + '</td></tr>'; }).join('') + '</table></div>';
+  }
+  var msg;
+  if (!qual.length) msg = '資料還不夠：同一個克數要有 2 次「加碳水後隔天有量血酮」，才會標記甜蜜點。';
+  else if (sweet !== null) msg = '加 ' + sweet + 'g：隔天血酮 ' + lv[sweet].length + ' 次都在下限以上' + (drop !== null ? '；加 ' + drop + 'g 有 ' + lv[drop].filter(function(x){ return x.k < low; }).length + '／' + lv[drop].length + ' 次低於下限，從這裡開始掉下去' : '；更高的克數還沒有足夠資料') + '。';
+  else msg = '最低的 ' + qual[0] + 'g 就有隔天血酮低於下限，請教練／秘書看一下。';
+  var ad = (T.adjusts || []).slice(0, 3).map(function(a){ return esc(String(a.date).slice(5)) + ' ' + esc(a.by) + (a.role ? '（' + esc(a.role) + '）' : '') + ' ' + (a.from === '' || a.from == null ? '' : esc(a.from) + '→') + esc(a.to) + 'g'; }).join('；');
+  return s + '<div style="font-size:12.5px;color:#444;margin-top:6px;line-height:1.6"><b>甜蜜點參考：</b>' + msg + '<br><span style="color:#888;font-size:11px">這是客人真實記錄算出來的參考，不是結論；血酮也受睡眠、壓力、前一天吃的影響，加多少由教練／秘書／醫師看過決定。</span></div>' + tb + (ad ? '<div style="font-size:11px;color:#888;margin-top:4px">最近調整：' + ad + '</div>' : '');
+}
+function xdBlock(r, i){
+  var cur = (r.info && r.info.carbG) || '';
+  return '<div class="lbl" style="margin-top:8px">運動日加碳水：' + (cur ? esc(cur) + 'g' : '尚未設定') + '</div><div class="row"><input type="number" id="cg' + i + '" min="1" max="60" placeholder="克數 1～60" style="flex:1"><button onclick="setCarb(' + i + ')">調整</button></div>' + xdTrendHtml(r.trend, esc);
+}
+function setCarb(i){
+  var c = CLIENTS[i], g = document.getElementById('cg' + i).value, n = coachName(); if (!n) return;
+  if (!g) { toast('請填克數'); return; }
+  if (!window.confirm('把「' + (c.name || c.clientId) + '」運動日加碳水調整為 ' + g + 'g？')) return;
+  api({action:'xdCoachSetCarb', clientId:c.clientId, carbG:g, coach:n}, function(r){
+    if (r && r.status === 'ok') { toast('✅ 已調整為 ' + r.carbG + 'g'); var el = document.getElementById('v' + i); if (el) { el.innerHTML = ''; viewData(i); } }
+    else toast((r && r.message) || '沒有成功，請再按一次');
   });
 }
 function addMore(i){var d=document.getElementById('d'+i).value,t=document.getElementById('t'+i).value;if(!d){toast('請選日期');return;}doAdd(CLIENTS[i],d,t);}
