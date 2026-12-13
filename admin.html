@@ -8201,6 +8201,7 @@ function openClientDetail(id, name){
   loadClientTestimonials(id);
   loadClientReferrals(id);
   loadClientRewards(id);
+  xdLoadView(id);
   adminAPI({action:'getRecords', clientId:id}, function(d){
     var body = document.getElementById('client-detail-body');
     if(!body) return;
@@ -8227,7 +8228,7 @@ function openClientDetail(id, name){
           + '<td style="padding:7px;text-align:center;border-bottom:1px solid var(--border)">'+escH(r.bodyFat||'–')+'</td>'
           + '<td style="padding:7px;text-align:center;border-bottom:1px solid var(--border)">'+escH(r.carbs||'–')+'</td>'
           + '<td style="padding:7px;text-align:center;border-bottom:1px solid var(--border)">'+(r.bowel==='V'?'✅':'–')+'</td>'
-          + '<td style="padding:7px;text-align:center;border-bottom:1px solid var(--border)">'+(r.exercise==='V'?'🏃有喘':(r.exercise==='X'?'🚶沒喘':'–'))+'</td>'
+          + '<td style="padding:7px;text-align:center;border-bottom:1px solid var(--border)">'+xdExCell(r,rDate)+'</td>'
           + '<td style="padding:7px;border-bottom:1px solid var(--border)">'+escH(r.feeling||'')+'</td>'
           + '<td style="padding:7px;border-bottom:1px solid var(--border);font-size:11px">'
           + (r.meal?'<span style="background:'+(String(r.meal).indexOf('需要另外補充點心')>=0?'#FDE9CE':'var(--mint)')+';color:'+(String(r.meal).indexOf('需要另外補充點心')>=0?'#92400E':'inherit')+';border-radius:5px;padding:1px 5px;font-weight:700;margin-right:4px">'+(String(r.meal).indexOf('需要另外補充點心')>=0?'🍪 ':'')+escH(r.meal)+'</span>':'')
@@ -8240,7 +8241,7 @@ function openClientDetail(id, name){
           + '<span onclick="editDailyRecordTag(\''+escH(id)+'\',\''+escH(rDate)+'\',\''+escH(r.tag||'')+'\')" style="cursor:pointer">'+(r.tag?escH(r.tag):'<span style="color:var(--text3)">✏️ 加標籤</span>')+'</span>'
           + '</td></tr>';
       });
-      body.innerHTML = hdHtml + html + '</table></div>';
+      body.innerHTML = hdHtml + html + '</table></div>'; xdPatch();
     } else {
       body.innerHTML = hdHtml + '<div style="text-align:center;padding:18px;color:var(--text3)">這位客人還沒有每日記錄</div>';
     }
@@ -8258,6 +8259,46 @@ function editDailyRecordTag(clientId, dateStr, oldTag){
 }
 // 只重新載入每日記錄那一段（補標籤後不用整個客戶詳情面板重跑一次）
 // 簡化作法：直接重新整個面板的每日記錄表格（呼叫跟openClientDetail同一支API、同一段渲染）
+// 2026-12-13：每日記錄「運動」欄接諧動分類——APP 客人選的運動種類（例：諧動 B06｜腰痛友善）、運動日加碳水，
+// 加上諧動教練登記的上課日；表格上方另有一條諧動摘要（階段／課表／指定教練／最近上課／下次上課）
+window._xdView = { id: '', info: null };
+function xdLoadView(id){
+  window._xdView = { id: id, info: null };
+  adminAPI({action:'getXdClientView', clientId:id}, function(d){
+    if(d && d.status === 'ok' && window._xdView.id === id){ window._xdView.info = d.info || null; xdPatch(); }
+  });
+}
+function xdExCell(r, dt){
+  var base = (r.exercise==='V'?'🏃有喘':(r.exercise==='X'?'🚶沒喘':'–'));
+  var extra = r.exType ? '<div style="font-size:10.5px;color:var(--g3);font-weight:700">'+escH(r.exType)+(r.exCarbG ? '｜加碳水'+escH(r.exCarbG)+'g' : '')+'</div>' : '';
+  return '<span class="xd-ex" data-d="'+escH(dt)+'">'+base+'</span>'+extra;
+}
+function xdPatch(){
+  try {
+    var X = window._xdView && window._xdView.info;
+    var body = document.getElementById('client-detail-body');
+    if(!X || !body || !(X.stage >= 1)) return;
+    var old = document.getElementById('xd-banner'); if(old) old.remove();
+    var lessons = X.lessons || [], byDate = {};
+    lessons.forEach(function(l){ byDate[l.date] = l; });
+    document.querySelectorAll('#client-detail-body .xd-ls').forEach(function(e){ e.remove(); });
+    document.querySelectorAll('#client-detail-body .xd-ex').forEach(function(e){
+      var l = byDate[e.getAttribute('data-d')];
+      if(l){ var dv = document.createElement('div'); dv.className = 'xd-ls'; dv.style.cssText = 'font-size:10.5px;color:#92400E;font-weight:700'; dv.textContent = '🏋 諧動上課' + (l.coach ? '（'+l.coach+'）' : ''); e.parentNode.appendChild(dv); }
+    });
+    var combo = X.combo ? (X.combo + (X.comboPart ? '｜'+X.comboPart : '')) : '課表安排中';
+    var recent = lessons.slice(-5).map(function(l){ return l.date; }).join('、') || '尚無';
+    var b = document.createElement('div');
+    b.id = 'xd-banner';
+    b.style.cssText = 'background:#FDF3E1;border:1px solid var(--border);border-radius:9px;padding:8px 11px;margin-bottom:8px;font-size:12px;color:var(--text2);line-height:1.6';
+    b.innerHTML = '<b>🏋 '+(X.stage >= 2 ? '諧動' : '居家肌力')+'運動</b>｜課表：'+escH(combo)
+      + (X.carbG ? '｜運動日加碳水 '+escH(X.carbG)+'g' : '')
+      + (X.coach ? '｜指定教練：'+escH(X.coach) : '')
+      + '<br>最近上課：'+escH(recent)
+      + (X.next ? '｜下次：'+escH(X.next.date)+(X.next.time ? ' '+escH(X.next.time) : '') : '');
+    body.insertBefore(b, body.firstChild);
+  } catch (e) {}
+}
 function loadClientDetailRecordsOnly(clientId){
   adminAPI({action:'getRecords', clientId:clientId}, function(d){
     var body = document.getElementById('client-detail-body');
@@ -8279,7 +8320,7 @@ function loadClientDetailRecordsOnly(clientId){
           + '<td style="padding:7px;text-align:center;border-bottom:1px solid var(--border)">'+escH(r.bodyFat||'–')+'</td>'
           + '<td style="padding:7px;text-align:center;border-bottom:1px solid var(--border)">'+escH(r.carbs||'–')+'</td>'
           + '<td style="padding:7px;text-align:center;border-bottom:1px solid var(--border)">'+(r.bowel==='V'?'✅':'–')+'</td>'
-          + '<td style="padding:7px;text-align:center;border-bottom:1px solid var(--border)">'+(r.exercise==='V'?'🏃有喘':(r.exercise==='X'?'🚶沒喘':'–'))+'</td>'
+          + '<td style="padding:7px;text-align:center;border-bottom:1px solid var(--border)">'+xdExCell(r,rDate)+'</td>'
           + '<td style="padding:7px;border-bottom:1px solid var(--border)">'+escH(r.feeling||'')+'</td>'
           + '<td style="padding:7px;border-bottom:1px solid var(--border);font-size:11px">'
           + (r.meal?'<span style="background:'+(String(r.meal).indexOf('需要另外補充點心')>=0?'#FDE9CE':'var(--mint)')+';color:'+(String(r.meal).indexOf('需要另外補充點心')>=0?'#92400E':'inherit')+';border-radius:5px;padding:1px 5px;font-weight:700;margin-right:4px">'+(String(r.meal).indexOf('需要另外補充點心')>=0?'🍪 ':'')+escH(r.meal)+'</span>':'')
@@ -8292,7 +8333,7 @@ function loadClientDetailRecordsOnly(clientId){
           + '<span onclick="editDailyRecordTag(\''+escH(clientId)+'\',\''+escH(rDate)+'\',\''+escH(r.tag||'')+'\')" style="cursor:pointer">'+(r.tag?escH(r.tag):'<span style="color:var(--text3)">✏️ 加標籤</span>')+'</span>'
           + '</td></tr>';
       });
-      body.innerHTML = html + '</table></div>';
+      body.innerHTML = html + '</table></div>'; xdPatch();
     }
   });
 }
