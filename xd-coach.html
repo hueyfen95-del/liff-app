@@ -55,15 +55,18 @@ var V_CODE='諧動空間', V_PW='', CLIENTS=[];
 var COMBOS=(function(){var o=[],parts=['上肢友善','腰痛友善','下肢友善','無舊傷痛疾'];['A','B'].forEach(function(b){for(var i=1;i<=16;i++){var c=b+(i<10?'0'+i:i);o.push({code:c,label:c+'｜'+parts[(i-1)%4]+'｜'+(b==='A'?'碳水0–15g':'碳水超過15至30g')});}});return o;})();
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function today(){var d=new Date(Date.now()+8*3600*1000);return d.toISOString().slice(0,10);}
+var SESS_TOKEN='', SESS_USER=null;
+try{var _sv=sessionStorage.getItem('mx_admin_sess'); if(_sv){var _so=JSON.parse(_sv); var _okRole=_so&&_so.user&&['教練','管理人','老闆','創始人'].indexOf(_so.user.role)>=0; if(_so&&_so.token&&_okRole){SESS_TOKEN=_so.token; SESS_USER=_so.user;}}}catch(e){}
+function sessLost(){document.getElementById('main').style.display='none'; document.getElementById('login').style.display='block'; document.getElementById('loginErr').textContent='後台登入逾時，請回後台重新登入，或用諧動帳號密碼登入';}
 function api(params,cb){
-  params.vendorCode=V_CODE; params.vendorPw=V_PW;
+  var _oa=String(params.action||''); if(SESS_TOKEN){params.token=SESS_TOKEN; params.action=_oa.replace(/^xdCoach/,'xdMy');} else {params.vendorCode=V_CODE; params.vendorPw=V_PW;}
   var q=Object.keys(params).map(function(k){return k+'='+encodeURIComponent(params[k]);}).join('&');
-  var isRead=/^xdCoach(List|Lessons)$/.test(String(params.action||'')), retried=false;
+  var isRead=/^xd(Coach|My)(List|Lessons)$/.test(String(params.action||'')), retried=false;
   function go(){return fetch(API_URL+'?'+q).then(function(r){return r.text();}).then(function(t){var d;try{d=JSON.parse(t);}catch(e){d=null;}
     var busy=d&&d.status==='ok'&&d.message==='API 正在執行'&&Object.keys(d).length<=2;
     if((busy||(d===null&&isRead))&&!retried){retried=true;return new Promise(function(r){setTimeout(r,1500);}).then(go);}
     if(d===null) throw new Error('nonjson'); return d;});}
-  go().then(cb).catch(function(){cb(null);});
+  go().then(function(d){if(d&&d.code==='auth'&&SESS_TOKEN){SESS_TOKEN='';sessLost();return;} cb(d);}).catch(function(){cb(null);});
 }
 function toast(m){var t=document.createElement('div');t.className='ok';t.style.cssText='position:fixed;left:16px;right:16px;bottom:20px;text-align:center;z-index:9;box-shadow:0 4px 20px rgba(0,0,0,.15)';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove();},3500);}
 document.getElementById('coach').value=(function(){try{return localStorage.getItem('xdCoachName')||'';}catch(e){return '';}})();
@@ -80,7 +83,7 @@ document.getElementById('loginBtn').onclick=function(){
 document.getElementById('reload').onclick=function(){reload();};
 document.getElementById('mine').onchange=function(){render();};
 document.getElementById('coach').addEventListener('input',function(){if(document.getElementById('mine').checked)render();});
-function reload(){api({action:'xdCoachList'},function(d){if(d&&d.status==='ok'){CLIENTS=d.list||[];render();}else toast('更新失敗，請再按一次');});}
+function reload(){api({action:'xdCoachList'},function(d){if(d&&d.status==='ok'){CLIENTS=d.list||[];render();}else toast((d&&d.message)||'更新失敗，請再按一次');});}
 function render(){
   var box=document.getElementById('list');
   if(!CLIENTS.length){box.innerHTML='<div class="muted">目前沒有已開通諧動的客人</div>';return;}
@@ -205,6 +208,18 @@ function setCombo(i){var v=document.getElementById('s'+i).value;if(!v){toast('�
 function cancelL(i,k){var el=document.getElementById('l'+i),x=el&&el._ls&&el._ls[k];if(!x)return;
   if(!window.confirm('取消 '+x.date+(x.time?' '+x.time:'')+' 這一筆？')) return;
   api({action:'xdCoachCancelLesson',clientId:CLIENTS[i].clientId,date:x.date,time:x.time||''},function(r){if(r&&r.status==='ok'){toast('已取消');reload();}else toast((r&&r.message)||'沒有成功');});}
+
+// ══ 2026-12-13 併入教練工作台：用後台登入（sessionStorage 的 mx_admin_sess）就不用再登一次諧動帳號 ══
+if(SESS_TOKEN){
+  document.getElementById('login').style.display='none'; document.getElementById('main').style.display='block';
+  var _nm=String((SESS_USER&&(SESS_USER.name||SESS_USER.u))||''); var _cn=document.getElementById('coach');
+  if(_cn){_cn.value=_nm; _cn.readOnly=true;}
+  var _mn=document.getElementById('mine'); if(_mn){_mn.checked=false; if(_mn.parentNode) _mn.parentNode.style.display='none';}
+  var _ht=document.querySelector('.hd-t'), _hs=document.querySelector('.hd-s');
+  if(_ht) _ht.textContent='🏋 諧動學員・上課登記';
+  if(_hs) _hs.innerHTML='<a href="admin.html" style="color:#fff;text-decoration:underline">← 回後台</a>　'+esc(_nm)+(SESS_USER&&SESS_USER.role?'（'+esc(SESS_USER.role)+'）':'');
+  reload();
+}
 </script>
 </body>
 </html>
