@@ -16637,6 +16637,9 @@ function doLogout(){
   location.reload();
 }
 
+
+// ══ 2026-12-13 諧動頁入口：教練與管理者登入後，右下角出現「諧動學員」按鈕（同一個分頁開 xd-coach.html，沿用後台登入，不用再輸入諧動密碼）══
+setInterval(function(){ try { var _r = CURRENT_USER && CURRENT_USER.role; var _ok = !!ADMIN_TOKEN && ['教練','管理人','老闆','創始人'].indexOf(_r) >= 0; var _f = document.getElementById('xd-fab'); if (_ok) { if (!_f) { _f = document.createElement('a'); _f.id = 'xd-fab'; _f.href = 'xd-coach.html'; _f.textContent = '🏋 諧動學員'; _f.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:900;background:#1d9e75;color:#fff;padding:10px 14px;border-radius:22px;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)'; document.body.appendChild(_f); } } else if (_f) { _f.remove(); } } catch (e) {} }, 1500);
 </script>
 </body>
 </html>
