@@ -10362,24 +10362,57 @@ function loadDxDoctorOptions(){
     if(!sel) return;
     if(!d || d.status!=='ok' || !d.doctors){ sel.innerHTML = '<option value="">載入失敗，請重新整理</option>'; return; }
     var dxNames = d.doctors.map(function(a){ return a.name; });
-    var dxBuild = function(extra){
+    var dxClin = {};
+    d.doctors.forEach(function(a){ dxClin[a.name] = a.clinics || ''; });
+    var dxBuild = function(extra, extraClin){
       (extra||[]).forEach(function(n){ if(n && dxNames.indexOf(n) < 0) dxNames.push(n); });
+      if(extraClin){ Object.keys(extraClin).forEach(function(k){ if(extraClin[k] && !dxClin[k]) dxClin[k] = extraClin[k]; }); }
       var keep = sel.value;
-      sel.innerHTML = '<option value="">請選擇負責醫師</option>' + dxNames.map(function(n){ return '<option value="'+escH(n)+'">'+escH(n)+'</option>'; }).join('') + '<option value="__add__">＋ 新增醫師…</option>';
+      sel.innerHTML = '<option value="">請選擇負責醫師</option>' + dxNames.map(function(n){ return '<option value="'+escH(n)+'">'+escH(n)+(dxClin[n] ? '（'+escH(dxClin[n])+'）' : '')+'</option>'; }).join('') + '<option value="__add__">＋ 新增醫師…</option>';
       sel.value = keep;
       if (CURRENT_USER && CURRENT_USER.role === '醫師' && !keep) { sel.value = CURRENT_USER.name || CURRENT_USER.username || ''; }
       sel.onchange = function(){
         if(this.value === '__add__'){
           var nm = prompt('新增醫師姓名（例：王大明醫師）');
           this.value = '';
-          if(nm){ nm = nm.trim(); if(nm){ var self = this; adminAPI({action:'addDoctor', name:nm, title:'醫師'}, function(){ dxBuild([nm]); self.value = nm; toast('✅ 已新增醫師：'+nm); }); } }
+          if(nm){
+            nm = nm.trim();
+            if(nm){
+              var cl = prompt('所屬診所（選填，可以不填；多間診所用「、」分開）', '') || '';
+              var self = this;
+              adminAPI({action:'addDoctor', name:nm, title:'醫師'}, function(){
+                var fin = function(){ if(cl.trim()) dxClin[nm] = cl.trim().replace(/[,，;；\/]/g,'、'); dxBuild([nm]); self.value = nm; toast('✅ 已新增醫師：'+nm); };
+                if(cl.trim()){ adminAPI({action:'setDoctorClinics', name:nm, clinics:cl}, fin); } else { fin(); }
+              });
+            }
+          }
         }
       };
+      var btn = document.getElementById('cd-dx-clinic-btn');
+      if(!btn){
+        btn = document.createElement('div');
+        btn.id = 'cd-dx-clinic-btn';
+        btn.style.cssText = 'font-size:11px;color:var(--text3);margin-top:4px;cursor:pointer';
+        sel.parentNode.appendChild(btn);
+        btn.onclick = function(){
+          var cur = sel.value;
+          if(!cur || cur === '__add__'){ toast('請先選擇醫師'); return; }
+          var cl = prompt('「'+cur+'」的所屬診所（選填，可以留空；多間診所用「、」分開）', dxClin[cur] || '');
+          if(cl === null) return;
+          adminAPI({action:'setDoctorClinics', name:cur, clinics:cl}, function(r){
+            if(r && r.status === 'ok'){ dxClin[cur] = r.clinics || ''; dxBuild(); sel.value = cur; toast('✅ 已更新所屬診所'); }
+            else { toast('⚠️ '+((r && r.message) || '更新失敗')); }
+          });
+        };
+      }
+      btn.textContent = '✎ 設定所屬診所（選填，可多間或不填）';
     };
     dxBuild();
     adminAPI({action:'getDoctors'}, function(d2){
       if(d2 && d2.status==='ok' && d2.doctors){
-        dxBuild(d2.doctors.filter(function(x){ return String(x.title||'').indexOf('藥師') < 0 && String(x.name||'').indexOf('藥師') < 0; }).map(function(x){ return x.name; }));
+        var okDocs = d2.doctors.filter(function(x){ return String(x.title||'').indexOf('藥師') < 0 && String(x.name||'').indexOf('藥師') < 0; });
+        var cm = {}; okDocs.forEach(function(x){ cm[x.name] = x.clinics || ''; });
+        dxBuild(okDocs.map(function(x){ return x.name; }), cm);
       }
     });
     if (CURRENT_USER && CURRENT_USER.role === '醫師') {
