@@ -233,6 +233,7 @@ if(SESS_TOKEN){
   var _ht=document.querySelector('.hd-t'), _hs=document.querySelector('.hd-s');
   if(_ht) _ht.textContent='🏋 諧動學員・上課登記';
   if(_hs) _hs.innerHTML='<a href="admin.html" style="color:#fff;text-decoration:underline">← 回後台</a>　'+esc(_nm)+(SESS_USER&&SESS_USER.role?'（'+esc(SESS_USER.role)+'）':'');
+  if(/embed=1/.test(location.search)){ var _hd=document.querySelector('.hd'); if(_hd) _hd.style.display='none'; }
   reload();
 }
 </script>
