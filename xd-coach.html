@@ -31,10 +31,10 @@
 <div class="hd"><div class="hd-t">🏋 諧動教練・上課登記</div><div class="hd-s">登記客人去上課的日期與時間</div></div>
 
 <div id="login" class="card">
-  <div class="lbl">諧動帳號密碼（同廠商工作台）</div>
-  <input id="code" value="諧動空間" readonly>
-  <input id="pw" type="password" placeholder="密碼" autocomplete="current-password">
-  <button id="loginBtn" style="width:100%">登入</button>
+  <div class="lbl">請從後台登入</div>
+  <div style="font-size:15px;margin:6px 0 12px">諧動共用密碼已停用。教練請用自己的後台帳號登入，進去後按右下角「🏋 諧動學員」。</div>
+  <a href="admin.html" style="display:block;text-align:center;background:#1d9e75;color:#fff;padding:12px;border-radius:8px;text-decoration:none;font-weight:700">前往後台登入</a>
+  <div style="display:none"><input id="code" value="諧動空間" readonly><input id="pw" type="password"><button id="loginBtn">登入</button></div>
   <div class="err" id="loginErr"></div>
 </div>
 
@@ -57,7 +57,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function today(){var d=new Date(Date.now()+8*3600*1000);return d.toISOString().slice(0,10);}
 var SESS_TOKEN='', SESS_USER=null;
 try{var _sv=sessionStorage.getItem('mx_admin_sess'); if(_sv){var _so=JSON.parse(_sv); var _okRole=_so&&_so.user&&['教練','管理人','老闆','創始人'].indexOf(_so.user.role)>=0; if(_so&&_so.token&&_okRole){SESS_TOKEN=_so.token; SESS_USER=_so.user;}}}catch(e){}
-function sessLost(){document.getElementById('main').style.display='none'; document.getElementById('login').style.display='block'; document.getElementById('loginErr').textContent='後台登入逾時，請回後台重新登入，或用諧動帳號密碼登入';}
+function sessLost(){document.getElementById('main').style.display='none'; document.getElementById('login').style.display='block'; document.getElementById('loginErr').textContent='後台登入逾時，請回後台重新登入';}
 function api(params,cb){
   var _oa=String(params.action||''); if(SESS_TOKEN){params.token=SESS_TOKEN; params.action=_oa.replace(/^xdCoach/,'xdMy');} else {params.vendorCode=V_CODE; params.vendorPw=V_PW;}
   var q=Object.keys(params).map(function(k){return k+'='+encodeURIComponent(params[k]);}).join('&');
