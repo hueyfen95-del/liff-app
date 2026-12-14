@@ -5412,6 +5412,8 @@ function callAPI(params, callback) {
     .then(function(d) {
       clearTimeout(slowHintTimer);
       _cbCalled = true;
+      // 2026-12-14 後端忙碌掉到預設回覆時曾回「ok＋API 正在執行」，寫入沒成功畫面卻顯示✅——一律改當失敗
+      if (_mxIsBusy(d)) d = { status: 'error', message: '系統忙碌，這筆沒有存成功，請再按一次' };
       // 2026-08-17新增：萬一這台裝置是在補上clientToken機制「之前」就綁定過的（token是空的），
       // 後端會擋下來——這種情況不要讓畫面靜默停在「載入中」，直接請客人重新完成一次綁定即可拿到新token
       if (d && d.code === 'clientauth') {
