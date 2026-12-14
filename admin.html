@@ -7664,7 +7664,7 @@ function _cdClientColor(id){
   return 'hsl(' + hue + ',62%,45%)';
 }
 function openClientDetail(id, name){
-  if (isCoachRole_()) { openCoachClientDetail(id, name); return; } // 2026-09-23c：教練看精簡版學員卡
+  if (isCoachRole_()) { var _cxd = (_clientsCache||[]).find(function(x){ return x.id === id; }); if (!(_cxd && _cxd.xd2)) { openCoachClientDetail(id, name); return; } } // 2026-09-23c：教練看精簡版學員卡
   _cdCurrentName = name || id;
   setTimeout(function(){ if(typeof loadDoctorsToSelects==='function') loadDoctorsToSelects(); }, 300);
   _cdCurrentId=id;
