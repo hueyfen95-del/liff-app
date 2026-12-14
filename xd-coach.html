@@ -191,10 +191,12 @@ function xdTrendHtml(T, esc){
 }
 function xdBlock(r, i){
   // 2026-12-13 創辦人定：碳水量由醫師／秘書設定；教練只配合碳水量調整「運動量」。管理者才能在這裡改碳水。
-  var cur = (r.info && r.info.carbG) || '', ev = r.exVol || { text: '' };
+  var cur = (r.info && r.info.carbG !== null && r.info.carbG !== undefined && r.info.carbG !== '') ? Number(r.info.carbG) : null, ev = r.exVol || { text: '' };
+  var bs = r.basic || {}, bl = [];
+  if (bs.gender) bl.push(esc(bs.gender)); if (bs.age) bl.push(bs.age + '歲'); if (bs.phone) bl.push('📞 ' + esc(bs.phone)); if (bs.line) bl.push('LINE：' + esc(bs.line));
   var isAdm = !!(SESS_TOKEN && SESS_USER && ['管理人', '老闆', '創始人'].indexOf(SESS_USER.role) >= 0);
-  var h = '<div class="lbl" style="margin-top:8px">運動日加碳水（醫師／秘書設定）：' + (cur ? esc(cur) + 'g' : '尚未設定') + '</div>';
-  if (isAdm) h += '<div class="row"><input type="number" id="cg' + i + '" min="1" max="60" placeholder="克數 1～60" style="flex:1"><button onclick="setCarb(' + i + ')">調整碳水</button></div>';
+  var h = (bl.length ? '<div class="lbl" style="margin-top:8px">基本資料：' + bl.join('｜') + '</div>' : '') + '<div class="lbl" style="margin-top:8px">運動日加碳水（醫師／秘書設定）：' + (cur === 0 ? '不加碳水' : (cur ? esc(cur) + 'g' : '尚未設定')) + '</div>';
+  if (isAdm) h += '<div class="row"><input type="number" id="cg' + i + '" min="1" max="60" placeholder="克數 1～60" style="flex:1"><button onclick="setCarb(' + i + ')">調整碳水</button><button class="gray" onclick="setCarb(' + i + ',0)">不加碳水</button></div>';
   h += '<div class="lbl" style="margin-top:10px">目前運動量：' + (ev.text ? esc(ev.text) + '（' + esc(ev.by || '') + ' ' + esc(String(ev.time || '').slice(5, 10)) + '）' : '尚未設定') + '</div>';
   h += '<div class="row"><input type="text" id="ev' + i + '" maxlength="80" placeholder="例：每次40分、每週3次" style="flex:1"><button onclick="setEx(' + i + ')">儲存運動量</button></div>';
   if (ev.history && ev.history.length > 1) h += '<div class="muted" style="font-size:12px;margin-top:4px">' + ev.history.slice(1, 5).map(function(x){ return esc(String(x.time).slice(5, 10)) + ' ' + esc(x.text) + '（' + esc(x.by) + '）'; }).join('<br>') + '</div>';
@@ -208,12 +210,12 @@ function setEx(i){
     else toast((r && r.message) || '沒有成功，請再按一次');
   });
 }
-function setCarb(i){
-  var c = CLIENTS[i], g = document.getElementById('cg' + i).value, n = coachName(); if (!n) return;
-  if (!g) { toast('請填克數'); return; }
-  if (!window.confirm('把「' + (c.name || c.clientId) + '」運動日加碳水調整為 ' + g + 'g？')) return;
+function setCarb(i, z){
+  var c = CLIENTS[i], g = (z === 0) ? '0' : document.getElementById('cg' + i).value, n = coachName(); if (!n) return;
+  if (!g && z !== 0) { toast('請填克數'); return; }
+  if (!window.confirm((z === 0) ? ('「' + (c.name || c.clientId) + '」運動日改為不加碳水？') : ('把「' + (c.name || c.clientId) + '」運動日加碳水調整為 ' + g + 'g？'))) return;
   api({action:'xdCoachSetCarb', clientId:c.clientId, carbG:g, coach:n}, function(r){
-    if (r && r.status === 'ok') { toast('✅ 已調整為 ' + r.carbG + 'g'); var el = document.getElementById('v' + i); if (el) { el.innerHTML = ''; viewData(i); } }
+    if (r && r.status === 'ok') { toast(Number(r.carbG) === 0 ? '✅ 已改為不加碳水' : '✅ 已調整為 ' + r.carbG + 'g'); var el = document.getElementById('v' + i); if (el) { el.innerHTML = ''; viewData(i); } }
     else toast((r && r.message) || '沒有成功，請再按一次');
   });
 }
