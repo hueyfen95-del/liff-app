@@ -790,6 +790,11 @@ window.openHealthForm = function() {
       </div>
     </div>
 
+    <!-- 2026-12-15 創辦人：昨天的餐點也要能記進去——開關打開後，下面三餐／點心的照片和記錄都記成昨天 -->
+    <div style="margin:2px 0 10px;text-align:center">
+      <button id="meal-yday-btn" onclick="toggleMealYday()" style="padding:7px 16px;border-radius:20px;border:1.5px dashed var(--border);background:var(--card);font-size:12.5px;font-weight:700;cursor:pointer;color:var(--text2)">🕐 補記昨天的餐點</button>
+    </div>
+
     <!-- ② 早餐 -->
     <div class="diet-step" id="diet-step-3" style="background:var(--bg);border-radius:12px;padding:11px 13px;margin-bottom:10px;border:0.5px solid var(--border)">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
@@ -3270,6 +3275,15 @@ var mealData={b:{c:0,p:0,f:0,n:0,ok:false},l:{c:0,p:0,f:0,n:0,ok:false},d:{c:0,p
 var mealEmojis={b:['🍳','🥚','☕','🫐','🥑'],d:['🥩','🐠','🥬','🍲','🐓']};
 var mealNames={b:'早餐',d:'晚餐'};
 var mealMacros={b:{c:5,p:20,f:35,adv:'碳水 5g（≤5%），早餐執行優秀！油脂充足。'},d:{c:8,p:32,f:40,adv:'晚餐碳水 8g。今日累計 22g，略超目標。明日補回。'}};
+window._mealDayOffset = 0;
+function toggleMealYday(){
+  window._mealDayOffset = window._mealDayOffset === -1 ? 0 : -1;
+  var b = document.getElementById('meal-yday-btn');
+  if (b) {
+    if (window._mealDayOffset === -1) { b.style.background = '#FEF3C7'; b.style.borderColor = '#F59E0B'; b.style.color = '#92400E'; b.textContent = '🕐 現在記的是「昨天」的餐點（再按一次改回今天）'; toast('好，接下來存的餐點都會記在昨天'); }
+    else { b.style.background = 'var(--card)'; b.style.borderColor = 'var(--border)'; b.style.color = 'var(--text2)'; b.textContent = '🕐 補記昨天的餐點'; toast('改回記錄今天'); }
+  }
+}
 function uploadMeal(m){
   // 記住是哪一餐，觸發檔案選擇（可拍照或選相簿/電腦照片）
   window._currentMeal = m;
@@ -5371,7 +5385,8 @@ function _exMorningAsk() { try { var tp = new Date(Date.now() + 8 * 3600000), h 
 function callAPI(params, callback) {
   if (params && params.action === 'addDailyRecord' && !params.exercise && typeof callback === 'function') { var _cbEx = callback; callback = function (d) { try { if (d && d.status === 'ok') _exMorningAsk(); } catch (eM) {} return _cbEx.apply(this, arguments); }; }
   if (params && params.action === 'addDailyRecord' && params.glucose && !params.glucoseWhen && _glucoseWhen) params.glucoseWhen = _glucoseWhen;
-  if (params && params.action === 'addDailyRecord' && params.ketone && !params.ketoneWhen && _ketoneWhen) params.ketoneWhen = _ketoneWhen; // 血酮也記空腹／飯後
+  if (params && params.action === 'addDailyRecord' && params.ketone && !params.ketoneWhen && _ketoneWhen) params.ketoneWhen = _ketoneWhen;
+  if (params && params.meal && (params.action === 'addDailyRecord' || params.action === 'saveMealPhoto') && params.dayOffset === undefined && window._mealDayOffset) params.dayOffset = window._mealDayOffset; // 2026-12-15 補記昨天的餐點：開關開著時，含餐別的儲存全部記成昨天 // 血酮也記空腹／飯後
   // 2026-08-17 新增：只要這個裝置已經登入過（CLIENT_TOKEN存在），每次呼叫都自動帶上clientToken，
   // 不用每個呼叫的地方自己加，後端才能驗證「這真的是本人在操作」。clientAuth本身不需要token
   // （本來就是拿來換token的），已經帶了clientToken的呼叫也不覆蓋。
