@@ -11063,6 +11063,8 @@ function mxCellPop(msg){
 <script>
 // 2026-11-18：每位客人的「採檢叮嚀」卡片。內容放在網站根目錄 pretest-客人編號.js，
 // 沒有這個檔案就不顯示；新增客人只要多放一個檔案，不用改這支程式。
+// 2026-12-15 資安修正：GitHub repo 是公開的，叮嚀卡檔案裡不可再寫客人真實姓名——
+// 檔案內一律用 {{NAME}} 佔位，顯示時由系統自動換成登入客人的姓名（畫面上看到的跟以前一樣）。
 function mxLoadPretest(){
   try{
     var cid = (typeof CLIENT_ID!=='undefined') ? CLIENT_ID : '';
@@ -11070,7 +11072,13 @@ function mxLoadPretest(){
     if(!cid || !card) return;
     function show(){
       var d = window.MX_PRETEST && window.MX_PRETEST[cid];
-      if(d){ document.getElementById('mx-pretest-body').innerHTML = d; card.style.display = 'block'; }
+      if(d){
+        try{
+          var nm = (typeof CLIENT_NAME!=='undefined' && CLIENT_NAME) ? escHtml(CLIENT_NAME) : '';
+          d = d.replace(/\{\{NAME\}\}/g, nm);
+        }catch(eNm){}
+        document.getElementById('mx-pretest-body').innerHTML = d; card.style.display = 'block';
+      }
     }
     if(window.MX_PRETEST && window.MX_PRETEST[cid]){ show(); return; }
     if(window['_mxPretestTried_'+cid]) return;
