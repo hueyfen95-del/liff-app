@@ -401,7 +401,9 @@ function loadUQ(){ api({action:'getUnknownQuestions'}).then(function(d){ UQ=((d&
       +(doc?'<span class="tag" style="background:#FEE2E2;color:#991B1B">🩺 問醫師'+(q.cost?'（已扣 '+q.cost+' 點）':'')+'</span>':'')
       +(q.pro&&!doc?'<span class="tag" style="background:#FCE7F3;color:#9D174D">💊 用藥／保健品</span>':'')
       +(q.notified?'<span class="tag" style="background:var(--g2);color:var(--g3)">✅ 已通知醫師 '+esc(q.notified)+'</span>':'')+(copied?'':'<button class="sm" style="margin-left:auto" onclick="uqDismiss('+i+',this)">✅ 已處理</button>')+'</div>'
-      +'<div class="txt">「'+esc(cleanQ(q.question))+'」'+(/^\s*【群組】/.test(q.question)?' <span class="tag">在群組問的</span>':'')+'</div>';
+      +'<div class="txt">「'+esc(cleanQ(q.question))+'」'+(/^\s*【群組】/.test(q.question)?' <span class="tag">在群組問的</span>':'')+'</div>'
+      +((q.ctx&&q.ctx.length>1)?'<div class="hint" style="background:#F3F4F6;color:#374151;font-size:12.5px;line-height:1.7">🗨 群組前後文（看得懂客人在問什麼）：<br>'+q.ctx.map(function(c){ return esc((c.t||'')+' '+(c.who||'')+(c.role?'（'+c.role+'）':'')+'：'+(c.text||c.type||''))+(c.ai?'<br><span style="color:#6B7280">↳ AI 當時回：'+esc(c.ai)+'</span>':''); }).join('<br>')+'</div>':'') // 2026-12-15 創辦人：只有一句看不懂——後端本來就有附前後文，補顯示出來
+      ;
     if (copied) {
       h+='<div class="hint" style="background:var(--g2);color:var(--g3)">'+esc(q.answer)+'</div><div class="row"><button class="pri" onclick="uqSendCopied('+i+',this)">💌 直接傳給客人並結案</button><button onclick="uqConfirm('+i+',this)">已經傳過了，確認結案</button></div>';
     } else if (proLock) {
