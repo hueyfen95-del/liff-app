@@ -237,10 +237,46 @@ var TPL = {
     '在 LINE 群組直接打「血酮 1.2」或拍照，小秘書就會幫你記好，很快的 📲'],
   other:['收到 😊 我幫你確認一下，晚點回覆你。','謝謝你告訴我，我們一起來調整 💪','好的，我已經幫你安排，有消息馬上跟你說。']
 };
+// 2026-12-15 創辦人：秘書端的小禮物選項也要跟吉祥物一樣有眼睛會眨眼——沿用客人 APP 的 mxFaceSvg 小臉
+function mxFaceSvg(type, size){
+  size = size || 36;
+  var body = {
+    star:   '<path d="M50 6 L61 38 L95 38 L68 58 L78 92 L50 72 L22 92 L32 58 L5 38 L39 38 Z" fill="#FDE047" stroke="#F59E0B" stroke-width="3" stroke-linejoin="round"/>',
+    flower: '<g fill="#F9A8D4" stroke="#EC4899" stroke-width="2.5"><circle cx="50" cy="18" r="15"/><circle cx="80" cy="40" r="15"/><circle cx="70" cy="76" r="15"/><circle cx="30" cy="76" r="15"/><circle cx="20" cy="40" r="15"/></g><circle cx="50" cy="52" r="24" fill="#FDE68A" stroke="#F59E0B" stroke-width="2.5"/>',
+    sprout: '<path d="M50 95 L50 55" stroke="#16A34A" stroke-width="5" stroke-linecap="round"/><path d="M50 60 C30 60 18 45 20 25 C40 25 52 40 50 60 Z" fill="#4ADE80" stroke="#16A34A" stroke-width="2.5"/><path d="M50 50 C70 50 82 35 80 15 C60 15 48 30 50 50 Z" fill="#86EFAC" stroke="#16A34A" stroke-width="2.5"/><circle cx="50" cy="50" r="22" fill="#BBF7D0" stroke="#16A34A" stroke-width="2.5"/>',
+    leaf:   '<path d="M15 85 C15 40 45 12 90 12 C90 58 60 88 15 85 Z" fill="#6EE7B7" stroke="#059669" stroke-width="3"/><path d="M20 82 C40 60 60 42 85 18" stroke="#059669" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+    sun:    '<g stroke="#F59E0B" stroke-width="5" stroke-linecap="round"><line x1="50" y1="4" x2="50" y2="16"/><line x1="50" y1="84" x2="50" y2="96"/><line x1="4" y1="50" x2="16" y2="50"/><line x1="84" y1="50" x2="96" y2="50"/><line x1="18" y1="18" x2="26" y2="26"/><line x1="74" y1="74" x2="82" y2="82"/><line x1="18" y1="82" x2="26" y2="74"/><line x1="74" y1="26" x2="82" y2="18"/></g><circle cx="50" cy="50" r="28" fill="#FDE047" stroke="#F59E0B" stroke-width="3"/>',
+    rain:   '<path d="M50 6 C62 30 82 44 82 64 A32 32 0 0 1 18 64 C18 44 38 30 50 6 Z" fill="#93C5FD" stroke="#2563EB" stroke-width="3"/>',
+    drumstick: '<ellipse cx="42" cy="48" rx="34" ry="28" fill="#F59E0B" stroke="#B45309" stroke-width="3"/><path d="M68 64 L88 84" stroke="#FDE68A" stroke-width="10" stroke-linecap="round"/><circle cx="91" cy="79" r="7" fill="#FDE68A" stroke="#D6D3D1" stroke-width="2"/><circle cx="83" cy="90" r="7" fill="#FDE68A" stroke="#D6D3D1" stroke-width="2"/><path d="M20 36 C28 26 40 24 50 28" stroke="#FBBF24" stroke-width="4" fill="none" stroke-linecap="round"/>',
+    egg: '<ellipse cx="50" cy="54" rx="32" ry="40" fill="#FFF7ED" stroke="#D6B98C" stroke-width="3"/><path d="M32 30 C36 22 42 18 48 18" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    butter: '<path d="M12 44 L46 28 L90 36 L58 54 Z" fill="#FDE68A" stroke="#D97706" stroke-width="3" stroke-linejoin="round"/><path d="M12 44 L58 54 L58 86 L12 76 Z" fill="#FCD34D" stroke="#D97706" stroke-width="3" stroke-linejoin="round"/><path d="M58 54 L90 36 L90 68 L58 86 Z" fill="#F59E0B" stroke="#D97706" stroke-width="3" stroke-linejoin="round"/>',
+    cheese: '<path d="M8 78 L92 78 L50 20 Z" fill="#FCD34D" stroke="#D97706" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="68" r="5" fill="#F59E0B"/><circle cx="70" cy="66" r="4" fill="#F59E0B"/><circle cx="50" cy="34" r="3" fill="#F59E0B"/>',
+    macadamia: '<circle cx="50" cy="52" r="36" fill="#D4A373" stroke="#92400E" stroke-width="3"/><path d="M28 36 C40 24 60 24 72 36" stroke="#FFF1DB" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    veggie: '<path d="M50 92 C20 92 8 65 14 40 C25 48 32 42 35 28 C45 35 52 20 50 8 C58 22 68 32 66 44 C74 38 84 46 86 40 C92 65 80 92 50 92 Z" fill="#4ADE80" stroke="#15803D" stroke-width="3" stroke-linejoin="round"/><path d="M50 90 L50 48" stroke="#15803D" stroke-width="3" stroke-linecap="round"/>',
+    avocado: '<path d="M50 6 C70 6 86 36 86 62 A36 36 0 0 1 14 62 C14 36 30 6 50 6 Z" fill="#65A30D" stroke="#365314" stroke-width="3"/><path d="M50 14 C66 14 78 40 78 62 A28 28 0 0 1 22 62 C22 40 34 14 50 14 Z" fill="#D9F99D"/><circle cx="50" cy="72" r="12" fill="#92400E"/>',
+    salmon: '<path d="M6 50 C24 20 70 20 84 50 C70 80 24 80 6 50 Z" fill="#FB923C" stroke="#C2410C" stroke-width="3"/><path d="M84 50 L98 34 L94 50 L98 66 Z" fill="#FB923C" stroke="#C2410C" stroke-width="3" stroke-linejoin="round"/><path d="M26 36 C40 46 40 54 26 64" stroke="#FED7AA" stroke-width="3" fill="none" stroke-linecap="round"/>'
+  }[type]; // 2026-11-22 創辦人：禮物多幾種——雞腿、雞蛋、奶油、起司、夏威夷果、青菜、酪梨、鮭魚（都會眨眼）
+  if (!body) return '';
+  var ey = (type === 'sprout' || type === 'flower') ? 50 : (type === 'rain' ? 62 : (type === 'leaf' ? 52 : 48));
+  var ex = type === 'leaf' ? 46 : 50, dx = type === 'rain' ? 9 : 11;
+  var _fp = {drumstick:[42,46,10], egg:[50,52,10], butter:[35,64,9], cheese:[50,58,8], macadamia:[50,52,11], veggie:[50,64,10], avocado:[50,42,9], salmon:[58,48,8]}[type]; if (_fp) { ex = _fp[0]; ey = _fp[1]; dx = _fp[2]; }
+  var mouthY = ey + 11;
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100" style="vertical-align:middle;overflow:visible">'
+    + body
+    + '<g class="mx-face-eyes" style="transform-origin:'+ex+'px '+ey+'px"><ellipse cx="'+(ex-dx)+'" cy="'+ey+'" rx="4.5" ry="5.5" fill="#1F2937"/><ellipse cx="'+(ex+dx)+'" cy="'+ey+'" rx="4.5" ry="5.5" fill="#1F2937"/><circle cx="'+(ex-dx+1.5)+'" cy="'+(ey-2)+'" r="1.6" fill="#fff"/><circle cx="'+(ex+dx+1.5)+'" cy="'+(ey-2)+'" r="1.6" fill="#fff"/></g>'
+    + '<circle cx="'+(ex-dx-6)+'" cy="'+(ey+6)+'" r="3.5" fill="#FB7185" opacity=".5"/><circle cx="'+(ex+dx+6)+'" cy="'+(ey+6)+'" r="3.5" fill="#FB7185" opacity=".5"/>'
+    + '<path d="M'+(ex-7)+' '+mouthY+' Q'+ex+' '+(mouthY+8)+' '+(ex+7)+' '+mouthY+'" stroke="#7C2D12" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
+    + '</svg>';
+}
+(function(){ if (document.getElementById('mx-face-style')) return; var st=document.createElement('style'); st.id='mx-face-style';
+  st.textContent='.mx-face-eyes{animation:mxFaceBlink 3.2s infinite}@keyframes mxFaceBlink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}@keyframes mxFaceFloat{0%{transform:translateY(0) rotate(-8deg);opacity:0}15%{opacity:1}100%{transform:translateY(-90px) rotate(8deg);opacity:0}}';
+  document.head.appendChild(st); })();
+var GF_FACE = { star: 'star', flower: 'flower', sprout: 'sprout', leaf: 'leaf', sunshine: 'sun' };
+function gfIcon(g){ try { var t = GF_FACE[g]; if (t && typeof mxFaceSvg === 'function') return '<span style="display:inline-block;vertical-align:-5px;margin-right:3px">' + mxFaceSvg(t, 20) + '</span>'; } catch (e) {} return ''; }
 var GIFTS=[['','不加'],['star','⭐ 星星'],['flower','🌸 花朵'],['sprout','🌱 新芽'],['leaf','🍃 新葉'],['sunshine','☀️ 陽光']];
 function replyBox(key, tplSet, defGift){
   var t = tplChips(key, tplSet, 0);
-  var g = GIFTS.map(function(x){ return '<span class="chip'+(x[0]===(defGift||'')?' on':'')+'" data-g="'+x[0]+'" onclick="pickGift(\''+key+'\',this)">'+x[1]+'</span>'; }).join('');
+  var g = GIFTS.map(function(x){ return '<span class="chip'+(x[0]===(defGift||'')?' on':'')+'" data-g="'+x[0]+'" onclick="pickGift(\''+key+'\',this)">'+(function(){ var fc = gfIcon(x[0]); return fc ? fc + x[1].replace(/^[^ ]+ /, '') : x[1]; })()+'</span>'; }).join('');
   return '<div class="chips">'+t+'</div><textarea id="ta-'+key+'" placeholder="點上面的句子，或自己打字"></textarea><div class="sub" style="margin:6px 0 0">附上小禮物（客人 APP 會跳出會眨眼的動畫）：</div><div class="chips" id="gf-'+key+'" data-g="'+(defGift||'')+'">'+g+'</div>';
 }
 // 2026-11-17 創辦人「多弄幾句給我選」：句子變多，一次顯示 4 句完整句子，按「🔄 換幾句」看下一批
