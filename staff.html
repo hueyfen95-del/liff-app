@@ -92,11 +92,13 @@ textarea{min-height:84px;resize:vertical}
   <div class="card" id="c-uv"><h2>🆕 新朋友待核實 <span class="badge" id="n-uv">…</span></h2>
     <div class="sub">在 APP 自己註冊的新朋友。確認是真人（對手機、打電話或問介紹單位）後：補全名、指定負責秘書、選陪跑狀態，按「核實完成」。不是真人就刪除。相關的紅字急件提醒會自動消失。</div>
     <div id="b-uv"><div class="empty">讀取中…</div></div></div>
-  <div class="card" id="c-grp"><h2>💬 群組裡等你回 <span class="badge" id="n-grp">…</span></h2>
-    <div class="sub">AI 在客人的陪跑群裡請真人處理的。請直接到那個 LINE 群組回覆，回了系統會自動記錄是誰、幾點回的。</div>
-    <div id="b-grp"><div class="empty">讀取中…</div></div></div>
-  <div class="card" id="c-ci"><h2>💌 客人在等你回 <span class="badge" id="n-ci">…</span></h2>
-    <div class="sub">心情不順、禮物請求、諮詢預約、進階服務、線上課程。回覆會送到客人 APP 的秘書訊息（鈴鐺亮紅點）。</div>
+  <!-- 2026-12-15 創辦人：群組等你回＋客人等你回合併成一張卡，系統紅字提醒（壓力大等）也在這裡直接回 -->
+  <div class="card" id="c-ci"><h2>💬 等你回 <span class="badge" id="n-grp">…</span><span class="badge" id="n-ci">…</span></h2>
+    <div class="sub">🔔 紅框＝系統提醒（壓力大等），直接在下面回；💬 LINE 群組的請到該群回覆；💌 APP 發來的在這裡回，送到客人 APP 鈴鐺。</div>
+    <div id="b-ci-ho"></div>
+    <div class="sub" style="margin-top:8px">💬 LINE 群組（到該群回覆）：</div>
+    <div id="b-grp"><div class="empty">讀取中…</div></div>
+    <div class="sub" style="margin-top:8px">💌 客人從 APP 發的（在這裡回）：</div>
     <div id="b-ci"><div class="empty">讀取中…</div></div></div>
   <div class="card" id="c-uq"><h2>❓ 客人問了答不出的問題 <span class="badge" id="n-uq">…</span></h2>
     <div class="sub">寫好答案按送出：會加進問答庫，並直接傳到客人 APP 的秘書訊息，這題就結案。也可以找部落格文章傳給他。</div>
@@ -329,6 +331,27 @@ function loadCI(){ api({action:'getClientInteractions'}).then(function(d){ CI=(d
     return '<div class="it" id="'+(it.src==='mood'?'it-M-':'it-N-')+it.row+'"><div class="meta">'+(it.src==='mood'?'<span class="wait'+((+it.waitHours||0)>=2?' hot':'')+'">'+waitTxt((+it.waitHours||0)*60)+'</span>':'')+'<span class="tag">'+esc(it.kind)+'</span><b>'+esc(it.name||it.clientId)+'</b><span>'+esc(it.time)+'</span>'+fileLink(it.clientId,it.name)+'<button class="sm" style="margin-left:auto" onclick="ciMark('+i+',this)">✅ 已處理</button></div><div class="txt">'+esc(it.content)+'</div>'
       + replyBox('ci'+i, set, it.noteType==='禮物請求'?'sprout':'')
       + '<div class="row"><button class="pri" onclick="ciSend('+i+',this)">💌 送出回覆</button><button onclick="ciMark('+i+',this)">已在 LINE 回了，標記完成</button></div></div>'; }).join('') : '<div class="empty">目前沒有 🎉</div>'; }); }
+// 2026-12-15 創辦人／秘書建議：壓力大等系統紅字提醒直接出現在「等你回」最上面，旁邊就能回訊息
+function hoCid(h){ var m = /C\d{4,5}/.exec(String(h.pendingClients||'')+' '+String(h.important||'')); return m ? m[0].toUpperCase() : ''; }
+function renderHoInCi(){
+  var box = document.getElementById('b-ci-ho'); if (!box) return;
+  var list = [];
+  (HO||[]).forEach(function(h,i){ if (String(h.fromSecretary||'').indexOf('系統') >= 0 && hoCid(h)) list.push(i); });
+  box.innerHTML = list.map(function(i){ var h = HO[i]; var cid = hoCid(h); var nm = (typeof NAMES === 'object' && NAMES[cid]) || '';
+    return '<div class="it" style="border:1.5px solid var(--red);border-radius:10px;padding:8px;margin-bottom:8px"><div class="meta"><span class="tag" style="background:#FEE2E2;color:#991B1B">🔔 系統提醒</span><b>'+esc(nm||cid)+'</b><span>'+esc(h.date||'')+'</span>'+fileLink(cid,nm)+'<button class="sm" style="margin-left:auto" onclick="hoAck('+i+',this)">✅ 已看過</button></div>'
+      +(h.important?'<div class="txt" style="color:var(--red);font-weight:700">⚠️ '+esc(h.important)+'</div>':'')
+      +(h.note?'<div class="txt">'+esc(h.note)+'</div>':'')
+      + replyBox('hoci'+i,'mood','')
+      + '<div class="row"><button class="pri" onclick="hoCiSend('+i+',this)">💌 傳關心給客人</button></div></div>';
+  }).join('');
+}
+function hoCiSend(i,btn){ var h = HO[i]; if (!h) return; var cid = hoCid(h); var r = readReply('hoci'+i); if (!r.text) { toast('先點一句或自己打字'); return; }
+  btn.disabled = true;
+  api({action:'sendGift', clientId: cid, giftType: r.gift||'message', message: '💛 秘書的關心：'+r.text, secretary: S.name}, true).then(function(d){
+    if (d.status !== 'ok') { btn.disabled = false; toast(d.message||'送出失敗'); return; }
+    toast('💌 已傳出'); api({action:'ackHandover', row: h.row, secretary: S.name}, true).then(function(){ loadHO(); });
+  });
+}
 function ciSend(i,btn){ var it=CI[i]; if(!it) return; var r=readReply('ci'+i); if(!r.text){ toast('先點一句或自己打字'); return; }
   var pre = it.src==='mood' ? '💛 秘書的關心：' : (it.noteType==='進階服務詢問' ? '🛍 服務介紹：' : (it.noteType==='禮物請求' ? '🌱 ' : (it.noteType==='線上課程註冊' ? '📚 線上課程：' : '🎫 諮詢預約回覆：')));
   btn.disabled=true; api({action:'sendGift', clientId:it.clientId, giftType:r.gift||'message', message:pre+r.text, secretary:S.name}, true).then(function(d){
@@ -362,7 +385,7 @@ function hoVisible(h){ var to=String(h.toSecretary||''); if(!to || /大家|全�
 function loadHO(){ api({action:'getHandover'}).then(function(d){ HO=((d&&d.items)||[]).filter(hoVisible).slice(0,30); setN('n-ho', HO.length);
   $('b-ho').innerHTML = HO.length ? HO.map(function(h,i){ return '<div class="it"><div class="meta"><b>'+esc(h.fromSecretary||'前一班')+'</b><span>'+esc(h.date)+'</span>'+(h.toSecretary?'<span class="tag">給 '+esc(h.toSecretary)+'</span>':'')+'</div>'
     + (h.important?'<div class="txt" style="color:var(--red);font-weight:700">⚠️ '+hoLink(h.important)+'</div>':'') + (h.pendingClients?'<div class="txt">👤 '+esc(h.pendingClients)+'</div>':'') + (h.note?'<div class="txt">'+hoLink(h.note)+'</div>':'')
-    + '<div class="row">'+(hoRef(h)?'<button class="goto" onclick="goRef(\''+hoRef(h)+'\')">👉 去處理</button>':'')+'<button class="sm" onclick="hoAck('+i+',this)">✅ 已看過</button></div></div>'; }).join('') : '<div class="empty">目前沒有 🎉</div>'; }); }
+    + '<div class="row">'+(hoRef(h)?'<button class="goto" onclick="goRef(\''+hoRef(h)+'\')">👉 去處理</button>':'')+'<button class="sm" onclick="hoAck('+i+',this)">✅ 已看過</button></div></div>'; }).join('') : '<div class="empty">目前沒有 🎉</div>'; renderHoInCi(); }); }
 // ── 🆕 新朋友待核實（2026-11-17）──
 var UV=[], UVS=[];
 function loadUV(){ api({action:'getUnverifiedClients'}).then(function(d){ UV=(d&&d.items)||[]; UVS=(d&&d.secretaries)||[]; setN('n-uv', UV.length, UV.length>0);
