@@ -16652,7 +16652,7 @@ function openCorpOverlay(){
     o.querySelector('#corp-ov-x').onclick = function(){ o.style.display = 'none'; };
   }
   o.style.display = 'flex';
-  corpLoadList();
+  if (CURRENT_USER && CURRENT_USER.role === '團體') corpLoadView(''); else corpLoadList();
 }
 function corpEsc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 function corpLoadList(){
@@ -16678,13 +16678,13 @@ function corpLoadView(nm){
     var ms = d.members||[], days = d.days||[], tot = d.total||0;
     var today = days.length?days[days.length-1]:{rec:0,keto:0};
     var care = ms.filter(function(x){return x.gap>=3;});
-    var h = '<div style="margin-bottom:10px"><a href="#" onclick="corpLoadList();return false" style="color:#2a6fb0;text-decoration:none">← 回團體列表</a></div>';
-    h += '<div style="font-size:17px;font-weight:700;margin-bottom:10px">🏢 '+corpEsc(nm)+'</div>';
+    var h = d.hr ? '' : '<div style="margin-bottom:10px"><a href="#" onclick="corpLoadList();return false" style="color:#2a6fb0;text-decoration:none">← 回團體列表</a></div>';
+    h += '<div style="font-size:17px;font-weight:700;margin-bottom:10px">🏢 '+corpEsc(d.corp||nm)+'</div>';
     h += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">';
     h += '<div style="background:#fff;border-radius:10px;padding:10px 16px"><div style="font-size:20px;font-weight:700">'+tot+'</div><div style="font-size:12px;color:#777">總人數</div></div>';
     h += '<div style="background:#fff;border-radius:10px;padding:10px 16px"><div style="font-size:20px;font-weight:700;color:#1d9e75">'+today.rec+'</div><div style="font-size:12px;color:#777">今日已記錄</div></div>';
     h += '<div style="background:#fff;border-radius:10px;padding:10px 16px"><div style="font-size:20px;font-weight:700;color:#e8743b">'+today.keto+'</div><div style="font-size:12px;color:#777">今日血酮達標(≥0.5)</div></div>';
-    h += '<div style="background:#fff;border-radius:10px;padding:10px 16px"><div style="font-size:20px;font-weight:700;color:'+(care.length?'#c0392b':'#999')+'">'+care.length+'</div><div style="font-size:12px;color:#777">3天以上沒記錄</div></div></div>';
+    if (!d.hr) h += '<div style="background:#fff;border-radius:10px;padding:10px 16px"><div style="font-size:20px;font-weight:700;color:'+(care.length?'#c0392b':'#999')+'">'+care.length+'</div><div style="font-size:12px;color:#777">3天以上沒記錄</div></div></div>';
     if (care.length) h += '<div style="background:#fdecea;border:1px solid #f5b7b1;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px">⚠️ 建議秘書私下關心：'+care.map(function(x){return corpEsc(x.name)+'（'+(x.gap>=999?'還沒記錄過':x.gap+'天沒記')+'）';}).join('、')+'</div>';
     h += '<div style="background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:12px"><div style="font-weight:700;font-size:13px;margin-bottom:8px">近14天　記錄人數(綠)與血酮達標人數(橘)</div><div style="display:flex;align-items:flex-end;gap:3px;height:90px">';
     var mx = 1; days.forEach(function(dd){ if (dd.rec>mx) mx=dd.rec; });
@@ -16693,9 +16693,10 @@ function corpLoadView(nm){
       h += '<div style="flex:1;display:flex;align-items:flex-end;gap:1px;height:85px" title="'+corpEsc(dd.date)+'：記錄'+dd.rec+'、達標'+dd.keto+'"><div style="flex:1;background:#1d9e75;height:'+Math.max(2,hr)+'px;border-radius:2px 2px 0 0"></div><div style="flex:1;background:#e8743b;height:'+Math.max(2,hk)+'px;border-radius:2px 2px 0 0"></div></div>';
     });
     h += '</div><div style="display:flex;justify-content:space-between;font-size:11px;color:#999"><span>'+corpEsc(days.length?days[0].date.slice(5):'')+'</span><span>'+corpEsc(days.length?days[days.length-1].date.slice(5):'')+'</span></div></div>';
-    h += '<div style="background:#fff;border-radius:10px;padding:12px 14px"><div style="font-weight:700;font-size:13px;margin-bottom:8px">成員名單（點名字看完整客人頁）</div>';
-    ms.sort(function(a,b){ return (b.today?1:0)-(a.today?1:0) || b.streak-a.streak; });
+    h += '<div style="background:#fff;border-radius:10px;padding:12px 14px"><div style="font-weight:700;font-size:13px;margin-bottom:8px">'+(d.hr?'今日完成記錄名單':'成員名單（點名字看完整客人頁）')+'</div>';
+    ms.sort(function(a,b){ return (b.today?1:0)-(a.today?1:0) || (b.streak||0)-(a.streak||0); });
     ms.forEach(function(x){
+      if (d.hr) { h += '<div style="padding:7px 4px;border-bottom:1px solid #f0f0f0;font-size:14px">'+corpEsc(x.name)+' ✅</div>'; return; }
       h += '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 4px;border-bottom:1px solid #f0f0f0;font-size:14px"><a href="#" onclick="document.getElementById(&#39;corp-ov&#39;).style.display=&#39;none&#39;;openClientDetail(&#39;'+corpEsc(x.cid)+'&#39;);return false" style="color:#2a6fb0;text-decoration:none;font-weight:600">'+corpEsc(x.name)+'</a><span style="font-size:12px;color:'+(x.today?'#1d9e75':(x.gap>=3?'#c0392b':'#999'))+'">'+(x.today?'✅ 今日已記錄｜連續 '+x.streak+' 天':(x.last?'最近 '+corpEsc(String(x.last).slice(5)):'還沒記錄過'))+'</span></div>';
     });
     h += '</div><div style="font-size:11px;color:#999;margin-top:10px">數據與 LINE 群戰報同一份（每日記錄表）。人數少於 5 人不顯示平均值，避免反推個人。</div>';
@@ -16704,7 +16705,7 @@ function corpLoadView(nm){
 }
 
 // ══ 2026-12-13 諧動頁入口：教練與管理者登入後，右下角出現「諧動學員」按鈕（同一個分頁開 xd-coach.html，沿用後台登入，不用再輸入諧動密碼）══
-setInterval(function(){ try { var _r = CURRENT_USER && CURRENT_USER.role; var _ok = !!ADMIN_TOKEN && ['教練','管理人','老闆','創始人'].indexOf(_r) >= 0; var _f = document.getElementById('xd-fab'); if (_ok) { if (!_f) { _f = document.createElement('a'); _f.id = 'xd-fab'; _f.href = '#xd'; _f.onclick = function(ev){ ev.preventDefault(); openXdOverlay(); return false; }; window.openXdOverlay = function(){ var o = document.getElementById('xd-ov'); if (!o) { o = document.createElement('div'); o.id = 'xd-ov'; o.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:1000;background:#fff;display:flex;flex-direction:column'; o.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#1d9e75;color:#fff;font-weight:700;font-size:15px"><span>🏋 諧動學員・上課登記</span><button id="xd-ov-x" style="background:#fff;color:#1d9e75;border:0;border-radius:14px;padding:6px 14px;font-weight:700;font-size:14px">✕ 回後台</button></div><iframe id="xd-ov-f" style="flex:1;border:0;width:100%"></iframe>'; document.body.appendChild(o); o.querySelector('#xd-ov-x').onclick = function(){ o.style.display = 'none'; }; } o.style.display = 'flex'; var fr = o.querySelector('#xd-ov-f'); fr.src = 'xd-coach.html?embed=1&t=' + Date.now(); }; _f.textContent = '🏋 諧動學員'; _f.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:900;background:#1d9e75;color:#fff;padding:10px 14px;border-radius:22px;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)'; document.body.appendChild(_f); } } else if (_f) { _f.remove(); } var _sx = document.getElementById('si-xd'); if (_sx) _sx.style.display = _ok ? '' : 'none'; var _sc = document.getElementById('si-corp'); if (_sc) _sc.style.display = (!!ADMIN_TOKEN && _r && _r !== '教練') ? '' : 'none'; } catch (e) {} }, 1500);
+setInterval(function(){ try { var _r = CURRENT_USER && CURRENT_USER.role; var _ok = !!ADMIN_TOKEN && ['教練','管理人','老闆','創始人'].indexOf(_r) >= 0; var _f = document.getElementById('xd-fab'); if (_ok) { if (!_f) { _f = document.createElement('a'); _f.id = 'xd-fab'; _f.href = '#xd'; _f.onclick = function(ev){ ev.preventDefault(); openXdOverlay(); return false; }; window.openXdOverlay = function(){ var o = document.getElementById('xd-ov'); if (!o) { o = document.createElement('div'); o.id = 'xd-ov'; o.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:1000;background:#fff;display:flex;flex-direction:column'; o.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#1d9e75;color:#fff;font-weight:700;font-size:15px"><span>🏋 諧動學員・上課登記</span><button id="xd-ov-x" style="background:#fff;color:#1d9e75;border:0;border-radius:14px;padding:6px 14px;font-weight:700;font-size:14px">✕ 回後台</button></div><iframe id="xd-ov-f" style="flex:1;border:0;width:100%"></iframe>'; document.body.appendChild(o); o.querySelector('#xd-ov-x').onclick = function(){ o.style.display = 'none'; }; } o.style.display = 'flex'; var fr = o.querySelector('#xd-ov-f'); fr.src = 'xd-coach.html?embed=1&t=' + Date.now(); }; _f.textContent = '🏋 諧動學員'; _f.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:900;background:#1d9e75;color:#fff;padding:10px 14px;border-radius:22px;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)'; document.body.appendChild(_f); } } else if (_f) { _f.remove(); } var _sx = document.getElementById('si-xd'); if (_sx) _sx.style.display = _ok ? '' : 'none'; var _sc = document.getElementById('si-corp'); if (_sc) _sc.style.display = (!!ADMIN_TOKEN && _r && _r !== '教練') ? '' : 'none'; if (!!ADMIN_TOKEN && _r === '團體') { var _co = document.getElementById('corp-ov'); if (!_co || _co.style.display === 'none') openCorpOverlay(); var _cx = document.getElementById('corp-ov-x'); if (_cx && _cx.textContent.indexOf('登出') < 0) { _cx.textContent = '登出'; _cx.onclick = doLogout; } } } catch (e) {} }, 1500);
 </script>
 </body>
 </html>
