@@ -8266,7 +8266,7 @@ window._xdView = { id: '', info: null };
 function xdLoadView(id){
   window._xdView = { id: id, info: null };
   adminAPI({action:'getXdClientView', clientId:id}, function(d){
-    if(d && d.status === 'ok' && window._xdView.id === id){ window._xdView.info = d.info || null; window._xdView.trend = d.trend || null; xdPatch(); }
+    if(d && d.status === 'ok' && window._xdView.id === id){ window._xdView.info = d.info || null; window._xdView.trend = d.trend || null; window._xdView.exVol = d.exVol || null; window._xdView.plan = d.planMoves || null; xdPatch(); }
   });
 }
 function xdExCell(r, dt){
@@ -8376,7 +8376,7 @@ function xdPatch(){
       + ((window._xdView && window._xdView.exVol && window._xdView.exVol.text) ? ' ｜運動量（教練設定）：' + escH(window._xdView.exVol.text) + '（' + escH(window._xdView.exVol.by || '') + '）' : ' ｜運動量：教練尚未設定'))
       + '<br>最近上課：'+escH(recent)
       + (X.next ? '｜下次：'+escH(X.next.date)+(X.next.time ? ' '+escH(X.next.time) : '') : '');
-    b.innerHTML += '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="ai-btn gray" style="font-size:11px;padding:5px 10px" onclick="xdAdjCarb()">✎ 調整運動日加碳水</button><button class="ai-btn gray" style="font-size:11px;padding:5px 10px" onclick="xdSetLow()">✎ 血酮下限</button></div>' + xdTrendHtml(window._xdView.trend, escH);
+    b.innerHTML += '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="ai-btn gray" style="font-size:11px;padding:5px 10px" onclick="xdAdjCarb()">✎ 調整運動日加碳水</button><button class="ai-btn gray" style="font-size:11px;padding:5px 10px" onclick="xdSetLow()">✎ 血酮下限</button></div>' + ((window._xdView.plan && window._xdView.plan.moves) ? '<div style="margin-top:6px;font-weight:700">🏋 課表 '+escH(window._xdView.plan.plan)+'｜全身性訓練</div><div style="font-size:12px">'+window._xdView.plan.moves.map(function(mv){return escH(mv.n)+'、'+escH(mv.name)+'（'+escH(mv.part)+(mv.sets?'；'+escH(mv.sets)+(mv.reps?'×'+escH(mv.reps):''):'')+'）';}).join('<br>')+'</div>' : '') + xdTrendHtml(window._xdView.trend, escH);
     body.insertBefore(b, body.firstChild);
   } catch (e) {}
 }
