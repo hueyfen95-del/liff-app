@@ -599,7 +599,8 @@ window.openHealthForm = function() {
       </div>
     </div>
     <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px">常用功能</div>
-    <div class="quick-grid">
+    <div id="qg-corp" onclick="goPage('corp','團體')" style="display:none;background:var(--g2);border:1px solid var(--g);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;font-size:17px;font-weight:700;color:var(--g)"><span id="qg-corp-l">🏢 團體</span><span style="float:right">›</span></div>
+      <div class="quick-grid">
       <div class="qg" onclick="goPage('record','每日記錄')"><i class="ti ti-camera"></i><div class="qg-l">每日記錄</div></div>
       <div class="qg" onclick="goPage('trend','健康趨勢')"><i class="ti ti-trending-up"></i><div class="qg-l">健康趨勢</div></div>
       <div class="qg" onclick="goPage('food','外食指南')"><i class="ti ti-tools-kitchen-2"></i><div class="qg-l">外食指南</div><div class="qg-n">NEW</div></div>
@@ -1687,6 +1688,17 @@ window.openHealthForm = function() {
   </div>
 </div>
 <!-- ══ IRCT 預約流程 ══ -->
+<div class="page" id="p-corp">
+<div style="padding:14px">
+<div id="corp-name" style="font-size:19px;font-weight:700;margin-bottom:12px"></div>
+<div class="qg" style="padding:16px;margin-bottom:10px;text-align:left" onclick="goPage('record','每日記錄')"><div style="font-size:17px;font-weight:700">📝 今日記錄</div><div style="font-size:14px;color:var(--text2);margin-top:4px">填血酮、血糖、體重、血壓。只有你看得到。</div></div>
+<div class="qg" style="padding:16px;margin-bottom:10px;text-align:left" onclick="goPage('trend','健康趨勢')"><div style="font-size:17px;font-weight:700">📈 我的趨勢</div></div>
+<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px">
+<div style="font-size:17px;font-weight:700;margin-bottom:8px">📅 預約講解</div>
+<div id="corp-book-body" style="font-size:15px"></div>
+</div>
+</div>
+</div>
 <div class="page" id="p-booking">
   <div style="padding:0">
     <div style="background:linear-gradient(135deg,#085041,var(--g));color:#fff;padding:13px 16px">
@@ -2781,6 +2793,7 @@ function loadMyRewards(){
   });
 }
 function goPage(id,title){
+  if (id === 'corp' && typeof loadMyCorp === 'function') setTimeout(function () { loadMyCorp(99); }, 50);
   if(id==='irct' && typeof mxLoadPretest==='function') setTimeout(mxLoadPretest,50);
   if(id==='food' && typeof loadKetoRestaurants==='function') setTimeout(loadKetoRestaurants,150);
   if(id==='food' && typeof fCatsCheckEnd==='function') setTimeout(fCatsCheckEnd,150);
@@ -11122,6 +11135,81 @@ function mxLoadPretest(){
     }, 300);
   } catch (e0) {}
 })();
+</script>
+<script>
+/* 2026-12-17 團體資料夾：今日記錄、趨勢、預約講解 */
+var CORP_INFO = null, CORP_PICK = null;
+function loadMyCorp(tries) {
+  tries = tries || 0;
+  if (typeof CLIENT_ID === 'undefined' || !CLIENT_ID) { if (tries < 30) setTimeout(function () { loadMyCorp(tries + 1); }, 1500); return; }
+  callAPI({ action: 'corpHome', clientId: CLIENT_ID }, function (d) {
+    if (!(d && d.status === 'ok')) return;
+    CORP_INFO = d;
+    var b = document.getElementById('qg-corp');
+    if (b) {
+      if (d.corp) { b.style.display = 'block'; document.getElementById('qg-corp-l').textContent = '🏢 ' + d.corp + ' 團體'; }
+      else b.style.display = 'none';
+    }
+    renderCorp();
+  });
+}
+function corpDayLabel(s) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  if (!m) return s;
+  var w = ['日', '一', '二', '三', '四', '五', '六'][new Date(+m[1], +m[2] - 1, +m[3]).getDay()];
+  return (+m[2]) + '月' + (+m[3]) + '日（' + w + '）';
+}
+function renderCorp() {
+  var d = CORP_INFO, box = document.getElementById('corp-book-body');
+  if (!box) return;
+  var nm = document.getElementById('corp-name');
+  if (nm) nm.textContent = d && d.corp ? d.corp : '';
+  box.innerHTML = '';
+  var mk = function (tag, txt, css) { var e = document.createElement(tag); if (txt) e.textContent = txt; if (css) e.style.cssText = css; return e; };
+  if (!d || !d.corp) { box.appendChild(mk('div', '你還沒加入團體。')); return; }
+  if (d.mine) {
+    box.appendChild(mk('div', '你已預約', 'color:var(--text2);margin-bottom:4px'));
+    box.appendChild(mk('div', corpDayLabel(d.mine.date) + ' ' + d.mine.time, 'font-size:20px;font-weight:700;color:var(--g);margin-bottom:10px'));
+    box.appendChild(mk('div', '請準時到。要改時間，先取消再選。', 'color:var(--text2);margin-bottom:10px'));
+    var cb = mk('button', '取消預約', 'padding:12px 18px;font-size:16px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text)');
+    cb.onclick = function () { cb.disabled = true; callAPI({ action: 'corpBook', op: 'cancel', clientId: CLIENT_ID }, function () { toast('已取消預約'); loadMyCorp(99); }); };
+    box.appendChild(cb);
+    return;
+  }
+  var sl = d.slots || [];
+  if (!sl.length) { box.appendChild(mk('div', '還沒開放預約。開放時，群裡會通知你。', 'color:var(--text2)')); return; }
+  if (CORP_PICK) {
+    box.appendChild(mk('div', '要預約這個時間嗎？', 'color:var(--text2);margin-bottom:4px'));
+    box.appendChild(mk('div', corpDayLabel(CORP_PICK.date) + ' ' + CORP_PICK.time, 'font-size:20px;font-weight:700;color:var(--g);margin-bottom:10px'));
+    var ok = mk('button', '確定預約', 'padding:12px 20px;font-size:17px;font-weight:700;border-radius:10px;border:none;background:var(--g);color:#fff;margin-right:8px');
+    ok.onclick = function () {
+      ok.disabled = true; var p = CORP_PICK;
+      callAPI({ action: 'corpBook', op: 'book', clientId: CLIENT_ID, date: p.date, time: p.time }, function (r) {
+        CORP_PICK = null;
+        if (r && r.status === 'ok') toast('✅ 已預約 ' + p.time); else toast('⚠️ ' + ((r && r.message) || '預約失敗，請再試'));
+        loadMyCorp(99);
+      });
+    };
+    var no = mk('button', '重選', 'padding:12px 18px;font-size:16px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text)');
+    no.onclick = function () { CORP_PICK = null; renderCorp(); };
+    box.appendChild(ok); box.appendChild(no);
+    return;
+  }
+  box.appendChild(mk('div', '點一個時間：', 'color:var(--text2);margin-bottom:8px'));
+  var last = '', row = null;
+  sl.forEach(function (s) {
+    if (s.date !== last) {
+      last = s.date;
+      box.appendChild(mk('div', corpDayLabel(s.date), 'font-weight:700;margin:12px 0 6px'));
+      row = mk('div', '', 'display:flex;flex-wrap:wrap;gap:8px');
+      box.appendChild(row);
+    }
+    var b = mk('button', s.time, 'padding:11px 14px;font-size:16px;border-radius:10px;border:1px solid var(--g);background:var(--card);color:var(--g);font-weight:600');
+    b.onclick = function () { CORP_PICK = { date: s.date, time: s.time }; renderCorp(); };
+    row.appendChild(b);
+  });
+}
+document.addEventListener('DOMContentLoaded', function () { setTimeout(function () { loadMyCorp(0); }, 2200); });
 </script>
 </body>
 </html>
