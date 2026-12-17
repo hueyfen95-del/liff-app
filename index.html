@@ -11106,5 +11106,22 @@ function mxLoadPretest(){
   }catch(e){}
 }
 </script>
+<script>
+(function () {
+  /* 2026-12-17 群組「今日記錄」卡按鈕：LIFF 網址加 go=record → 登入完成後直接跳到每日記錄頁 */
+  try {
+    var qs = location.search || '';
+    try { qs += ' ' + decodeURIComponent(new URLSearchParams(location.search).get('liff.state') || ''); } catch (e1) {}
+    if (!/[?&]go=record(&|$|\s)/.test(qs)) return;
+    var n = 0, iv = setInterval(function () {
+      n++;
+      try {
+        if (localStorage.getItem('mx_client_id') && typeof goPage === 'function' && document.getElementById('p-record')) { goPage('record', '每日記錄'); clearInterval(iv); }
+      } catch (e2) {}
+      if (n > 60) clearInterval(iv);
+    }, 300);
+  } catch (e0) {}
+})();
+</script>
 </body>
 </html>
