@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>員工報名</title>
+<style>
+body{margin:0;background:#f4faf7;font-family:-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#222}
+.w{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;color:#0F6E56;margin:8px 0 4px}
+.co{font-size:18px;font-weight:700;margin:0 0 14px}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+label{display:block;font-size:18px;font-weight:700;margin:14px 0 6px}
+input[type=text],input[type=tel]{width:100%;box-sizing:border-box;font-size:20px;padding:12px;border:1.5px solid #bcd;border-radius:10px}
+.h{font-size:14px;color:#666;margin-top:4px}
+.ck{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:16px;line-height:1.5}
+.ck input{width:24px;height:24px;flex:none;margin-top:2px}
+button{width:100%;margin-top:18px;font-size:20px;font-weight:700;color:#fff;background:#0F6E56;border:0;border-radius:12px;padding:14px}
+button:disabled{opacity:.5}
+.msg{margin-top:14px;font-size:18px;line-height:1.5}
+.err{color:#b42318}.ok{color:#0F6E56;font-weight:700}
+.hp{position:absolute;left:-9999px}
+</style></head><body><div class="w">
+<h1>愛自己・保護粒線體</h1>
+<p class="co" id="co"></p>
+<div class="card" id="card">
+<label for="n">姓名</label><input type="text" id="n" autocomplete="name">
+<label for="p">私人手機</label><input type="tel" id="p" autocomplete="tel">
+<label for="l">LINE ID</label><input type="text" id="l" autocapitalize="off" autocorrect="off">
+<div class="h">LINE 的「主頁」→右上角設定→個人檔案→ID</div>
+<input class="hp" type="text" id="w" tabindex="-1" autocomplete="off">
+<label class="ck"><input type="checkbox" id="c"><span>我同意元代謝秘書用這支手機或 LINE 聯絡我。資料只用在健康記錄，不會給公司。</span></label>
+<button id="b">送出</button>
+<div class="msg" id="m"></div>
+</div></div>
+<script>
+var Q=new URLSearchParams(location.search),C=Q.get('c')||'',K=Q.get('k')||'',API=null,$=function(i){return document.getElementById(i)};
+$('co').textContent=C?C+' 員工報名':'';
+function say(t,cls){var m=$('m');m.textContent=t;m.className='msg '+(cls||'')}
+if(!C||!K){say('連結不完整，請向公司窗口再要一次連結','err');$('b').disabled=true}
+fetch('index.html',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/API_URL\s*=\s*['"]([^'"]+)['"]/);if(m)API=m[1]}).catch(function(){});
+$('b').onclick=function(){
+  var n=$('n').value.trim(),p=$('p').value.trim(),l=$('l').value.trim();
+  if(!n){say('請填姓名','err');return}
+  if(p.replace(/\D/g,'').length<8){say('手機號碼不正確','err');return}
+  if(!l){say('請填 LINE ID','err');return}
+  if(!$('c').checked){say('請先勾選同意','err');return}
+  if(!API){say('網路還沒準備好，請 3 秒後再按一次','err');return}
+  $('b').disabled=true;say('送出中…');
+  fetch(API,{method:'POST',body:JSON.stringify({action:'corpPreReg',corp:C,k:K,name:n,phone:p,lineId:l,consent:true,website:$('w').value})})
+  .then(function(r){return r.json()}).then(function(d){
+    if(d&&d.status==='ok'){$('card').innerHTML='<div class="msg ok">✅ 收到了！<br>秘書會加你的 LINE，請留意邀請。</div>'}
+    else{say((d&&d.message)||'送出失敗，請再試一次','err');$('b').disabled=false}
+  }).catch(function(){say('網路不穩，請再按一次送出','err');$('b').disabled=false});
+};
+</script></body></html>
