@@ -241,3 +241,18 @@
   function boot() { try { hook(); addNav(); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+
+/* 2026-12-19 創辦人：秘書看不懂右上角「A 140%」是什麼 → 按鈕字改成「字體 140%」（這顆是放大字體：100% → 120% → 140%，記在這支手機） */
+(function () {
+  var ob = null;
+  function fx() {
+    var b = document.getElementById('mx-font-btn');
+    if (!b) return false;
+    var w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), nd;
+    while ((nd = w.nextNode())) { if (/^\s*A(\s|$)/.test(nd.nodeValue)) { nd.nodeValue = nd.nodeValue.replace(/^(\s*)A/, '$1字體'); break; } }
+    if (!b.getAttribute('data-fx')) { b.setAttribute('data-fx', '1'); b.title = '放大字體：點一下換大小（100% → 120% → 140%，記在這支手機）'; }
+    if (!ob) { ob = new MutationObserver(fx); ob.observe(b, { childList: true, characterData: true, subtree: true }); }
+    return true;
+  }
+  if (!fx()) { var n = 0, iv = setInterval(function () { if (fx() || ++n > 40) clearInterval(iv); }, 300); }
+})();
