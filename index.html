@@ -609,7 +609,7 @@ window.openHealthForm = function() {
 </div>
 <script>
 function dzOpen(u){try{if(window.liff&&liff.openWindow){liff.openWindow({url:u,external:true});return;}}catch(e){}window.open(u,'_blank');}
-(function(){try{var d=new Date(Date.now()+8*3600000).toISOString().slice(0,10);if(d==='2026-12-22'){var b=document.getElementById('dz-banner');if(b)b.style.display='block';}}catch(e){}})();
+(function(){try{var d=new Date(Date.now()+8*3600000).toISOString().slice(0,10);if(d==='2026-12-22'){var b=document.getElementById('dz-banner');if(b){b.style.display='block';var sc=document.getElementById('stress-card-home');if(sc&&sc.parentNode)sc.parentNode.insertBefore(b,sc);}}}catch(e){}})();
 </script>
 <div id="qg-corp" onclick="goPage('corp','團體')" style="display:none;background:var(--g2);border:1px solid var(--g);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;font-size:17px;font-weight:700;color:var(--g)"><span id="qg-corp-l">🏢 團體</span><span style="float:right">›</span></div>
       <div class="quick-grid">
