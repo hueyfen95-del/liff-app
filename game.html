@@ -1996,7 +1996,7 @@ function cardSvg(title, sub, date){
 function shareCard(title, sub){ lineSheet(title, sub); }
 /* 分享到 LINE 的樣子：照片＋底下「體驗小遊戲」按鈕 */
 function lineSheet(title, sub, date){
-  openSheet(`<h3 id="shT">📤 分享到 LINE</h3><p class="tiny" style="margin:0 0 8px">朋友在 LINE 會看到這樣：</p><div class="lmsg"><div class="lpic">${cardSvg(title, sub, date)}</div><div class="lbody"><b>王小美在健康前進地圖往前走了！</b><button class="lbtn" id="tryBtn">🎮 我也來玩玩看（體驗版）</button></div></div><button class="cbtn line" id="shLine" style="margin-top:14px">選 LINE 好友送出</button><button class="cbtn soft" id="shSave">存到手機相簿</button>`, false);
+  openSheet(`<h3 id="shT">📤 分享到 LINE</h3><p class="tiny" style="margin:0 0 8px">朋友在 LINE 會看到這樣：</p><div class="lmsg"><div class="lpic">${cardSvg(title, sub, date)}</div><div class="lbody"><b>${E(HM.name)}在健康前進地圖往前走了！</b><button class="lbtn" id="tryBtn">🎮 我也來玩玩看（體驗版）</button></div></div><button class="cbtn line" id="shLine" style="margin-top:14px">選 LINE 好友送出</button><button class="cbtn soft" id="shSave">存到手機相簿</button>`, false);
   $('shLine').onclick = ()=>toast('正式版：直接選 LINE 好友或群組送出');
   $('shSave').onclick = ()=>toast('正式版：圖片存到手機相簿');
   $('tryBtn').onclick = ()=>{ closeSheet(); setTrial(true); };
@@ -2603,7 +2603,7 @@ function openSim(){
 const SKIPW = (()=>{ try { const k = LS.getItem('hmWalkDay')===TODAY; LS.setItem('hmWalkDay', TODAY); return k && tourDone(); } catch(e){ return false; } })();
 function introSeen(){ try { return !!LS.getItem('hmIntro1'); } catch(e){ return false; } }
 function startExtras(){ if (HM.miss) tipCard('有些資料暫時讀不到，等一下再打開看看。<br>現在一樣可以記錄。', true); if (AWAY>=7) setTimeout(()=>{ closeSheet(); welcomeBack(); }, 900); else if (HM.hello) setTimeout(()=>toast(HM.hello), 700); }
-{ const wn = document.querySelector('.who b'); if (wn) wn.textContent = HM.name; }
+{ const wd = document.querySelector('.who'); if (wd){ wd.hidden = false; const wn = wd.querySelector('b'); if (wn) wn.textContent = HM.name; const ws = wd.querySelector('#stageTxt'); if (ws) ws.hidden = true; } } /* 2026-12-22 創辦人：地圖上要看得到自己的名字 */
 
 applyAssets(); refreshAv(); drawMap(); refresh(); renderComp(); renderRt(); updGem(); renderHud();
 /* 打開 APP：人物先從起點走到現在的位置，再跳出今日任務（半版，地圖還看得到） */
