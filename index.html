@@ -2,6 +2,11 @@
 <html lang="zh-TW">
 <head>
 <script>(function(){try{var s=new URLSearchParams(location.search).get('liff.state');if(s&&s.indexOf('/rec.html')===0){var x=new XMLHttpRequest();x.open('GET','rec.html?_='+Date.now(),false);x.send();if(x.status===200&&x.responseText){window.stop();document.open();document.write(x.responseText);document.close();}}}catch(e){}})();</script>
+<script>/* 2026-12-22 遊戲版試玩：網址帶 go=game → 認得是誰就直接到 game.html；還沒登入先走原本的登入，登入完自動過去 */
+(function(){try{var q=location.search||'';try{q+=' '+decodeURIComponent(new URLSearchParams(q).get('liff.state')||'')}catch(e1){}
+if(/[?&]go=game(&|\s|$)/.test(q))sessionStorage.setItem('mx_go_game','1');if(sessionStorage.getItem('mx_go_game')!=='1')return;
+var f=function(){try{if(localStorage.getItem('mx_client_id')&&localStorage.getItem('mx_client_token')){sessionStorage.removeItem('mx_go_game');location.replace('game.html');return true}}catch(e2){}return false};
+if(!f()){var n=0,iv=setInterval(function(){if(f()||++n>2400)clearInterval(iv)},500)}}catch(e){}})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>元代謝健康管理 LIFF 前台 v9-garden-note</title>
@@ -347,6 +352,9 @@ window.openHealthForm = function() {
 
 <!-- ══ 首頁 ══ -->
 <div class="page on" id="p-home">
+  <!-- 2026-12-22 遊戲版試玩：只有這支手機打開過遊戲版的人才看得到，方便換來換去 -->
+  <button id="mx-to-game" onclick="location.href='game.html'" style="display:none;width:calc(100% - 28px);margin:12px 14px 0;padding:14px;border:0;border-radius:14px;background:#FFE2B8;color:#5A3E00;font-size:17px;font-weight:800;cursor:pointer">🗺 換到遊戲版</button>
+  <script>try{if(localStorage.getItem('mx_ui_trial')==='1')document.getElementById('mx-to-game').style.display='block'}catch(e){}</script>
   <div class="home-hd" style="position:relative">
     <!-- 2026-08-27補回：右上角的新手導覽小按鈕。早前把導覽改成「第一次登入自動顯示」時這顆被
          拿掉了，但她明確說過之後還是要留著讓客人隨時能重看（「只是第一次要先引導他的眼光，之後
