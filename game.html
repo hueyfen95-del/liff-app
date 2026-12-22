@@ -2197,7 +2197,7 @@ try { new MutationObserver(()=>document.body.classList.toggle('inscene', !$('sce
 /* ===== 一進來先說明這是什麼 ===== */
 function showIntro(done){
   const d = document.createElement('div'); d.className = 'intro'; d.setAttribute('role','dialog'); d.setAttribute('aria-labelledby','inT');
-  d.innerHTML = `<div class="card"><img src="${MASC}" alt=""><h2 id="inT">歡迎來到健康前進地圖</h2><ul>
+  d.innerHTML = `<div class="card"><img src="${MASC}" alt=""><h2 id="inT">你回到原廠設定了嗎？</h2><ul>
     <li><b>🚶</b><span>這是你的健康旅程，<br>路上這個人物就是你。</span></li>
     <li><b>⭐</b><span>複測每進步一項，<br>人物就往前走一格。</span></li>
     <li><b>🪙</b><span>打卡會真的存進你的記錄，<br>還能拿健康幣種花、養寵物。</span></li>
@@ -2234,12 +2234,12 @@ function rpgIntro(done){
     { t:'每次檢測有進步，\n你就往前走一格。', html:()=>`<div class="rp-scn"><div class="rp-road">${[0,1,2,3,4].map(k=>`<img class="rp-st" data-k="${k}" src="${ASSET['stone-lock']||''}" alt="" style="left:${4+k*19}%">`).join('')}<svg class="rp-hop" id="rpgHop" viewBox="0 0 60 100" style="left:2%"></svg></div><span class="rp-tag" style="left:4px;top:0">例如：腰圍變小 ⭐</span></div>`,
       go:()=>{ const h = $('rpgHop'); if (h) person(h); [0,1,2,3,4].forEach(k=>later(()=>{ const s = st.querySelector(`.rp-st[data-k="${k}"]`); if (s && ASSET['stone-done']) s.src = ASSET['stone-done']; if (h){ h.style.left = (4 + k*19) + '%'; h.classList.remove('rp-up'); void h.getBoundingClientRect(); h.classList.add('rp-up'); } sfx('hop'); }, 400 + k*700)); } },
     { t:'走到「代謝甜蜜點」，\n就能打開寶箱、拿獎盃！', html:()=>`<div class="rp-scn"><div class="rp-glow"></div><div class="rp-ground"></div>${img('chest','rp-chest','寶箱') || '<div class="rp-chest" style="font-size:90px;text-align:center">🎁</div>'}${img('trophy-gold','rp-trophy','獎盃')}</div>`, go:()=>later(()=>sfx('yay'), 600) },
-    { t:'投資健康，就是投資未來的自己。\n我們出發吧！', html:()=>`<div class="rp-scn" style="display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="rp-title" style="cursor:default"><img src="${MASC}" alt=""><h2 style="margin-top:4px">投資健康・存健康</h2></div><button class="rp-start" id="rpgGo">開始冒險 ▶</button></div>`, go:()=>{ const b = $('rpgGo'); if (b) b.onclick = e=>{ e.stopPropagation(); end(); }; } }
+    { t:'一步一步，回到身體的原廠設定。\n我們出發吧！', html:()=>`<div class="rp-scn" style="display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="rp-title" style="cursor:default"><img src="${MASC}" alt=""><h2 style="margin-top:4px">你回到原廠設定了嗎？</h2></div><button class="rp-start" id="rpgGo">開始冒險 ▶</button></div>`, go:()=>{ const b = $('rpgGo'); if (b) b.onclick = e=>{ e.stopPropagation(); end(); }; } }
   ];
   function show(i){ clear(); if (ASSET['map-bg']) R.style.backgroundImage = 'url(' + ASSET['map-bg'] + ')'; si = i; const sc = S[i]; st.innerHTML = sc.html(); dlg.hidden = false; say(sc.t); try { sc.go(); } catch(e){} sfx('page'); }
   function end(){ if (ended) return; ended = true; clear(); try { LS.setItem('hmRpg1','1'); } catch(e){} R.style.transition = 'opacity .5s'; R.style.opacity = '0'; setTimeout(()=>{ R.remove(); if (done) done(); }, 480); }
   function next(){ if (typing){ clearInterval(typing); typing = null; tx.textContent = full; nx.style.visibility = ''; return; } if (si >= S.length - 1) return end(); show(si + 1); }
-  st.innerHTML = `<div class="rp-title" id="rpgTitle"><img src="${MASC}" alt=""><h1>健康前進地圖</h1><h2>～ 投資健康・存健康 ～</h2><div class="rp-tap">▶ 點一下開始</div></div>`;
+  st.innerHTML = `<div class="rp-title" id="rpgTitle"><img src="${MASC}" alt=""><h1>健康前進地圖</h1><h2>你回到原廠設定了嗎？</h2><div class="rp-tap">▶ 點一下開始</div></div>`;
   R.querySelector('#rpgSkip').onclick = e=>{ e.stopPropagation(); end(); };
   R.addEventListener('click', ()=>{ try { sndInit(); if (SND.ctx && SND.ctx.state === 'suspended') SND.ctx.resume(); } catch(e){} if (si < 0) show(0); else next(); });
   R.tabIndex = -1; try { R.focus(); } catch(e){}
@@ -2372,14 +2372,14 @@ const markD = k => { const t = DAILY.find(x=>x.k===k) || WEEK.find(x=>x.k===k); 
 let RECDAYS = WK.filter(o=>o.day>=MONDAY && ['ketone','ketoneP','weight','waist','glucose','glucoseP','carbs','ex','sr','bpS'].some(f=>HM.num(o.x[f])!==null)).map(o=>o.day);
 function markRec(){ if (!RECDAYS.includes(TODAY)) RECDAYS.push(TODAY); const t = WEEK[0]; if (t.st==='go'){ t.n = Math.min(t.m, RECDAYS.length); if (t.n>=t.m) t.st = 'claim'; } }
 
-/* ---- 遊戲存檔（健康幣、花園、造型存在這支手機；健康記錄存在元代謝系統） ---- */
+/* ---- 遊戲存檔（這支手機留一份，也同步到元代謝系統，換手機、平板都一樣） ---- */
 let LASTSAVE = '';
 function persist(){
-  const o = {v:1, day:TODAY, mon:MONDAY, S, GEM, GLOG:GLOG.slice(-60), OWN:[...OWN], DECOR, BAG, KET, dGot, SIGNDAY, ACT, MS:MS.map(m=>!!m.got), CHK, SHOW, PHOTOS:PHOTOS.slice(-30), CDONE:COURSES.filter(c=>c.done).map(c=>c.url),
+  const o = {v:1, first:FIRST, day:TODAY, mon:MONDAY, S, GEM, GLOG:GLOG.slice(-60), OWN:[...OWN], DECOR, BAG, KET, dGot, SIGNDAY, ACT, MS:MS.map(m=>!!m.got), CHK, SHOW, PHOTOS:PHOTOS.slice(-30), CDONE:COURSES.filter(c=>c.done).map(c=>c.url),
     DAILY:DAILY.map(t=>[t.k,t.n,t.st]), WEEK:WEEK.map(t=>[t.k,t.n,t.st]), SQ:SIDEQ.map(q=>({n:q.n, got:!!q.got, last:q.last||'', hist:q.form.hist})), BD:BADGES.map(b=>b[2]), MY:MYSUP, GYM:GYM.done, CHEST:!!openChest.got};
-  const j = JSON.stringify(o); if (j===LASTSAVE) return; try { LS.setItem('hmGame', j); LASTSAVE = j; } catch(e){}
+  const j = JSON.stringify(o); if (j===LASTSAVE) return; try { LS.setItem('hmGame', j); LASTSAVE = j; } catch(e){} HM.push();
 }
-let AWAY = 0;
+let AWAY = 0, FIRST = '';
 (function restore(){
   SIDEQ.forEach(q=>{ q.n = 0; q.got = false; q.last = ''; q.form.hist = []; }); MYSUP.length = 0; SUPS.length = 0; MEDPH.length = 0;
   let o = null; try { o = JSON.parse(LS.getItem('hmGame')||'null'); } catch(e){}
@@ -2395,8 +2395,9 @@ let AWAY = 0;
   /* 在 LINE 群或原本 APP 記的，也算進來 */
   if (HM.num(TD.ketone)!==null || HM.num(TD.ketoneP)!==null){ CHK.k = true; markD('ket'); } if (HM.num(TD.weight)!==null){ CHK.w = true; markD('wa'); } if (HM.num(TD.waist)!==null){ CHK.a = true; markD('wa'); }
   if (HM.num(TD.glucose)!==null || HM.num(TD.glucoseP)!==null) CHK.g = true; if (TD.ex===2) CHK.ex = '有喘'; else if (TD.ex===1) CHK.ex = '不喘';
+  todaySync(HM.D.sync);
   { const t = WEEK[0]; if (t.st==='go'){ t.n = Math.min(t.m, RECDAYS.length); if (t.n>=t.m) t.st = 'claim'; } }
-  let first = ''; try { first = LS.getItem('hmFirst')||''; if (!first){ first = TODAY; LS.setItem('hmFirst', TODAY); } } catch(e){ first = TODAY; }
+  let first = ''; try { first = LS.getItem('hmFirst')||''; } catch(e){} if (o && o.first && (!first || o.first<first)) first = o.first; if (!first) first = TODAY; FIRST = first; try { LS.setItem('hmFirst', first); } catch(e){}
   let add = 0; WK.forEach(w=>{ if (w.day<first || (KET.last && w.day<=KET.last)) return; const v = Math.max(HM.num(w.x.ketone)||0, HM.num(w.x.ketoneP)||0); if (v>=0.5){ if (ketCredit(w.day, true)) add++; } });
   if (KET.last && dayN(KET.last, TODAY)>1){ KET.n = 0; KET.week = 1; }
   if (add) HM.hello = '🩸 你記的血酮達標 '+add+' 天，存摺 🪙+'+(add*5);
@@ -2408,8 +2409,23 @@ function ketCredit(day, quiet){
   return true;
 }
 function ketDay(){ return ketCredit(TODAY); }
-setInterval(persist, 2500); addEventListener('pagehide', persist);
-document.addEventListener('visibilitychange', ()=>{ if (document.hidden) persist(); else if (HM.ymd(new Date())!==TODAY) location.reload(); });
+/* 今天在 LINE 群、原本 APP 記的三餐、電解質、痠痛、排便：打開就打勾 */
+function todaySync(d){ const t = d && d.status==='ok' && d.today; if (!t || t.day!==TODAY) return false; let ch = false;
+  if ((+t.meals||0) > (CHK.m||0)){ CHK.m = +t.meals; ch = true; markD('meal'); } if (t.el && !CHK.el){ CHK.el = '喝了'; ch = true; }
+  if (t.sr && !CHK.sr){ CHK.sr = {無:'沒有', 輕:'輕微', 明顯:'明顯'}[t.sr] || ''; if (CHK.sr){ markD('sore'); ch = true; } }
+  if (t.bowel) ch = sideDone(1, 1) || ch; return ch; }
+function sideDone(i, h){ const q = SIDEQ[i]; if (q.last===TODAY) return false; q.last = TODAY; q.n++; q.form.hist.push(h); q.form.hist = q.form.hist.slice(-7); return true; }
+HM.onAdopt = ()=>{ if (document.hidden || (!SHEET0.hidden) || !scene.hidden) return; location.reload(); };
+/* 切回遊戲時：看看別支裝置或 LINE 群有沒有新的 */
+let SEEN_AT = Date.now();
+async function comeBack(){ if (Date.now()-SEEN_AT < 60000) return; SEEN_AT = Date.now(); const d = await HM.api({action:'getGameSync'}, 20000); if (!(d && d.status==='ok')) return;
+  if (d.state && +d.ts > HM.SY.ts && d.dev !== HM.SY.dev && !HM.SY.dirty && !HM.SY.busy){ HM.adopt(d); LASTSAVE = d.state; return location.reload(); }
+  const s = await HM.api({action:'getMyStats'}, 20000); let ch = todaySync(d); const l = s && s.status==='ok' && s.last7Days, x = l && l[l.length-1];
+  if (x){ const mm = String(x.label||'').match(/(\d{1,2})\D+(\d{1,2})/), n = new Date(); if (!mm || (+mm[1]===n.getMonth()+1 && +mm[2]===n.getDate())){ const on = (k, f, id, dk)=>{ const v = f.map(a=>HM.num(x[a])).find(v=>v!==null); if (v===undefined || CHK[k]) return; CHK[k] = true; LASTV[id] = v; if (dk) markD(dk); markRec(); if (k==='k' && v>=0.5) ketDay(); ch = true; };
+    on('k',['ketone','ketoneP'],'rK','ket'); on('g',['glucose','glucoseP'],'rG'); on('w',['weight'],'rW','wa'); on('a',['waist'],'rA','wa'); if (!CHK.ex && (x.ex===1||x.ex===2)){ CHK.ex = x.ex===2?'有喘':'不喘'; ch = true; } } }
+  if (ch){ persist(); renderHud(); const dn = claimable()+(SIGNED?0:1); $('dotDay').hidden = !dn; $('dotDay').textContent = dn; repaintCheck(); toast('📝 LINE 群記的也同步進來了'); } }
+setInterval(persist, 2500); addEventListener('pagehide', ()=>{ persist(); HM.flush(true); });
+document.addEventListener('visibilitychange', ()=>{ if (document.hidden){ persist(); HM.flush(true); } else if (HM.ymd(new Date())!==TODAY) location.reload(); else comeBack(); });
 
 /* ---- 真的存進元代謝系統 ---- */
 function tipCard(html, warn){ const old = document.querySelector('.hmtip'); if (old) old.remove(); const d = document.createElement('div'); d.className = 'hmtip'+(warn?' warn':''); d.setAttribute('role','alert'); d.innerHTML = '<div>'+html+'</div><button class="go" type="button">知道了</button>'; d.querySelector('button').onclick = ()=>d.remove(); document.body.appendChild(d); }
@@ -2493,7 +2509,7 @@ function autoSign(){ if (SIGNED) return false; SIGNED = true; if (dGot >= DAYS.l
 const SLH = ['7 小時以上','6–7 小時','少於 6 小時'], SLQ = ['睡得沉，醒來有精神','偶爾睡不好','常難入睡或半夜醒'], EMO = ['趕時間','生活排得很滿','趕報告／交期','趕業績、有達成壓力','事情多到忙不完','心裡悶','不開心'];
 Object.assign(SIDEQ[0], {say:'睡飽，血糖才會乖。記滿 7 天，送你 🪙15！', emo:((HM.D.stress||{}).todayEmo||[]).slice(), fine:false, a1:null, a2:null}); Object.assign(SIDEQ[1], {say:'腸道順，發炎少，代謝才順。記滿 7 天，送你 🪙15！', a1:null, a2:null});
 SIDEQ[0].form.q1 = ['昨晚睡幾小時？', SLH]; SIDEQ[0].form.q2 = ['睡得好嗎？', SLQ];
-{ const st = HM.D.stress||{}, a = SLH.indexOf(st.todaySleepH||''), b = SLQ.indexOf(st.todaySleepQ||''); if (a>=0) SIDEQ[0].a1 = a; if (b>=0) SIDEQ[0].a2 = b; SIDEQ[0].fine = st.today===1 && !(st.todayEmo||[]).length; if (a>=0 || b>=0) markD('sleep'); }
+{ const st = HM.D.stress||{}, a = SLH.indexOf(st.todaySleepH||''), b = SLQ.indexOf(st.todaySleepQ||''); if (a>=0) SIDEQ[0].a1 = a; if (b>=0) SIDEQ[0].a2 = b; SIDEQ[0].fine = st.today===1 && !(st.todayEmo||[]).length; if (a>=0 || b>=0){ markD('sleep'); sideDone(0, a>=0?a:9); } }
 function openScene(id){
   const q = SIDEQ.find(s=>s.id===id), F = q.form, cave = id==='cave', did = q.last===TODAY, full = q.n>=q.m && !q.got;
   const chips = (k, list) => list.map((o,i)=>`<button class="qa${q[k]===i?' on':''}" data-q="${k}" data-i="${i}">${o}</button>`).join(''), na = cave ? ASSET['npc-owl'] : ASSET['npc-fairy'], ia = cave ? ASSET.lantern : ASSET['gut-orb'];
@@ -2581,7 +2597,7 @@ function openFeedback(){ openSheet(`<h3 id="shT">💬 你喜歡哪一個？</h3>
   sheet.querySelectorAll('[data-fb]').forEach(b=>b.onclick=()=>{ FBP = b.dataset.fb; const v = $('fbT').value; openFeedback(); $('fbT').value = v; });
   $('fbGo').onclick = async e=>{ if (!FBP) return toast('先選喜歡哪一個'); const v = $('fbT').value.trim(); if (await tellSec(e.target, '【遊戲版試玩】喜歡：'+FBP+(v?'；意見：'+v:''), '遊戲版試玩意見', '收到了，謝謝你 ✓')) toast('謝謝你告訴我們 🙏'); }; $('fbBack').onclick = HM.classic; }
 function openSim(){
-  openSheet(`<h3 id="shT">⚙️ 設定</h3><div class="abt">你記的血酮、體重、三餐…會存進元代謝系統，秘書看得到。<br>健康幣、花園、造型、日記存在這支手機。</div><div class="list">
+  openSheet(`<h3 id="shT">⚙️ 設定</h3><div class="abt">你記的血酮、體重、三餐…會存進元代謝系統，秘書看得到。<br>健康幣、花園、造型會同步，換手機、平板都一樣。<br>日記只留在這支手機，別人看不到。</div><div class="list">
    <button class="go y" data-sim="fb">💬 告訴我們喜歡哪一個</button><button class="go sec" data-sim="bk">↩️ 換回原本的版本</button><button class="go sec" data-sim="co">▶️ 再看一次教學</button><button class="go sec" data-sim="in">📖 開頭說明</button><button class="go sec" data-sim="op">🎬 開場動畫</button><button class="go sec" data-sim="fg">🎨 換造型教學</button><button class="go sec" data-sim="rp">▶ 看我一路走過來</button><button class="go sec" data-sim="fx">${SND.fx?'🔕 關掉音效':'🔔 打開音效'}</button></div>`, true);
   sheet.querySelectorAll('[data-sim]').forEach(b=>b.onclick=()=>{ const a = b.dataset.sim; closeSheet(); if (a==='fb') openFeedback(); if (a==='bk') HM.classic(); if (a==='in') showIntro(); if (a==='op') rpgIntro(); if (a==='co') startCoach(()=>follow(cur), false); if (a==='fg') startFaceTour(); if (a==='fx') sndSet('fx', !SND.fx); if (a==='rp') walk(); }); }
 const SKIPW = (()=>{ try { const k = LS.getItem('hmWalkDay')===TODAY; LS.setItem('hmWalkDay', TODAY); return k && tourDone(); } catch(e){ return false; } })();
@@ -2651,7 +2667,7 @@ document.addEventListener('click', e=>{ const b = e.target.closest && e.target.c
   /* 跟原本 APP 同一套呼叫方式：忙碌重試一次；寫入類遇到看不懂的回應不重試，避免重複寫入 */
   function api(p, ms){
     p = Object.assign({clientId: cid, clientToken: tok}, p); var read = /^get/.test(p.action), tried = false, again = 0;
-    function go(){ return fetch(API, {method:'POST', body: JSON.stringify(p)}).then(function(r){ return r.text(); }).then(function(t){ var d; try { d = JSON.parse(t); } catch(e){ d = null; }
+    function go(){ return fetch(API, {method:'POST', body: JSON.stringify(p), keepalive: !!p.keep}).then(function(r){ return r.text(); }).then(function(t){ var d; try { d = JSON.parse(t); } catch(e){ d = null; }
       if ((busy(d) || (read && d === null)) && !tried){ tried = true; return new Promise(function(r){ setTimeout(r, 1500); }).then(go); }
       /* 後端明講「忙碌、沒處理到」的，等一下自動再送，最多 3 次 */
       if (d && d.status === 'error' && (d.code === 'busy' || /系統忙碌/.test(d.message||'')) && again < 3){ again++; return new Promise(function(r){ setTimeout(r, 1200*again); }).then(go); }
@@ -2666,6 +2682,29 @@ document.addEventListener('click', e=>{ const b = e.target.closest && e.target.c
     /* 遊戲存檔跟著客人編號走，同一支手機換人不會混在一起 */
     LS: { getItem: function(k){ return localStorage.getItem(k + '_' + cid); }, setItem: function(k,v){ localStorage.setItem(k + '_' + cid, v); }, removeItem: function(k){ localStorage.removeItem(k + '_' + cid); } },
     classic: function(){ try { localStorage.setItem('mx_ui','classic'); sessionStorage.removeItem('mx_go_game'); } catch(e){} location.href = 'index.html'; } };
+  /* 遊戲進度同步：手機、平板、電腦打開都是同一份（健康幣、花園、造型…）。日記和身體狀況不上傳 */
+  var SY = HM.SY = { ts: +(HM.LS.getItem('hmGameTs')||0), dirty: HM.LS.getItem('hmGameDirty') === '1', t: null, busy: false, on: false, dev: localStorage.getItem('mx_game_dev') || '' };
+  if (!SY.dev){ SY.dev = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); try { localStorage.setItem('mx_game_dev', SY.dev); } catch(e){} }
+  HM.push = function(){ if (!SY.on) return; SY.dirty = true; try { HM.LS.setItem('hmGameDirty','1'); } catch(e){} if (!SY.t) SY.t = setTimeout(function(){ HM.flush(); }, 12000); };
+  HM.flush = function(keep){
+    clearTimeout(SY.t); SY.t = null; if (!SY.on || !SY.dirty || SY.busy) return Promise.resolve();
+    var j = HM.LS.getItem('hmGame') || ''; if (!j || j.length > 45000) return Promise.resolve(); SY.busy = true; SY.dirty = false;
+    return api({action:'setGameState', state: j, base: SY.ts, dev: SY.dev, keep: keep && j.length < 15000 ? 1 : 0}, 40000).then(function(d){
+      SY.busy = false;
+      if (d && d.status === 'ok' && d.conflict){ HM.adopt(d); if (HM.onAdopt) HM.onAdopt(); return; }
+      if (d && d.status === 'ok' && d.ts){ SY.ts = +d.ts; try { HM.LS.setItem('hmGameTs', String(SY.ts)); if (!SY.dirty) HM.LS.removeItem('hmGameDirty'); } catch(e){} }
+      else SY.dirty = true; });
+  };
+  HM.adopt = function(d){ try { JSON.parse(d.state); HM.LS.setItem('hmGame', d.state); HM.LS.setItem('hmGameTs', String(d.ts)); HM.LS.removeItem('hmGameDirty'); SY.ts = +d.ts; SY.dirty = false; return true; } catch(e){ return false; } };
+  /* 打開時決定用哪一份：別支裝置比較新就用別支的；這支從沒同步過，就留健康幣多的那份 */
+  function reconcile(){
+    var d = HM.D.sync; if (!(d && d.status === 'ok')) return; SY.on = true;
+    var l = HM.LS.getItem('hmGame'); if (!d.state){ if (l) SY.dirty = true; return; }
+    if (!l) { HM.adopt(d); return; }
+    if (+d.ts <= SY.ts) return; if (d.dev === SY.dev){ SY.ts = +d.ts; SY.dirty = true; return; }
+    if (!SY.ts){ var a = 0, b = 0; try { a = +JSON.parse(l).GEM || 0; b = +JSON.parse(d.state).GEM || 0; } catch(e){} if (a > b){ SY.ts = +d.ts; SY.dirty = true; return; } }
+    HM.adopt(d);
+  }
   try { localStorage.setItem('mx_ui_trial','1'); localStorage.setItem('mx_ui','game'); } catch(e){}
   var num = function(v){ if (v === '' || v === null || v === undefined) return null; var n = parseFloat(String(v).replace(/,/g,'')); return /^\s*[<>＜＞≤≥]/.test(String(v)) || isNaN(n) ? null : n; };
   HM.num = num;
@@ -2695,11 +2734,12 @@ document.addEventListener('click', e=>{ const b = e.target.closest && e.target.c
   var art = new Promise(function(ok){ var t = setTimeout(ok, 40000), s = document.createElement('script'); s.src = 'game-assets.js?v=20261222'; s.onerror = function(){ clearTimeout(t); ok(); };
     s.onload = function(){ clearTimeout(t); try { Object.keys(window.GA||{}).forEach(function(k){ var b = atob(window.GA[k]), u = new Uint8Array(b.length); for (var i=0;i<b.length;i++) u[i] = b.charCodeAt(i); HM.A[k] = URL.createObjectURL(new Blob([u], {type:'image/webp'})); }); window.GA = null; } catch(e){} ok(); }; document.head.appendChild(s); });
   var jobs = {stats:'getMyStats', irct:'getIRCTFullTable', body:'getMyInBodyComparison', stage:'getClientStage', carb:'getCarbPlan', stress:'getStressStatus'};
-  Promise.all(Object.keys(jobs).map(function(k){ return api({action: jobs[k]}, 20000).then(function(d){ HM.D[k] = d; }); }).concat(art)).then(function(){
+  var syncJob = api({action:'getGameSync'}, 20000).then(function(d){ HM.D.sync = d; });
+  Promise.all(Object.keys(jobs).map(function(k){ return api({action: jobs[k]}, 20000).then(function(d){ HM.D[k] = d; }); }).concat(art, syncJob)).then(function(){
     if (HM.D.stats && HM.D.stats.code === 'clientauth') return;
     var old = null; try { old = JSON.parse(HM.LS.getItem('hmData') || 'null'); } catch(e){}
     Object.keys(jobs).forEach(function(k){ if (!(HM.D[k] && HM.D[k].status === 'ok')){ HM.miss = true; if (old && old[k]){ HM.D[k] = old[k]; if (k === 'stats') HM.fromCache = true; } } });
-    try { HM.LS.setItem('hmData', JSON.stringify(HM.D)); } catch(e){}
+    reconcile(); try { HM.LS.setItem('hmData', JSON.stringify(Object.assign({}, HM.D, {sync: null}))); } catch(e){}
     start();
   });
 })();
