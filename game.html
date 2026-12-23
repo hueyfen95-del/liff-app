@@ -904,14 +904,18 @@ const START = {id:'start', label:'第一次檢測', sub:'IRCT', st:'done', z:1, 
 const STAGES = [
  {z:1, name:'第一階段', scene:'🌫 代謝迷霧森林', tasks:[
    {k:'糖化血色素', what:'三個月平均血糖。', why:'血糖穩定。'},
+    {k:'空腹血糖', what:'早上空腹量的血糖。', why:'降下來，血糖比較穩。'},
    {k:'TG', d:'180→120 mg/dL', what:'三酸甘油脂。', why:'降下來表示身體開始燒油。'},
+    {k:'ESI', what:'血脂的綜合指標。', why:'數字由醫師、秘書幫你看，有進步就亮。'},
    {k:'HDL', what:'好的膽固醇。', why:'升上來，血管比較安心。'},
    {k:'荷爾蒙', what:'空腹胰島素。', why:'胰島素降下來，身體才會燃脂。'},
    {k:'腰圍', d:'少了 10 公分', what:'自己量的腰圍。', why:'腰圍變小，內臟脂肪通常也在變少。'},
    {k:'內臟脂肪', what:'內臟周圍的脂肪。', why:''},
-   {k:'體脂肪', what:'全身脂肪比例。', why:''}],
+   {k:'體脂肪', what:'全身脂肪比例。', why:''},
+    {k:'sdLDL', what:'小而密的壞膽固醇。', why:'降下來，血管比較安心。'},
+    {k:'同半胱胺酸', what:'血管發炎的指標。', why:'降下來，血管比較安心。'}],
   got:['TG','腰圍'],
-  goal:{id:'L1', label:'代謝甜蜜點', sub:'第一關', st:'lock', z:1, pts:0, big:true, goal:true, what:'第一階段的終點：7 項都達成。', why:'胰島素降下來，身體才會燒油。', todo:'照秘書給你的碳水量、每天記血酮、體重、腰圍。', reward:'大勳章「代謝甜蜜點」＋小禮物'}},
+  goal:{id:'L1', label:'代謝甜蜜點', sub:'第一關', st:'lock', z:1, pts:0, big:true, goal:true, what:'第一階段的終點：每一項都比上次進步。', why:'胰島素降下來，身體才會燒油。', todo:'照秘書給你的碳水量、每天記血酮、體重、腰圍。', reward:'大勳章「代謝甜蜜點」＋小禮物'}},
  {z:2, name:'第二階段', scene:'🏕 燃脂溪流營地', tasks:[
    {k:'運動穩 2 週', what:'教練把運動量調到痠 1 天，維持 2 週。', why:'先把運動量固定，測碳水才看得準。'},
    {k:'碳水 15 公克', what:'隔天血酮 0.5 以上、持續 3 週。', why:'碳水一級一級加，每級 15 公克。'},
@@ -1094,7 +1098,7 @@ const DICT = [
  ['空腹胰島素','沒吃東西時的胰島素。偏高，常代表有胰島素阻抗。'],
  ['內臟脂肪','包在內臟周圍的脂肪，和代謝問題關係最密切。'],
  ['骨骼肌率','骨骼肌佔體重的比例。肌肉多，代謝比較好。'],
- ['代謝甜蜜點','第一階段的目標（碳水 0）。IRCT 複測時，糖化血色素、TG、HDL、荷爾蒙（胰島素）、腰圍、體組成（內臟脂肪、體脂肪）都達標。'],
+ ['代謝甜蜜點','第一階段的目標（碳水 0）。IRCT 複測時，糖化血色素、空腹血糖、TG、ESI、HDL、荷爾蒙（胰島素）、腰圍、體組成（內臟脂肪、體脂肪）、sdLDL、同半胱胺酸都比上一次進步。'],
  ['運動甜蜜點','適合你這個階段的運動量。運動完痠 1 天剛好，痠 2 天偏多，痠 3 天要減量。'],
  ['碳水甜蜜點','第二階段才開始找。每次加 15 公克碳水，隔天血酮還在 0.5 以上、持續 3 週，才加下一級。'],
  ['痠 1 天','運動完只痠 1 天，代表運動量剛好。痠 2 天偏多，痠 3 天要減量。'],
@@ -2708,17 +2712,28 @@ document.addEventListener('click', e=>{ const b = e.target.closest && e.target.c
   try { localStorage.setItem('mx_ui_trial','1'); localStorage.setItem('mx_ui','game'); } catch(e){}
   var num = function(v){ if (v === '' || v === null || v === undefined) return null; var n = parseFloat(String(v).replace(/,/g,'')); return /^\s*[<>＜＞≤≥]/.test(String(v)) || isNaN(n) ? null : n; };
   HM.num = num;
-  /* 地圖往前走＝IRCT 複測比前一次有進步（只看真實檢測值） */
-  var MAP = [['糖化血色素',/^糖化血色素/,-1,'%'],['TG',/TG$|^三酸甘油/,-1,' mg/dL'],['HDL',/HDL$|^高密度/,1,' mg/dL'],['荷爾蒙',/^空腹胰島素/,-1,'','空腹胰島素 '],['腰圍',/^腰圍/,-1,' 公分'],['內臟脂肪',/^內臟脂肪/,-1,''],['體脂肪',/^體脂(肪|率|肪率)?(?!重)/,-1,'%']];
+  /* 地圖往前走＝最近一次 IRCT 複測比上一次有進步（只看真實檢測值）
+     2026-12-23 創辦人：照手冊五個部份，細項各一格（加空腹血糖、ESI、sdLDL、同半胱胺酸）；只看最近一次，退步了格子會暗掉 */
+  var MAP = [['糖化血色素',/^糖化血色素/,-1,'%'],['空腹血糖',/^空腹血糖/,-1,' mg/dL'],['TG',/TG$|^三酸甘油/,-1,' mg/dL'],['ESI',null,-1,''],['HDL',/HDL$|^高密度/,1,' mg/dL'],['荷爾蒙',/^空腹胰島素/,-1,'','空腹胰島素 '],['腰圍',/^腰圍/,-1,' 公分'],['內臟脂肪',/^內臟脂肪/,-1,''],['體脂肪',/^體脂(肪|率|肪率)?(?!重)/,-1,'%'],['sdLDL',/sdLDL/i,-1,' mg/dL'],['同半胱胺酸',/^同半胱胺酸/,-1,'']];
+  function rowOf(t, re){ return t.rows.filter(function(r){ return re.test(String(r.label||'').trim()); })[0] || null; }
+  function valsOf(t, m){
+    if (m[0] === 'ESI'){ /* ESI 原始數值不給客人看（手冊 2026-09-04）：用 TG、HDL 自己算，只拿來判斷有沒有進步，不顯示數字 */
+      var tg = rowOf(t, /TG$|^三酸甘油/), hd = rowOf(t, /HDL$|^高密度/); if (!tg || !hd) return null;
+      return t.tests.map(function(_, i){ var a = num(tg.values[i] && tg.values[i].value), b = num(hd.values[i] && hd.values[i].value); return a !== null && b ? a / b : null; });
+    }
+    var row = rowOf(t, m[1]); if (!row || !row.values) return null;
+    return row.values.map(function(x){ return num(x && x.value); });
+  }
   HM.progress = function(){
     var t = HM.D.irct, out = {};
     if (!(t && t.status === 'ok' && t.found && t.rows && t.tests && t.tests.length > 1)) return out;
-    MAP.forEach(function(m){ var row = t.rows.filter(function(r){ return m[1].test(String(r.label||'').trim()); })[0]; if (!row || !row.values) return;
-      var last = null, hit = null; row.values.forEach(function(x,i){ var v = num(x && x.value); if (v === null) return; if (last && ((m[2] < 0 && v < last.v) || (m[2] > 0 && v > last.v))) hit = {a:last.v, b:v, i:i}; last = {v:v}; });
-      if (hit) out[m[0]] = {d: (m[4]||'') + hit.a + '→' + hit.b + m[3], date: (t.tests[hit.i]||{}).date || ''}; });
+    MAP.forEach(function(m){ var v = valsOf(t, m); if (!v) return;
+      var idx = []; v.forEach(function(x, i){ if (x !== null) idx.push(i); }); if (idx.length < 2) return;
+      var i1 = idx[idx.length - 1], i0 = idx[idx.length - 2], a = v[i0], b = v[i1];
+      if ((m[2] < 0 && b < a) || (m[2] > 0 && b > a)) out[m[0]] = {d: m[0] === 'ESI' ? '比上一次進步' : (m[4]||'') + a + '→' + b + m[3], date: (t.tests[i1]||{}).date || ''}; });
     return out;
   };
-  HM.irctTable = function(){ var t = HM.D.irct; if (!(t && t.found && t.rows)) return null; return { tests: t.tests, rows: MAP.map(function(m){ var row = t.rows.filter(function(r){ return m[1].test(String(r.label||'').trim()); })[0]; return row ? {k: String(row.label).trim(), u: m[3], v: row.values.map(function(x){ return x && x.value !== undefined && x.value !== null ? x.value : ''; })} : null; }).filter(Boolean) }; };
+  HM.irctTable = function(){ var t = HM.D.irct; if (!(t && t.found && t.rows)) return null; return { tests: t.tests, rows: MAP.filter(function(m){ return m[1]; }).map(function(m){ var row = rowOf(t, m[1]); return row ? {k: String(row.label).trim(), u: m[3], v: row.values.map(function(x){ return x && x.value !== undefined && x.value !== null ? x.value : ''; })} : null; }).filter(Boolean) }; };
   /* 近 7 天：照日期對好（最後一格＝今天） */
   HM.week = function(){ var s = HM.D.stats, l = (s && s.last7Days) || [], out = [], n0 = new Date();
     for (var i = 0; i < l.length; i++){ var d = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate() - (l.length - 1 - i)); out.push({day: ymd(d), x: l[i] || {}}); }
