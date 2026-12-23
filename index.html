@@ -6660,7 +6660,10 @@ function loadAllRSS(onDone) {
 }
 
 // 2026-11-27 創辦人：問「血酮測量」要直接出現影片連結（固定連結，不管文章庫有沒有比到）
-var _PINNED_LINKS = [{ re: /血酮.{0,4}(測量|量測|怎麼量|怎麼測|操作)|(測量|量測).{0,4}血酮|md6|fora/i, title: '🩸 FORA MD6 血酮量測操作說明（影片）', link: 'https://www.youtube.com/watch?v=fYLgcM7q_kA' }];
+var _PINNED_LINKS = [{ re: /血酮.{0,4}(測量|量測|怎麼量|怎麼測|操作)|(測量|量測).{0,4}血酮|md6|fora/i, title: '🩸 FORA MD6 血酮量測操作說明（影片）', link: 'https://www.youtube.com/watch?v=fYLgcM7q_kA' },
+  /* 2026-12-23 創辦人：唾液／尿液採檢教學影片（元代謝 YT 不公開），客人問怎麼留就直接出現 */
+  { re: /(唾液|口水).{0,8}(管|留|採|收集|吸管|紙杯|怎麼|幾次|冷凍|冰|影片)|唾液影片|採檢(教學)?影片/, title: '🧪 唾液管這樣留（30 秒影片）', link: 'https://youtu.be/Xaxl12hkxK8' },
+  { re: /尿管|尿液管|中段尿|留尿|採尿|驗尿|尿杯|晨尿|第一次尿|尿液.{0,6}(怎麼|要|收集|冷|冰|倒|裝|影片)|採檢(教學)?影片/, title: '🧪 尿液這樣留（30 秒影片）', link: 'https://youtu.be/wegrF34kIqI' }];
 function searchContentByKeyword(keyword) {
   var kw = keyword.toLowerCase();
 
@@ -6769,9 +6772,11 @@ window.searchYTAfterAnswer = function(query, rawMsg) {
   if (rawMsg && String(rawMsg).indexOf(q) < 0) q = q + ' ' + rawMsg;
   callAPI({ action: 'searchArticles', q: q.slice(0, 200), limit: 3, _quiet: true }, function(d){
     var items = (d && d.status === 'ok' && d.items) ? d.items : [];
-    if (items.length) renderFullTextArticles(items, chatArea);
+    /* 2026-12-23 創辦人：問採尿、唾液管、檢體這類操作問題，文章比對會抓到不相干的段落（「中段」對到「第四集中段」）→ 不列文章，只給採檢教學影片 */
+    var sampleQ = /尿管|採尿|中段尿|驗尿|尿杯|留尿|尿液(檢|採|收集)|檢體|採檢|採血管|抽血管|試管|收集管|採便|糞便(檢|採|收集)|便管|唾液|口水.{0,6}(管|留|採)/.test(q);
+    if (items.length && !sampleQ) renderFullTextArticles(items, chatArea);
     loadAllRSS(function(){
-      appendContentResults(query, chatArea, items.length > 0);
+      appendContentResults(query, chatArea, items.length > 0 || sampleQ);
       chatArea.scrollTop = chatArea.scrollHeight;
     });
   });
