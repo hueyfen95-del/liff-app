@@ -5498,8 +5498,8 @@ function exRender() { try {
   var xch = document.querySelector('#carb-exercise-chips .carb-chip[data-val="X"]'); if (xch) xch.textContent = '有運動沒喘';
   /* 2026-12-13 開通運動後，運動選項改成諧動居家肌力課表（A01～B16），不再是走路、騎車… */
   var X1 = window._xd, xpre = (X1 && X1.stage >= 2) ? '諧動 ' : '居家肌力 ';
-  var types = ['上肢友善', '腰痛友善', '下肢友善', '無舊傷痛疾'].map(function(x){ return xpre + x; }).concat(['其他']);
-  if (X1 && X1.stage >= 1 && X1.combo) types = [xpre + X1.combo + '｜' + (X1.comboPart || ''), '其他'];
+  var types = ['上肢友善', '腰痛友善', '下肢友善', '無舊傷痛疾'].map(function(x){ return xpre + x; }).concat(['走路', '登山', '騎車', '游泳', '其他']); /* 2026-12-24 創辦人：登山這些加進運動選項，客人自己選 */
+  if (X1 && X1.stage >= 1 && X1.combo) types = [xpre + X1.combo + '｜' + (X1.comboPart || ''), '走路', '登山', '騎車', '游泳', '其他'];
   window._exTypes = (window._exTypes || []).filter(function(x){ return types.indexOf(x) >= 0; });
   var box = document.getElementById('ex-types');
   if (box) box.innerHTML = types.map(function(x){ var on = window._exTypes.indexOf(x) >= 0; return '<div class="carb-chip' + (on ? ' on' : '') + '" data-ty="' + x + '" onclick="exTogType(this)" style="flex:0 0 auto;padding:6px 12px;font-size:12px">' + x + '</div>'; }).join('');
