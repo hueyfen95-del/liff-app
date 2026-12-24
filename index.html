@@ -1698,6 +1698,14 @@ function dzOpen(u){try{if(window.liff&&liff.openWindow){liff.openWindow({url:u,e
       <div style="font-size:14px;font-weight:700;margin-bottom:4px">🎓 代謝學習之路</div>
       <div style="font-size:11px;opacity:.85;line-height:1.6">照著順序看，一步步搞懂身體為什麼需要這趟旅程。每支影片幾分鐘，搭配你的實際數據看更有感 🌱</div>
     </div>
+<!-- == 每日短影片（2026-12-24：YT Shorts 每天 20:00 上架，依日期自動出現） == -->
+<div style="font-size:16px;font-weight:800;margin:4px 0 8px">🎬 每日短影片</div>
+<div id="daily-shorts" style="margin-bottom:6px"></div>
+<a href="https://www.youtube.com/channel/UCylcz3E2h93xUxO7Rx9J1Jw/shorts" target="_blank" style="display:block;text-align:center;font-size:13px;color:var(--g3);text-decoration:none;margin-bottom:14px">看全部短影片 ›</a>
+<script>(function(){var L=[["2026-12-24","8AGQ_CHrcyI","聖誕快樂"],["2026-12-26","XBEeN9WVTW0","喝水也會胖？體質不一樣"],["2026-12-27","yUM02lHOwR4","斷碳亂流期"],["2026-12-29","DzKS_cAb1Yg","吃很少還是瘦不下來"],["2026-12-31","Bt7JfMxuEEA","酮體：備用燃料"],["2027-01-02","bKb5ah7pIow","吃太清淡，骨頭變弱"],["2027-01-03","EvawOUo9hMw","腰圍怎麼量才對"],["2027-01-05","vgD0gLjrt8U","健檢出現紅字先別慌"],["2027-01-07","wGlAqA7phKY","脂肪七成會太油嗎"],["2027-01-09","_FPSzv-Bn1Y","斷碳初期運動沒力"],["2027-01-10","jKtWKrpYjyQ","火燒心、胃食道逆流"],["2027-01-12","M6AmGplNBQE","頭痛抽筋補電解質"],["2027-01-14","W12z5E9_lHw","一夜胖兩公斤"],["2027-01-16","7wVe2YuE7m8","外食族怎麼吃"],["2027-01-17","RaGVoCl6Z2c","外食油的陷阱"],["2027-01-19","RV_ZOii_NT4","包裝文字遊戲"],["2027-01-21","N_pPD3J9fbU","碳水甜蜜點"],["2027-01-27","-ELz7jMRqF4","輕斷食"],["2027-01-29","ZUNp-ArfObA","守夜警衛"],["2027-02-01","4BHYUfj4LCA","紅綠燈"]];
+var d=new Date(Date.now()-12*3600e3).toISOString().slice(0,10);var h='';
+L.filter(function(x){return x[0]<=d}).reverse().slice(0,10).forEach(function(x){h+='<a href="https://youtube.com/shorts/'+x[1]+'" target="_blank" style="display:flex;align-items:center;gap:10px;background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;text-decoration:none;color:var(--text)"><span style="font-size:22px">▶️</span><span style="flex:1;font-size:15px;font-weight:700">'+x[2]+'</span><span style="font-size:12px;color:var(--text3)">'+x[0].slice(5).replace('-','/')+'</span></a>'});
+var el=document.getElementById('daily-shorts');if(el)el.innerHTML=h||'<div style="font-size:13px;color:var(--text3);text-align:center;padding:10px">影片準備中</div>';})();</script>
 <div id="course-open-entry" style="display:none;align-items:center;gap:12px;background:linear-gradient(135deg,#B8860B,#D9A521);color:#fff;border-radius:13px;padding:14px 15px;margin-bottom:12px;cursor:pointer" onclick="goPage('care-benefits','我的陪跑權益');setTimeout(function(){var e=document.getElementById('course-steps');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},350)">
       <div style="font-size:26px;flex-shrink:0">📚</div>
       <div style="flex:1"><div style="font-size:14.5px;font-weight:800">線上課程怎麼開通？</div><div style="font-size:12px;margin-top:3px;opacity:.95;line-height:1.5">只要 5 步，點這裡看步驟</div></div>
