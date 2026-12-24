@@ -6686,7 +6686,7 @@ function searchContentByKeyword(keyword) {
 
 function appendContentResults(keyword, container, skipVocus) {
   var matched = searchContentByKeyword(keyword);
-  try { _PINNED_LINKS.forEach(function(p){ if (p.re.test(String(keyword))) { var pd = document.createElement('div'); pd.innerHTML = '<a href="' + p.link + '" target="_blank" style="display:block;margin-top:8px;text-decoration:none;background:var(--bg);border-radius:9px;padding:10px 12px;border:1px solid var(--g)"><div style="font-size:14px;font-weight:700;color:var(--text);line-height:1.5">' + p.title + '</div><div style="font-size:12px;color:var(--g3);margin-top:3px;font-weight:600">點這裡看影片 ›</div></a>'; container.appendChild(pd); } }); } catch (ePin) {}
+  try { _PINNED_LINKS.forEach(function(p){ if (p.re.test(String(keyword))) { var pd = document.createElement('div'); pd.innerHTML = '<a href="' + p.link + '" target="_blank" style="display:block;margin-top:8px;text-decoration:none;background:var(--bg);border-radius:9px;padding:10px 12px;border:1px solid var(--g)"><div style="font-size:14px;font-weight:700;color:var(--text);line-height:1.5">' + p.title + '</div><div style="font-size:12px;color:var(--g3);margin-top:3px;font-weight:600">' + (/vocus\.cc/.test(p.link) ? '點這裡看文章 ›' : /\.(jpe?g|png)$/i.test(p.link) ? '點這裡看圖 ›' : '點這裡看影片 ›') + '</div></a>'; container.appendChild(pd); } }); } catch (ePin) {}
   var html = '';
   
   // 方格子文章（2026-10-11：全文比對有找到時，這段標題比對就不再重複列）
