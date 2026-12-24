@@ -724,6 +724,23 @@ body.insheet .assist,body:has(.scene:not([hidden])) .assist{opacity:0;pointer-ev
 .jq{display:block;margin:12px 0 6px;font-size:16px}
 body.insheet .assist{display:none}
 .rec .exrow .qrow{flex:0 1 auto;min-width:0}
+/* 2026-12-24 健康幣銀行・禮物・分享・訓練場每日影片 */
+.bk-top{background:linear-gradient(180deg,#FFF6E6,#fff);border-radius:18px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(60,40,20,.08);margin:0 0 10px}
+.bk-top>small{color:#7A6E5D;font-size:14px}.bk-top>b{display:block;font-size:34px;color:#B7791F;margin:2px 0 8px}
+.bk-two{display:flex;gap:8px}.bk-two>div{flex:1;background:#F7F1E6;border-radius:12px;padding:8px}.bk-two>div.g{background:#E6F0E2}.bk-two small{display:block;font-size:13px;color:#7A6E5D}.bk-two b{font-size:18px}
+.bk-card{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 2px 8px rgba(60,40,20,.08);margin:0 0 10px}.bk-card>b{display:block;font-size:16px;margin-bottom:6px}.bk-card small{display:block;font-size:13.5px;color:#7A6E5D;line-height:1.6}
+.bk-bar{height:12px;border-radius:6px;background:#EFE6D8;overflow:hidden;margin:6px 0 4px}.bk-bar i{display:block;height:100%;background:linear-gradient(90deg,#86B07F,#6E9C69);border-radius:6px}
+.bk-row{display:flex;gap:8px}.bk-row .go{flex:1;margin:8px 0 0}.bk-out{margin-top:6px!important;font-size:14px}
+.bk-amt{display:flex;align-items:center;justify-content:space-between;margin-top:6px}.bk-amt b{font-size:28px}.bk-amt button{width:52px;height:52px;border-radius:50%;border:2px solid #EADFCF;background:#fff;font-size:26px;font-weight:900;color:#5A3B2A}
+.bk-opt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;border:2px solid #EADFCF;background:#fff;border-radius:14px;padding:8px 12px;margin-top:8px;font-size:16px;color:#3D3329;font-family:inherit}.bk-opt.on{border-color:#7FA77A;background:#E6F0E2}.bk-opt span{font-size:14px;color:#7A6E5D}
+.gf-row{display:flex;align-items:center;gap:10px}.gf-row>span:nth-child(2){flex:1}.gf-row b{font-size:16px}.gf-ic{width:52px;height:52px;border-radius:14px;background:#FFF1E2;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}.gf-p{color:#B7791F;white-space:nowrap}
+.gf-ok{color:#2F8F4E;font-weight:800;margin:6px 0 0;font-size:15px}.gf-sec{font-weight:900;font-size:16px;margin:14px 0 8px}
+.gv-card{width:100%;max-width:460px;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 2px 8px rgba(18,70,107,.1);margin:6px 0 10px;text-align:left}.gv-card>b{display:block;font-size:17px;color:#12466B;margin-bottom:6px}.gv-card small{display:block;font-size:13.5px;color:#55708A;line-height:1.6}
+.gv-play{display:block;width:100%;min-height:56px;border:none;border-radius:14px;background:linear-gradient(135deg,#E6F0E2,#FFF1E2);font-size:17px;font-weight:900;color:#3D3329;margin:4px 0 8px;font-family:inherit}
+.gv-sub{display:block;width:100%;background:none;border:none;color:#1D6FA5;font-weight:800;font-size:15px;text-decoration:underline;margin:10px 0 0;padding:6px;font-family:inherit;min-height:44px}
+.sh-info p{margin:2px 0;font-size:15px}.sh-sw{display:flex;align-items:center;justify-content:space-between;border-top:1px dashed #EADFCF;margin-top:8px;padding-top:8px;font-weight:700;font-size:15px}.sh-sw input{width:24px;height:24px}
+.sh-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.sh-btns button{min-height:48px;border:none;border-radius:14px;color:#fff;font-weight:900;font-size:15px;font-family:inherit}
+.sh-big{color:#fff!important;border:none!important}
 </style>
 </head>
 <body>
@@ -1651,7 +1668,7 @@ function celebrate(title, sub, pts, unit){ unit = unit || '⭐';
   document.body.appendChild(c);
   /* 1.6 秒後「喀嚓」拍下來，變成繪本風拍立得，問要不要分享 */
   setTimeout(()=>{ c.querySelector('.flash').classList.add('go'); setTimeout(()=>{
-    $('celeBox').className = 'box photo'; $('celeBox').innerHTML = `<p class="snap">📸 喀嚓！拍下來了</p><div class="polar">${cardSvg('🎉 '+title, sub, day)}</div><p class="ask">想傳給朋友嗎？</p><button class="cbtn line" id="cLine">看大張（可以截圖）</button><button class="cbtn soft" id="cNo">先不要，收進相簿</button>`;
+    $('celeBox').className = 'box photo'; $('celeBox').innerHTML = `<p class="snap">📸 喀嚓！拍下來了</p><div class="polar">${cardSvg('🎉 '+title, sub, day)}</div><p class="ask">想傳給朋友嗎？</p><button class="cbtn line" id="cLine">📣 分享這個成就</button><button class="cbtn soft" id="cNo">先不要，收進相簿</button>`;
     PHOTOS.push({t:'🎉 '+title, s:sub, d:day});
     $('cLine').onclick = ()=>{ c.remove(); lineSheet('🎉 '+title, sub, day); };
     $('cNo').onclick = ()=>{ c.remove(); toast('📷 收進小屋書櫃的相簿了'); };
@@ -2157,7 +2174,7 @@ function openGo(){ openAssist(); }
 $('goBtn').onclick = openGo;
 function startPlant(k){ if (gate()) return; closeSheet(); const b = BAG.find(x=>x.n>0 && (!k || x.k===k)); if (!b) return toast('倉庫空空的，去商店買種子吧 🏪'); PLANT = 'bag:'+b.k; $('plantbar').hidden = false; renderPlantBar(); drawMap(); follow(cur); toast('點地圖上發亮的空地放下去 ✨'); }
 $('trialOff').onclick = ()=>setTrial(false); $('trialWalk').onclick = trialWalk;
-$('dSchool').onclick = ()=>{ if (!gate()) openSchool(); }; $('dDay').onclick = ()=>{ if (!gate()) openCheckin(); }; $('dHome').onclick = openHome; $('avBtn').onclick = ()=>{ if (!gate()) openChange(); }; $('gemPill').onclick = showGLog;
+$('dSchool').onclick = ()=>{ if (!gate()) openSchool(); }; $('dDay').onclick = ()=>{ if (!gate()) openCheckin(); }; $('dHome').onclick = openHome; $('avBtn').onclick = ()=>{ if (!gate()) openChange(); }; $('gemPill').onclick = ()=>openBank();
 function welcomeBack(){ addGem(30, '歡迎回來', '一週沒來'); bagAdd('tree', '歡迎回來禮'); celebrate('好久不見，歡迎回來！', '送你 🪙30＋一顆大樹種子（在倉庫）', 30, '🪙'); }
 function openSim(){
   openSheet(`<h3 id="shT">⚙️ 設定與說明</h3><div class="abt">ⓘ ${'模擬版：人名、數字、積分都是假的'}</div><h4 class="bh" style="margin-top:4px">🧪 模擬（給妳看效果用）</h4><div class="list">
@@ -2304,7 +2321,7 @@ function openMail(){
   renderMailDot();
 })();
 function openAssist(){
-  const items = [['💬','問吉祥物',()=>openMascot()],['▶️','看教學',()=>startCoach(()=>follow(cur), false)],[ASSET.mailbox?`<img src="${ASSET.mailbox}" alt="" style="width:30px;height:30px;object-fit:contain">`:'📮','信箱'+(mailUnread()?'（'+mailUnread()+'）':''),openMail],['📝','今日打卡',()=>openTasks(false)],['📖','開頭說明',()=>showIntro()],['🎬','開場動畫',()=>rpgIntro()],['🙋','回到我',()=>follow(cur)],['🎨','教我換造型',()=>startFaceTour()],['💬','喜歡哪一版',()=>openFeedback()],['↩️','原本的版本',()=>HM.classic()],['🔔','音效'+(SND.fx?'：開':'：關'),()=>{ sndSet('fx', !SND.fx); toast(SND.fx?'🔔 音效開了':'🔕 音效關了'); }]];
+  const items = [['💬','問吉祥物',()=>openMascot()],['▶️','看教學',()=>startCoach(()=>follow(cur), false)],[ASSET.mailbox?`<img src="${ASSET.mailbox}" alt="" style="width:30px;height:30px;object-fit:contain">`:'📮','信箱'+(mailUnread()?'（'+mailUnread()+'）':''),openMail],['📝','今日打卡',()=>openTasks(false)],['🏦','健康幣銀行',()=>openBank()],['🎁','禮物・兌換',()=>openGift()],['📖','開頭說明',()=>showIntro()],['🎬','開場動畫',()=>rpgIntro()],['🙋','回到我',()=>follow(cur)],['🎨','教我換造型',()=>startFaceTour()],['💬','喜歡哪一版',()=>openFeedback()],['↩️','原本的版本',()=>HM.classic()],['🔔','音效'+(SND.fx?'：開':'：關'),()=>{ sndSet('fx', !SND.fx); toast(SND.fx?'🔔 音效開了':'🔕 音效關了'); }]];
   const pl = [['house','🏠','我的小屋','house'],['school','🏫','教室','school'],...PLACES];
   const m = document.createElement('div'); m.className = 'amenu'; m.innerHTML = `<div class="apanel" role="dialog" aria-label="小幫手"><div class="ahead"><img src="${MASC}" alt=""><b>想去哪裡？需要什麼幫忙？</b></div>
    <div class="agrid aplace">${pl.map(p=>`<button data-ap="${p[0]}">${ASSET[p[3]]?`<img src="${ASSET[p[3]]}" alt="">`:`<span>${p[1]}</span>`}<b>${p[2]}</b></button>`).join('')}</div>
@@ -2592,7 +2609,7 @@ function openGym(){ const t = GYM.tab, list = ROUT[t], dn = GYM.done[t];
    <div class="tabs" style="width:100%;max-width:460px;margin:0">${['A','B'].map(k=>`<button data-rt="${k}" class="${t===k?'on':''}">課表 ${k}</button>`).join('')}</div>
    <div class="list gyml" style="width:100%;max-width:460px">${list.map((a,i)=>`<div class="li"><span class="num2">0${i+1}</span><span class="t">${a[0]}<small><span class="part" style="background:${PARTC[a[1]]}">${a[1]}</span></small></span><button class="eat${dn.includes(i)?' on':''}" data-gd="${i}">${dn.includes(i)?'做了 ✓':'做完'}</button></div>`).join('')}</div>
    <p class="prog" style="color:#12466B">${dn.length}／5 個動作　每做完 1 個 🪙+1・全部做完再 🪙+3</p><p style="margin:0;font-size:14px;color:#55708A">動作影片還在準備。沒學過的動作先不要做，問教練或秘書。會痛就停。</p></div>`;
-  scene.hidden = false; $('scBack').onclick = ()=>{ scene.hidden = true; }; scene.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{ GYM.tab = b.dataset.rt; openGym(); });
+  scene.hidden = false; gymExtra(); $('scBack').onclick = ()=>{ scene.hidden = true; }; scene.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{ GYM.tab = b.dataset.rt; openGym(); });
   scene.querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>{ const i = +b.dataset.gd; if (dn.includes(i)) return; dn.push(i); addGem(1, '諧動：'+list[i][0], '課表 '+t); if (dn.length===5){ GYM.doneToday = true; addGem(3, '課表 '+t+' 全部完成', '加碼獎勵'); if (!CHK.ex || CHK.ex==='沒運動') setTimeout(()=>{ openSheet('<h3 id="shT">💪 五個都做完了！</h3><p style="font-weight:700">有喘嗎？幫你記進今天的運動</p><div class="qrow"><button class="go" data-gx="有喘">有喘</button><button class="go" data-gx="不喘">不喘</button></div>', true); sheet.querySelectorAll('[data-gx]').forEach(x=>x.onclick=()=>{ const v = x.dataset.gx; closeSheet(); saveRec('ex', {exercise:v==='有喘'?'V':'X', note:'居家肌力 課表'+t+'（遊戲版）'}, ()=>{ CHK.ex = v; toast('🏃 運動存好了（'+v+'）'); }); }); }, 900); } openGym(); }); }
 
 /* ---- 選畫面、意見、設定 ---- */
@@ -2608,6 +2625,170 @@ const SKIPW = (()=>{ try { const k = LS.getItem('hmWalkDay')===TODAY; LS.setItem
 function introSeen(){ try { return !!LS.getItem('hmIntro1'); } catch(e){ return false; } }
 function startExtras(){ if (HM.miss) tipCard('有些資料暫時讀不到，等一下再打開看看。<br>現在一樣可以記錄。', true); if (AWAY>=7) setTimeout(()=>{ closeSheet(); welcomeBack(); }, 900); else if (HM.hello) setTimeout(()=>toast(HM.hello), 700); }
 { const wd = document.querySelector('.who'); if (wd){ wd.hidden = false; const wn = wd.querySelector('b'); if (wn) wn.textContent = HM.name; const ws = wd.querySelector('#stageTxt'); if (ws) ws.hidden = true; } } /* 2026-12-22 創辦人：地圖上要看得到自己的名字 */
+
+/* ===== 2026-12-24 創辦人：過關禮物・分享・健康幣銀行（虛實整合：平常過關拿健康幣，偶爾換實際的）===== */
+const GF = {d:null, at:0, sh:null, lf:null};
+const SHARE_URL = 'https://hueyfen95-del.github.io/liff-app/share.html', SHARE_IMG = 'https://hueyfen95-del.github.io/liff-app/share-trophy.png', LIFF_ID = '2011237326-O66B14ms';
+if (!S.bank || !Array.isArray(S.bank.dep)) S.bank = {dep:[]};
+if (!Array.isArray(S.gymv)) S.gymv = [];
+if (!Array.isArray(S.recd)) S.recd = [];
+const gfRec = d=>{ if (!S.recd.includes(d)) S.recd.push(d); if (S.recd.length>120) S.recd = S.recd.slice(-120); };
+RECDAYS.forEach(gfRec); if (CHK.k || CHK.w || CHK.a || CHK.m || CHK.g || CHK.ex) gfRec(TODAY);
+{ const _mr = markRec; markRec = function(){ _mr(); gfRec(TODAY); }; }
+/* 存進／領回本金、兌換：只動錢包，不算新賺的（花草不會因此長大） */
+function gfCoin(n, t, d){ GEM += n; GLOG.push({t, d:d||'', p:n, w:'今天'}); updGem(); toast('🪙 '+(n>0?'+':'')+n); refresh(); }
+const gfAdd = (ymd, n)=>{ const d = new Date(ymd+'T00:00:00'); d.setDate(d.getDate()+n); return HM.ymd(d); };
+async function gfLoad(force){ if (!force && GF.d && Date.now()-GF.at < 300000) return GF.d; const d = await HM.api({action:'getGameGift'}, 25000); if (d && d.status==='ok'){ GF.d = d; GF.at = Date.now(); } return GF.d; }
+function gfOpen(url, ext){ try { persist(); } catch(e){} if (GF.lf && window.liff && liff.openWindow){ try { liff.openWindow({url, external: ext!==false}); return; } catch(e){} } const w = window.open(url, '_blank'); if (!w) location.href = url; }
+/* 需要時才載入 LINE 的工具（分享給 LINE 好友用） */
+function gfLiff(){ if (GF.lf) return Promise.resolve(true); return new Promise(res=>{ const ok = ()=>{ liff.init({liffId: LIFF_ID}).then(()=>{ GF.lf = true; res(true); }).catch(()=>res(false)); };
+  if (window.liff) return ok(); const s = document.createElement('script'); s.src = 'https://static.line-scdn.net/liff/edge/2/sdk.js'; s.onload = ok; s.onerror = ()=>res(false); document.head.appendChild(s); setTimeout(()=>res(false), 8000); }); }
+
+/* ---------- 健康幣銀行 ---------- */
+const BKR = {7:3, 14:7, 30:15};
+function bkInfo(p){ const end = gfAdd(p.s, p.n), passed = Math.max(0, Math.min(p.n, dayN(p.s, TODAY))), done = dayN(TODAY, end) <= 0;
+  let rec = 0; for (let i=0;i<p.n;i++){ const d = gfAdd(p.s, i); if (d<=TODAY && S.recd.includes(d)) rec++; }
+  const full = Math.round(p.a*BKR[p.n]/100), got = Math.floor(full*rec/p.n); return {end, passed, done, rec, full, got}; }
+function openBank(){
+  const dep = S.bank.dep, inDep = dep.reduce((a,p)=>a+p.a, 0);
+  let h = `<h3 id="shT">🏦 健康幣銀行</h3><div class="bk-top"><small>我的健康幣</small><b>🪙 ${GEM+inDep}</b><div class="bk-two"><div><small>錢包（隨時用）</small><b>🪙 ${GEM}</b></div><div class="g"><small>定存中</small><b>🪙 ${inDep}</b></div></div></div>`;
+  dep.forEach((p,i)=>{ const x = bkInfo(p);
+    h += `<div class="bk-card"><b>📈 定存 🪙${p.a}（${p.n} 天）</b><div class="bk-bar"><i style="width:${x.passed/p.n*100}%"></i></div><small>${x.done ? '到期了 🎉' : '第 '+x.passed+' / '+p.n+' 天'}・有記錄 ${x.rec} 天・利息 🪙${x.got}${x.done ? '' : '（天天記，最多 🪙'+x.full+'）'}</small>`
+      + (x.done ? `<button class="go y" data-bkget="${i}">領回 🪙${p.a+x.got}</button>` : `<button class="go sec bk-out" data-bkout="${i}">提早領出（只拿回 🪙${p.a}）</button>`) + `</div>`; });
+  h += `<p class="tiny" style="margin:8px 0 0">存定存：存越久利息越多。定存期間每天有記錄，利息才會長 🌱</p>`
+    + (dep.length<3 ? `<button class="go y" id="bkNew">＋ 存一筆定存</button>` : `<p class="tiny">最多同時 3 筆定存</p>`)
+    + `<div class="bk-row"><button class="go sec" id="bkKet">🩸 血酮存摺</button><button class="go sec" id="bkLog">🧾 健康幣明細</button></div><button class="go sec" id="bkGift">🎁 換實體獎勵・我的禮物</button>`;
+  openSheet(h);
+  const nb = $('bkNew'); if (nb) nb.onclick = ()=>openBankNew(Math.min(100, Math.max(10, Math.floor(GEM/10)*10)), 14);
+  $('bkKet').onclick = ()=>{ closeSheet(); tab = 'd'; openTasks(false); };
+  $('bkLog').onclick = ()=>showGLog(); $('bkGift').onclick = ()=>openGift();
+  sheet.querySelectorAll('[data-bkget]').forEach(b=>b.onclick=()=>{ const i = +b.dataset.bkget, p = dep[i], x = bkInfo(p); dep.splice(i,1); gfCoin(p.a, '定存到期・領回本金', p.n+' 天'); if (x.got) addGem(x.got, '定存利息', '有記錄 '+x.rec+' 天'); persist(); HM.flush(); openBank(); toast('🏦 領回 🪙'+(p.a+x.got)+'（利息 🪙'+x.got+'）'); });
+  sheet.querySelectorAll('[data-bkout]').forEach(b=>b.onclick=()=>{ if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = '再按一次，確定提早領出（沒有利息）'; return; } const i = +b.dataset.bkout, p = dep[i]; dep.splice(i,1); gfCoin(p.a, '提早領出定存', '只拿回本金'); persist(); HM.flush(); openBank(); });
+}
+function openBankNew(a, n){
+  if (GEM < 10) { toast('健康幣至少要 🪙10 才能存定存'); return; }
+  a = Math.max(10, Math.min(a, Math.floor(GEM/10)*10));
+  openSheet(`<h3 id="shT">📈 存一筆定存</h3><div class="bk-card"><small>要存多少？（錢包有 🪙${GEM}）</small><div class="bk-amt"><button data-am="-10">－</button><b>🪙 ${a}</b><button data-am="10">＋</button></div></div>
+   <div class="bk-card"><small>存多久？</small>${[7,14,30].map(d=>`<button class="bk-opt${d===n?' on':''}" data-dn="${d}"><b>${d} 天</b><span>到期 🪙${a+Math.round(a*BKR[d]/100)}</span></button>`).join('')}</div>
+   <p class="tiny" style="text-align:center">利息要每天有記錄才會長滿；中間沒記的天數，利息會少一點。<br>提早領出：本金還你，沒有利息。</p><button class="go y" id="bkGo">存進去</button><button class="go sec" id="bkBack">← 回銀行</button>`);
+  sheet.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>openBankNew(a + (+b.dataset.am), n));
+  sheet.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>openBankNew(a, +b.dataset.dn));
+  $('bkBack').onclick = openBank;
+  $('bkGo').onclick = ()=>{ if (a > GEM) return toast('錢包的健康幣不夠'); gfCoin(-a, '存定存', n+' 天'); S.bank.dep.push({a, n, s:TODAY}); persist(); HM.flush(); openBank(); toast('🏦 存好了！'+n+' 天後來領'); };
+}
+
+/* ---------- 禮物・實體兌換 ---------- */
+async function openGift(){
+  openSheet('<h3 id="shT">🎁 禮物・兌換</h3><p class="tiny">讀取中…</p>');
+  const d = await gfLoad(true);
+  if (!d){ openSheet('<h3 id="shT">🎁 禮物・兌換</h3><p>現在讀不到，等一下再打開看看。</p>'); return; }
+  const P = d.prices || {redeemSub:600, redeemSoup:900};
+  let h = '<h3 id="shT">🎁 禮物・兌換</h3>';
+  if (!d.member){
+    const card = (k, ic, t, s, need)=>{ const got = d.claimed && d.claimed[k], n = Math.min(d.days, need);
+      return `<div class="bk-card"><div class="gf-row"><span class="gf-ic">${ic}</span><span><b>${t}</b><small>送：${s}</small></span></div><div class="bk-bar"><i style="width:${n/need*100}%"></i></div><small>已完成 ${n} / ${need} 天</small>`
+        + (got ? `<p class="gf-ok">✅ 已領取，秘書會在 LINE 跟你聯絡</p>` : d.days>=need ? `<button class="go y" data-gfc="${k}">🎁 領取</button>` : '') + `</div>`; };
+    h += card('trial14', '🏃', '完成 2 週任務', '一週運動訂閱', 14) + card('trial30', '🍲', '完成 1 個月任務', '元代謝雞湯一包', 30)
+      + `<p class="tiny">每天記 3 項以上（血酮、體重、三餐、運動、排便…），就算完成 1 天。在 LINE 群記的也算。</p>`;
+  }
+  h += `<div class="gf-sec">用健康幣換（錢包有 🪙${GEM}）</div>`;
+  const rd = (k, ic, t, s)=>{ const p = P[k], lack = p - GEM;
+    return `<div class="bk-card"><div class="gf-row"><span class="gf-ic">${ic}</span><span><b>${t}</b><small>${s}</small></span><b class="gf-p">🪙${p}</b></div>`
+      + (d.redeemUsed ? '' : lack>0 ? `<button class="go sec" disabled>還差 🪙${lack}</button>` : `<button class="go y" data-gfr="${k}">兌換</button>`) + `</div>`; };
+  h += rd('redeemSub', '🏃', '一週運動訂閱', '教練每天帶你練 20 分鐘') + rd('redeemSoup', '🍲', '元代謝雞湯一包', '秘書會在 LINE 跟你確認寄送')
+    + `<p class="tiny">${d.redeemUsed ? '這個月已經換過了（'+E(d.redeemUsed.replace(/^兌換：/,''))+'），下個月再來 😊' : '實體獎勵每月最多換 1 次。'}</p>`
+    + `<button class="gv-sub" id="gfSub">想要教練每天帶你練 20 分鐘？每月訂閱 ›</button>`;
+  openSheet(h);
+  $('gfSub').onclick = e=>tellSec(e.target, '我想了解每月訂閱（教練每天帶 20 分鐘）', '每月訂閱詢問', '收到了，秘書會跟你聯絡 😊');
+  const claim = async (b, kind)=>{ if (b.disabled) return; b.disabled = true; const o = b.textContent; b.textContent = '送出中…';
+    try { await HM.flush(); } catch(e){}
+    const r = await HM.api({action:'claimGameGift', kind}, 25000);
+    if (r && r.status==='ok'){ if (r.price) gfCoin(-r.price, '兌換實體獎勵', String(r.item||'').replace(/^兌換：/,'')); persist(); HM.flush(); GF.at = 0;
+      openGift(); tipCard('🎁 '+E(String(r.item||'').replace(/^.*：/,''))+'<br>秘書會在 LINE 跟你聯絡 😊'); }
+    else { b.disabled = false; b.textContent = o; tipCard(E((r && r.message) || '沒有送出去，請再按一次'), true); } };
+  sheet.querySelectorAll('[data-gfc]').forEach(b=>b.onclick=()=>claim(b, b.dataset.gfc));
+  sheet.querySelectorAll('[data-gfr]').forEach(b=>b.onclick=()=>{ if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = '再按一次，確定兌換'; return; } claim(b, b.dataset.gfr); });
+}
+
+/* ---------- 訓練場：教練每天 3 分鐘 ---------- */
+const GV_TROPHY = [7, 14, 30, 60, 100];
+async function gymExtra(){
+  const box = scene.querySelector('.scene-in'); if (!box || $('gvCard')) return;
+  const card = document.createElement('div'); card.id = 'gvCard'; card.className = 'gv-card'; card.innerHTML = '<b>🎬 今天的 3 分鐘</b><small>讀取中…</small>';
+  const npc = box.querySelector('.npc'); if (npc) npc.after(card); else box.prepend(card);
+  const d = await gfLoad(); if (!$('gvCard')) return;
+  const paint = ()=>{ const v = d && d.video, mem = !d || d.member, done = S.gymv.includes(TODAY), n = S.gymv.length;
+    if (!mem){ card.innerHTML = `<b>🎬 教練每天 3 分鐘</b><small>陪跑會員每天都有教練影片跟著做</small><button class="gv-sub" id="gvSub">想要教練每天帶你練 20 分鐘？每月訂閱 ›</button><button class="go sec" id="gvGift">🎁 完成 2 週任務送一週運動訂閱</button>`; }
+    else card.innerHTML = `<b>🎬 今天的 3 分鐘・跟著教練做</b>`
+      + (v ? `<button class="gv-play" id="gvPlay">▶ ${E(v.title)}</button>` : `<small>教練的每日影片準備中，先跟著下面的課表做 💪</small>`)
+      + (done ? `<p class="gf-ok">✅ 今天做完了・累計 ${n} 天</p>` : `<button class="go y" id="gvDone">✅ 我做完了</button>`)
+      + `<small>累計 7、14、30 天會拿到獎盃，可以分享給朋友</small><button class="gv-sub" id="gvSub">想要教練每天帶你練 20 分鐘？每月訂閱 ›</button>`;
+    const pl = $('gvPlay'); if (pl) pl.onclick = ()=>gfOpen(v.url);
+    const sb = $('gvSub'); if (sb) sb.onclick = e=>tellSec(e.target, '我想了解每月訂閱（教練每天帶 20 分鐘）', '每月訂閱詢問', '收到了，秘書會跟你聯絡 😊');
+    const gg = $('gvGift'); if (gg) gg.onclick = ()=>openGift();
+    const dn = $('gvDone'); if (dn) dn.onclick = ()=>{ if (S.gymv.includes(TODAY)) return; S.gymv.push(TODAY); if (S.gymv.length>400) S.gymv = S.gymv.slice(-400); gfRec(TODAY); const m = S.gymv.length;
+      addGem(3, '跟教練做 3 分鐘', '累計 '+m+' 天'); persist(); paint();
+      if (GV_TROPHY.includes(m)){ addGem(20, '訓練場獎盃', '累計 '+m+' 天'); persist(); setTimeout(()=>celebrate('累計 '+m+' 天跟著教練動！', '訓練場獎盃', 20, '🪙'), 300); } };
+  };
+  paint();
+}
+
+/* ---------- 分享：先問一次，可以全部分享或只分享一個 ---------- */
+function lineSheet(title, sub, date){ GF.sh = {title, sub, date, name:false, seq:null, i:0}; shareSheet(); }
+function shText(){ const t = String(GF.sh.title).replace(/^[^\u4e00-\u9fffA-Za-z0-9]+/, ''); return `我在元代謝「健康前進地圖」${t} 💪\n你也來玩玩看（免費體驗）👉 ${SHARE_URL}`; }
+function shCard(){ const o = GF.sh; return cardSvg(o.title, o.name ? HM.name+'・'+(o.sub||'') : o.sub, o.date); }
+function shareSheet(){
+  const o = GF.sh, P = {line:['LINE','#06C755'], fb:['Facebook','#1877F2'], ig:['Instagram','linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)']};
+  let h = `<h3 id="shT">📣 要分享嗎？</h3><div class="lpic" style="text-align:center">${shCard()}</div>
+   <div class="bk-card sh-info"><p><b style="color:#2F8F4E">會分享：</b>你的人物、獎盃、天數</p><p><b style="color:#C0392B">不會分享：</b>體重、血酮、檢測數字</p><label class="sh-sw"><span>顯示我的名字</span><input type="checkbox" id="shName"${o.name?' checked':''}></label></div>`;
+  if (o.seq){ const k = o.seq[o.i];
+    h += k ? `<p class="tiny" style="text-align:center">全部分享：第 ${o.i+1} / 3 個</p><button class="go y sh-big" data-sp="${k}" style="background:${P[k][1]}">${['①','②','③'][o.i]} 分享到 ${P[k][0]}</button><button class="go sec" id="shSkip">跳過這個</button>`
+      : `<p class="gf-ok" style="text-align:center">✅ 都分享好了，謝謝你！</p><button class="go y" id="shEnd">完成</button>`; }
+  else h += `<button class="go y" id="shAll">📣 全部都分享</button><p class="tiny" style="text-align:center;margin:4px 0 8px">會依序打開 LINE → Facebook → IG，一個一個按</p><p class="tiny" style="text-align:center;font-weight:700;margin:0 0 4px">或只分享一個：</p>
+     <div class="sh-btns">${Object.keys(P).map(k=>`<button data-sp="${k}" style="background:${P[k][1]}">${P[k][0]}</button>`).join('')}</div><button class="go sec" id="shNo">先不要</button>`;
+  openSheet(h);
+  $('shName').onchange = e=>{ o.name = e.target.checked; shareSheet(); };
+  const all = $('shAll'); if (all) all.onclick = ()=>{ o.seq = ['line','fb','ig']; o.i = 0; shareSheet(); };
+  const no = $('shNo'); if (no) no.onclick = ()=>{ closeSheet(); toast('📷 收進小屋書櫃的相簿了'); };
+  const sk = $('shSkip'); if (sk) sk.onclick = ()=>{ o.i++; shareSheet(); };
+  const en = $('shEnd'); if (en) en.onclick = closeSheet;
+  sheet.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>shareTo(b.dataset.sp));
+}
+function shLog(p){ HM.api({action:'logGameShare', title:String(GF.sh.title).slice(0,60), platform:p}).catch(()=>{}); }
+function shNext(){ const o = GF.sh; if (o.seq){ o.i++; setTimeout(shareSheet, 600); } }
+async function shareTo(p){
+  const o = GF.sh, txt = shText(); shLog(p);
+  if (p==='line'){
+    if (await gfLiff()){ try { if (liff.isLoggedIn() && liff.isApiAvailable('shareTargetPicker')){
+      const r = await liff.shareTargetPicker([{type:'flex', altText:txt.split('\n')[0], contents:{type:'bubble', hero:{type:'image', url:SHARE_IMG, size:'full', aspectRatio:'1200:630', aspectMode:'cover'},
+        body:{type:'box', layout:'vertical', spacing:'sm', contents:[{type:'text', text:String(o.title).slice(0,40), weight:'bold', size:'lg', wrap:true}, {type:'text', text:(o.name?HM.name+'在':'我在')+'元代謝「健康前進地圖」往前走了 💪', size:'sm', color:'#7A6E62', wrap:true}]},
+        footer:{type:'box', layout:'vertical', contents:[{type:'button', style:'primary', color:'#7FA77A', action:{type:'uri', label:'我也來玩玩看（免費體驗）', uri:SHARE_URL}}]}}}]);
+      if (r) toast('✅ 分享到 LINE 了'); shNext(); return; } } catch(e){} }
+    gfOpen('https://line.me/R/share?text='+encodeURIComponent(txt), false); shNext(); return;
+  }
+  if (p==='fb'){ await gfLiff(); gfOpen('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(SHARE_URL)); shNext(); return; }
+  if (p==='ig'){
+    const png = await shPng();
+    if (png){ try { const f = new File([png], 'health-map.png', {type:'image/png'}); if (navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], text:txt}); shNext(); return; } } catch(e){} }
+    const url = png ? URL.createObjectURL(png) : '';
+    openSheet(`<h3 id="shT">📷 分享到 IG</h3><p style="font-weight:700;margin:0 0 8px">長按下面的圖片 →「儲存圖片」，再打開 IG 發限動</p>${url?`<img src="${url}" alt="" style="width:100%;max-width:320px;display:block;margin:0 auto;border-radius:18px">`:shCard()}<button class="go y" id="igOpen">打開 Instagram</button><button class="go sec" id="igBack">${o.seq?'下一步':'← 回上一頁'}</button>`);
+    $('igOpen').onclick = async ()=>{ await gfLiff(); gfOpen('https://www.instagram.com/'); };
+    $('igBack').onclick = ()=>{ if (o.seq) o.i++; shareSheet(); };
+  }
+}
+async function shPng(){ try {
+  let svg = shCard().replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ').replace(/width="300" height="400"/, 'width="900" height="1200"');
+  /* 圖片若是 blob: 網址，要先轉成 data:，存成圖片時人物和獎盃才不會破圖 */
+  const urls = [...new Set((svg.match(/href="(blob:[^"]+)"/g)||[]).map(m=>m.slice(6,-1)))];
+  for (const u of urls){ try { const bl = await (await fetch(u)).blob(); const du = await new Promise(r=>{ const fr = new FileReader(); fr.onload = ()=>r(fr.result); fr.readAsDataURL(bl); }); svg = svg.split(u).join(du); } catch(e){} }
+  return await new Promise(res=>{ const img = new Image(); img.onload = ()=>{ const c = document.createElement('canvas'); c.width = 900; c.height = 1200; c.getContext('2d').drawImage(img, 0, 0, 900, 1200); c.toBlob(b=>res(b), 'image/png'); };
+    img.onerror = ()=>res(null); img.src = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); });
+  } catch(e){ return null; } }
+
+/* ---------- 還沒購買的人：任務滿 14／30 天提醒去領 ---------- */
+setTimeout(async ()=>{ const d = await gfLoad(); if (!d || d.member) return; const k = d.days>=30 && !d.claimed.trial30 ? '一個月任務完成！可以領雞湯一包 🍲' : d.days>=14 && !d.claimed.trial14 ? '兩週任務完成！可以領一週運動訂閱 🏃' : '';
+  if (k){ try { if (LS.getItem('hmGiftTip')===TODAY) return; LS.setItem('hmGiftTip', TODAY); } catch(e){} tipCard('🎁 '+k+'<br>點吉祥物 →「禮物・兌換」領取'); } }, 6000);
+window.HMG = {openBank, openGift, openGym, lineSheet, shareTo, shPng, closeSheet, GF, st:()=>({GEM, bank:S.bank, gymv:S.gymv}), hideScene:()=>{ scene.hidden = true; }};
 
 applyAssets(); refreshAv(); drawMap(); refresh(); renderComp(); renderRt(); updGem(); renderHud();
 /* 打開 APP：人物先從起點走到現在的位置，再跳出今日任務（半版，地圖還看得到） */
