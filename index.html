@@ -607,17 +607,17 @@ window.openHealthForm = function() {
       </div>
     </div>
     <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px">常用功能</div>
-    <!-- 2026-12-22 冬至快樂橫幅（只在 12/22 台灣時間顯示） -->
+    <!-- 節日橫幅（2026-12-24～25 聖誕；原 12/22 冬至） -->
 <div id="dz-banner" style="display:none;margin:10px 0 12px;background:#EAF5FC;border:2px solid #D3E6F3;border-radius:16px;padding:12px;text-align:center">
-  <img src="dongzhi-2026b.jpg" alt="冬至快樂" style="width:100%;max-width:360px;border-radius:12px;display:block;margin:0 auto 10px">
+  <img src="xmas-2026.jpg" alt="聖誕快樂" style="width:100%;max-width:360px;border-radius:12px;display:block;margin:0 auto 10px">
   <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-    <button type="button" onclick="dzOpen('https://vocus.cc/article/6b29eb85fd897800015caa6a')" style="flex:1;min-width:120px;min-height:44px;border:none;border-radius:22px;background:#1D6FA5;color:#fff;font-size:16px;font-weight:bold">📖 看文章</button>
-    <button type="button" onclick="dzOpen('https://youtube.com/shorts/WZZjkEfuVd0')" style="flex:1;min-width:120px;min-height:44px;border:none;border-radius:22px;background:#F5B921;color:#1F3347;font-size:16px;font-weight:bold">▶️ 看影片</button>
+    <button type="button" onclick="dzOpen('https://vocus.cc/salon/metabolica')" style="flex:1;min-width:120px;min-height:44px;border:none;border-radius:22px;background:#1D6FA5;color:#fff;font-size:16px;font-weight:bold">📖 看文章</button>
+    <button type="button" onclick="dzOpen('https://youtube.com/shorts/8AGQ_CHrcyI')" style="flex:1;min-width:120px;min-height:44px;border:none;border-radius:22px;background:#F5B921;color:#1F3347;font-size:16px;font-weight:bold">▶️ 看影片</button>
   </div>
 </div>
 <script>
 function dzOpen(u){try{if(window.liff&&liff.openWindow){liff.openWindow({url:u,external:true});return;}}catch(e){}window.open(u,'_blank');}
-(function(){try{var d=new Date(Date.now()+8*3600000).toISOString().slice(0,10);if(d==='2026-12-22'){var b=document.getElementById('dz-banner');if(b){b.style.display='block';var sc=document.getElementById('stress-card-home');if(sc&&sc.parentNode)sc.parentNode.insertBefore(b,sc);}}}catch(e){}})();
+(function(){try{var d=new Date(Date.now()+8*3600000).toISOString().slice(0,10);if(d==='2026-12-24'||d==='2026-12-25'){var b=document.getElementById('dz-banner');if(b){b.style.display='block';var sc=document.getElementById('stress-card-home');if(sc&&sc.parentNode)sc.parentNode.insertBefore(b,sc);}}}catch(e){}})();
 </script>
 <div id="qg-corp" onclick="goPage('corp','團體')" style="display:none;background:var(--g2);border:1px solid var(--g);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;font-size:17px;font-weight:700;color:var(--g)"><span id="qg-corp-l">🏢 團體</span><span style="float:right">›</span></div>
       <div class="quick-grid">
