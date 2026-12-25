@@ -2321,7 +2321,7 @@ function openMail(){
   renderMailDot();
 })();
 function openAssist(){
-  const items = [['💬','問吉祥物',()=>openMascot()],['▶️','看教學',()=>startCoach(()=>follow(cur), false)],[ASSET.mailbox?`<img src="${ASSET.mailbox}" alt="" style="width:30px;height:30px;object-fit:contain">`:'📮','信箱'+(mailUnread()?'（'+mailUnread()+'）':''),openMail],['📝','今日打卡',()=>openTasks(false)],['🏦','健康幣銀行',()=>openBank()],['🎁','禮物・兌換',()=>openGift()],['📖','開頭說明',()=>showIntro()],['🎬','開場動畫',()=>rpgIntro()],['🙋','回到我',()=>follow(cur)],['🎨','教我換造型',()=>startFaceTour()],['💬','喜歡哪一版',()=>openFeedback()],['↩️','原本的版本',()=>HM.classic()],['🔔','音效'+(SND.fx?'：開':'：關'),()=>{ sndSet('fx', !SND.fx); toast(SND.fx?'🔔 音效開了':'🔕 音效關了'); }]];
+  const items = [['💬','問吉祥物',()=>openMascot()],['▶️','看教學',()=>startCoach(()=>follow(cur), false)],[ASSET.mailbox?`<img src="${ASSET.mailbox}" alt="" style="width:30px;height:30px;object-fit:contain">`:'📮','信箱'+(mailUnread()?'（'+mailUnread()+'）':''),openMail],['📝','今日打卡',()=>openTasks(false)],['🏦','健康幣銀行',()=>openBank()],['🎁','禮物・兌換',()=>openGift()],['✍️','體感紀錄',()=>openBook('diary')],['📖','開頭說明',()=>showIntro()],['🎬','開場動畫',()=>rpgIntro()],['🙋','回到我',()=>follow(cur)],['🎨','教我換造型',()=>startFaceTour()],['💬','喜歡哪一版',()=>openFeedback()],['↩️','原本的版本',()=>HM.classic()],['🔔','音效'+(SND.fx?'：開':'：關'),()=>{ sndSet('fx', !SND.fx); toast(SND.fx?'🔔 音效開了':'🔕 音效關了'); }]];
   const pl = [['house','🏠','我的小屋','house'],['school','🏫','教室','school'],...PLACES];
   const m = document.createElement('div'); m.className = 'amenu'; m.innerHTML = `<div class="apanel" role="dialog" aria-label="小幫手"><div class="ahead"><img src="${MASC}" alt=""><b>想去哪裡？需要什麼幫忙？</b></div>
    <div class="agrid aplace">${pl.map(p=>`<button data-ap="${p[0]}">${ASSET[p[3]]?`<img src="${ASSET[p[3]]}" alt="">`:`<span>${p[1]}</span>`}<b>${p[2]}</b></button>`).join('')}</div>
@@ -2788,7 +2788,29 @@ async function shPng(){ try {
 /* ---------- 還沒購買的人：任務滿 14／30 天提醒去領 ---------- */
 setTimeout(async ()=>{ const d = await gfLoad(); if (!d || d.member) return; const k = d.days>=30 && !d.claimed.trial30 ? '一個月任務完成！可以領雞湯一包 🍲' : d.days>=14 && !d.claimed.trial14 ? '兩週任務完成！可以領一週運動訂閱 🏃' : '';
   if (k){ try { if (LS.getItem('hmGiftTip')===TODAY) return; LS.setItem('hmGiftTip', TODAY); } catch(e){} tipCard('🎁 '+k+'<br>點吉祥物 →「禮物・兌換」領取'); } }, 6000);
-window.HMG = {openBank, openGift, openGym, lineSheet, shareTo, shPng, closeSheet, GF, st:()=>({GEM, bank:S.bank, gymv:S.gymv}), hideScene:()=>{ scene.hidden = true; }};
+window.HMG = {openBook, openBank, openGift, openGym, lineSheet, shareTo, shPng, closeSheet, GF, st:()=>({GEM, bank:S.bank, gymv:S.gymv}), hideScene:()=>{ scene.hidden = true; }};
+
+/* ===== 2026-12-24 創辦人：客人可以自由記「體感」（遊戲和 LINE 都可以記，秘書看得到）===== */
+const BF = {list:null, at:0};
+async function bfLoad(){ const d = await HM.api({action:'getBodyFeel'}, 20000); if (d && d.status==='ok'){ BF.list = d.items || []; BF.at = Date.now(); } else if (BF.list === null) BF.list = []; return BF.list; }
+const bfRow = e=>`<div class="li" style="align-items:flex-start"><span class="ic" style="font-size:24px">${E(e.m||'📝')}</span><span class="t">${E(e.d||'')}${e.src==='LINE'?'・LINE':''}<small style="font-size:15px;color:#3A3226;white-space:pre-wrap">${E(e.t||'')}</small></span></div>`;
+function bfHtml(){
+  const it = BF.list, old = (typeof DIARY !== 'undefined' && Array.isArray(DIARY)) ? DIARY : [];
+  return `<p class="tiny" style="margin:0 0 6px">身體有什麼感覺、做了什麼小實驗，都可以寫，秘書看得到。<br>在 LINE 群打「體感」加上感覺，也會記在這裡。</p>
+  <div class="qrow" style="margin-bottom:6px">${['😊','🙂','😐','😣','😢'].map(m=>`<button class="qa${DMOOD===m?' on':''}" data-dm="${m}" style="font-size:20px">${m}</button>`).join('')}</div>
+  <textarea id="dTxt" class="search" rows="3" placeholder="例如：飯後深蹲 10 分鐘，血糖降 50" style="width:100%;box-sizing:border-box;resize:vertical;font-family:inherit"></textarea>
+  <button class="go y" id="dSave" style="margin-top:8px">記下來</button>
+  <div class="list" id="bfList" style="margin-top:12px">${it === null ? '<p class="tiny">讀取中…</p>' : (it.length ? it.map(bfRow).join('') : '<p class="tiny">還沒有紀錄，寫下第一筆吧 ✏️</p>')}</div>`
+  + (old.length ? `<p class="tiny" style="margin:12px 0 4px">以前寫在這支手機的日記（只有你看得到）</p><div class="list">${old.slice(0, 30).map(bfRow).join('')}</div>` : ''); }
+function bfBind(){
+  sheet.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{ DMOOD = b.dataset.dm; sheet.querySelectorAll('[data-dm]').forEach(x=>x.classList.toggle('on', x===b)); });
+  if (BF.list === null || Date.now() - BF.at > 120000) bfLoad().then(()=>{ const l = $('bfList'); if (l) l.innerHTML = BF.list.length ? BF.list.map(bfRow).join('') : '<p class="tiny">還沒有紀錄，寫下第一筆吧 ✏️</p>'; });
+  $('dSave').onclick = async ()=>{ const t = $('dTxt').value.trim(); if (!t) return toast('先寫一點點吧 ✏️'); const b = $('dSave'); if (b.disabled) return; b.disabled = true; b.textContent = '送出中…';
+    const r = await HM.api({action:'addBodyFeel', content: t, mood: DMOOD}, 25000);
+    if (r && r.status==='ok'){ BF.list = [{d:'剛剛', m:DMOOD, t, src:'遊戲'}].concat(BF.list || []); toast('📝 記好了，秘書看得到'); openBook('diary'); if (r.alert) tipCard('頭暈、冒冷汗、手抖時，先坐下休息<br>秘書會來關心你 💛'); }
+    else { b.disabled = false; b.textContent = '記下來'; tipCard(E((r && r.message) || '沒有送出去，請再按一次'), true); } };
+}
+{ const bk = BOOKS.find(x=>x.k==='diary'); if (bk){ bk.t = '體感紀錄'; bk.ic = '✍️'; bk.sc = 'me'; bk.body = bfHtml; bk.bind = bfBind; } }
 
 applyAssets(); refreshAv(); drawMap(); refresh(); renderComp(); renderRt(); updGem(); renderHud();
 /* 打開 APP：人物先從起點走到現在的位置，再跳出今日任務（半版，地圖還看得到） */
